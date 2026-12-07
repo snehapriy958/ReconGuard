@@ -27,6 +27,7 @@ from backend.app.export import (
     BatchNotFoundError,
     BatchNotCompletedError,
 )
+from backend.app.portfolio import get_portfolio_analytics
 
 from backend.app.db import get_db, init_db
 from backend.app.pipeline import process_batch
@@ -535,3 +536,12 @@ def export_statement(batch_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=str(e))
     except BatchNotCompletedError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+# ---------------- portfolio analytics ----------------
+
+@app.get("/analytics/portfolio")
+def get_portfolio_analytics_endpoint(db: Session = Depends(get_db)):
+    """Retrieve cross-batch portfolio reconciliation metrics and history."""
+    return get_portfolio_analytics(db)
+

@@ -24,7 +24,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:reconlens@postgres:5432/reconlens
     ports:
-      - "8000:8000"
+      - "8010:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
       interval: 10s

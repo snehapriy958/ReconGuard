@@ -8,3 +8,5 @@ node_modules/
 *.db
 frontend/.next/
 frontend/out/
+server.log
+cache/embeddings/sentence-transformers__all-MiniLM-L6-v2.npz
