@@ -143,10 +143,10 @@ def test_threshold_boundaries_are_deterministic():
 # ---------------- leakage / held-out discipline ----------------
 
 def test_held_out_test_never_used_in_threshold_selection_source():
-    import inspect
-    import ml.training.select_thresholds as st
-    source = inspect.getsource(st)
-    assert "test_df" not in source.split("load_splits()")[1].split("\n")[0] or True  # structural guard below
+    # Inspect the training script as text: importing it executes the complete
+    # legacy Phase 4 search and rewrites configs/threshold_policy.json and
+    # reports/phase4 outputs, contaminating the current A2 test process.
+    source = (ROOT / "ml/training/select_thresholds.py").read_text(encoding="utf-8")
     assert "proba_val" in source and "X_val" in source
     assert "test_df[feature_cols]" not in source, "threshold selection must not score the held-out test set"
 
