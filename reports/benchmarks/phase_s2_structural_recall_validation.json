@@ -1,0 +1,1202 @@
+{
+  "schema_version": 1,
+  "scope": "Validation only; frozen realistic-trained A2 model; no test data/reports read; no model or policy changes.",
+  "validation_split": "data\\benchmarks\\a2_realistic_seed42_ngram\\val",
+  "artifact": "models\\reconguard_a2_realistic_seed42_ngram_v1.joblib",
+  "thresholds": {
+    "low": 0.3333333333333333,
+    "high": 0.9
+  },
+  "feature_representation_limitations": [
+    "The model receives group_size and structural-potential flags, but not relationship_type as a directional categorical feature.",
+    "Amount residual is aggregated over group totals; the feature schema has no member-wise residual distribution.",
+    "Reference and similarity evidence is max-aggregated across member pairs, without member coverage counts."
+  ],
+  "proposals_not_implemented": [
+    {
+      "proposal": "Add directional structural features and member-level evidence coverage.",
+      "measure_before_adoption": "Compare structural per-type PR-AUC, calibration, recall, false-auto rate and policy cost with grouped date-band validation and a new untouched test batch."
+    },
+    {
+      "proposal": "Evaluate separate structural LOW/HIGH thresholds.",
+      "measure_before_adoption": "Use nested or bootstrap validation to quantify cost, recall, review rate and threshold stability; confirm once on a new test batch because per-type thresholds are selected and assessed on the same validation set here."
+    },
+    {
+      "proposal": "Review structural blocking enumeration and date-window behavior.",
+      "measure_before_adoption": "Classify missed true groups by window/tolerance cause, then measure blocking recall, candidate growth, runtime and peak memory across the density sweep before changing the blocking policy."
+    }
+  ],
+  "bootstrap": {
+    "resamples": 1000,
+    "units": [
+      "anchor transaction ID",
+      "14-day date block"
+    ],
+    "seed": 20261209,
+    "candidate_dependence_note": "Candidates sharing source records are dependent; date blocks are a robustness unit."
+  },
+  "source_records": 6060,
+  "blocking_reconstruction": {
+    "v1_pair_count": 5934,
+    "v2_structural_group_count": 39980,
+    "combined_unique_groups": 45914,
+    "cached_feature_candidates": 45914,
+    "positive_cache_equivalence": true,
+    "v2_semantics": {
+      "date_window_days": 4,
+      "relative_tolerance": 0.025,
+      "absolute_tolerance_floor": 7.0
+    },
+    "missed_true_structural_groups": {
+      "one_to_many": [
+        {
+          "ground_truth_transaction_ids": "GT-012606",
+          "ledger_ids": [
+            "LED-012606"
+          ],
+          "settlement_ids": [
+            "STL-012606-0",
+            "STL-012606-1",
+            "STL-012606-2"
+          ],
+          "date_span_days": 5,
+          "absolute_amount_residual": 23.86999999999989,
+          "relative_amount_residual_to_single_side": 0.0067556667506289796,
+          "accepted_tolerance": 88.33325,
+          "reason": [
+            "outside_date_window"
+          ]
+        }
+      ],
+      "many_to_one": [
+        {
+          "ground_truth_transaction_ids": "GT-014781|GT-014925",
+          "ledger_ids": [
+            "LED-014781",
+            "LED-014925"
+          ],
+          "settlement_ids": [
+            "STL-BATCH-014781-014925"
+          ],
+          "date_span_days": 5,
+          "absolute_amount_residual": 3364.5100000000093,
+          "relative_amount_residual_to_single_side": 0.007142605424500283,
+          "accepted_tolerance": 11776.2,
+          "reason": [
+            "outside_date_window"
+          ]
+        },
+        {
+          "ground_truth_transaction_ids": "GT-012146|GT-012288",
+          "ledger_ids": [
+            "LED-012146",
+            "LED-012288"
+          ],
+          "settlement_ids": [
+            "STL-BATCH-012146-012288"
+          ],
+          "date_span_days": 5,
+          "absolute_amount_residual": 0.0,
+          "relative_amount_residual_to_single_side": 0.0,
+          "accepted_tolerance": 7568.200750000001,
+          "reason": [
+            "outside_date_window"
+          ]
+        },
+        {
+          "ground_truth_transaction_ids": "GT-014216|GT-014354",
+          "ledger_ids": [
+            "LED-014216",
+            "LED-014354"
+          ],
+          "settlement_ids": [
+            "STL-BATCH-014216-014354"
+          ],
+          "date_span_days": 7,
+          "absolute_amount_residual": 0.0,
+          "relative_amount_residual_to_single_side": 0.0,
+          "accepted_tolerance": 3226.3562500000003,
+          "reason": [
+            "outside_date_window"
+          ]
+        }
+      ]
+    }
+  },
+  "by_relationship_type": {
+    "one_to_many": {
+      "n_true_structural_groups": 143,
+      "outcome_counts": {
+        "not_generated": 1,
+        "below_low": 16,
+        "review": 39,
+        "above_high": 87
+      },
+      "outcome_rates": {
+        "not_generated": 0.006993006993006993,
+        "below_low": 0.11188811188811189,
+        "review": 0.2727272727272727,
+        "above_high": 0.6083916083916084
+      },
+      "outcome_rate_ci95": {
+        "anchor": {
+          "not_generated": [
+            0.0,
+            0.02097902097902098
+          ],
+          "below_low": [
+            0.06293706293706294,
+            0.16783216783216784
+          ],
+          "review": [
+            0.20279720279720279,
+            0.34965034965034963
+          ],
+          "above_high": [
+            0.5314685314685315,
+            0.6853146853146853
+          ]
+        },
+        "14_day_block": {
+          "not_generated": [
+            0.0,
+            0.02128039513677811
+          ],
+          "below_low": [
+            0.05632817886339013,
+            0.17361865942028984
+          ],
+          "review": [
+            0.20942431525485217,
+            0.33808086614927657
+          ],
+          "above_high": [
+            0.5337980743224969,
+            0.6788321167883211
+          ]
+        },
+        "headline_wider": {
+          "not_generated": [
+            0.0,
+            0.02128039513677811
+          ],
+          "below_low": [
+            0.05632817886339013,
+            0.17361865942028984
+          ],
+          "review": [
+            0.20279720279720279,
+            0.34965034965034963
+          ],
+          "above_high": [
+            0.5314685314685315,
+            0.6853146853146853
+          ]
+        }
+      },
+      "roc_and_probability_separation": {
+        "n": 21963,
+        "positives": 142,
+        "negatives": 21821,
+        "roc_auc": 0.9994897666093717,
+        "roc_auc_ci95": {
+          "anchor_transaction_id": [
+            0.9991566073000147,
+            0.9997521108926279
+          ],
+          "14_day_block": [
+            0.9991612609629499,
+            0.9997461265504665
+          ],
+          "headline_wider": [
+            0.9991566073000147,
+            0.9997521108926279
+          ]
+        },
+        "positive_probability": {
+          "n": 142,
+          "mean": 0.8023910696417822,
+          "min_p10_p25_p50_p75_p90_p95_max": [
+            0.008963517027209095,
+            0.29219880988158475,
+            0.7016325263521577,
+            0.9646991750993879,
+            0.9991434532941731,
+            0.9993241037294944,
+            0.999333727456141,
+            0.9993676611164288
+          ]
+        },
+        "negative_probability": {
+          "n": 21821,
+          "mean": 0.0014872798839812692,
+          "min_p10_p25_p50_p75_p90_p95_max": [
+            2.2967362595195255e-05,
+            2.3682251270177098e-05,
+            2.5522458890370114e-05,
+            3.50167181076072e-05,
+            7.972873077708649e-05,
+            0.00020703666675123426,
+            0.0006121934269415574,
+            0.9223228335943514
+          ]
+        }
+      },
+      "missed_or_reviewed_group_diagnostics": {
+        "below_low": {
+          "n": 16,
+          "group_size_counts": {
+            "2": 4,
+            "3": 12
+          },
+          "absolute_amount_residual": {
+            "n": 16,
+            "mean": 1184.401875,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              91.4,
+              262.065,
+              580.9399999999999,
+              952.73,
+              1575.7275,
+              2479.94,
+              2720.1025,
+              2958.85
+            ]
+          },
+          "relative_amount_residual": {
+            "n": 16,
+            "mean": 0.00751075,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.001411,
+              0.003393,
+              0.00458575,
+              0.0058224999999999996,
+              0.0096965,
+              0.0131265,
+              0.014971,
+              0.019852
+            ]
+          },
+          "date_span_days": {
+            "n": 16,
+            "mean": 1.5625,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.0,
+              0.5,
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.25,
+              4.0
+            ]
+          },
+          "reference_signal": {
+            "exact_match_count": 13,
+            "substring_overlap_count": 15,
+            "both_references_missing_count": 0,
+            "similarity": {
+              "n": 16,
+              "mean": 0.87019225,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                0.0,
+                0.461538,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "vendor_similarity": {
+            "n": 16,
+            "mean": 1.0,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "description_embedding_similarity": {
+            "n": 16,
+            "mean": 0.490116125,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.167984,
+              0.1758475,
+              0.29148875,
+              0.36274,
+              0.86468775,
+              0.873306,
+              0.8842005,
+              0.895041
+            ]
+          },
+          "candidate_degree_features": {
+            "candidate_count_for_ledger": {
+              "n": 16,
+              "mean": 47.625,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                6.0,
+                14.5,
+                20.5,
+                40.0,
+                57.25,
+                108.0,
+                110.0,
+                113.0
+              ]
+            },
+            "candidate_count_for_settlement": {
+              "n": 16,
+              "mean": 69.9375,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                12.0,
+                30.0,
+                40.0,
+                68.0,
+                82.5,
+                122.5,
+                143.5,
+                175.0
+              ]
+            },
+            "competing_candidate_count": {
+              "n": 16,
+              "mean": 115.5625,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                29.0,
+                50.5,
+                58.5,
+                104.5,
+                171.5,
+                185.0,
+                197.25,
+                234.0
+              ]
+            }
+          },
+          "structural_potential_flag_counts": {
+            "is_potential_one_to_many": 16,
+            "is_potential_many_to_one": 0
+          },
+          "probability": {
+            "n": 16,
+            "mean": 0.15075777357774137,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.008963517027209095,
+              0.036146258510954585,
+              0.09721519670571997,
+              0.14181492411632568,
+              0.22998956460068162,
+              0.27432728475221646,
+              0.2955672646933506,
+              0.31240953875217986
+            ]
+          },
+          "weak_or_absent_signal_counts": {
+            "no_exact_or_substring_reference": 1,
+            "both_references_missing": 0,
+            "vendor_token_set_below_0_5": 0,
+            "relative_amount_residual_above_3pct": 0,
+            "date_span_over_4_days": 0
+          }
+        },
+        "review": {
+          "n": 39,
+          "group_size_counts": {
+            "2": 17,
+            "3": 22
+          },
+          "absolute_amount_residual": {
+            "n": 39,
+            "mean": 512.688205128205,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.4,
+              9.456000000000001,
+              35.54,
+              360.76,
+              817.46,
+              1262.0480000000002,
+              1451.2610000000006,
+              1929.24
+            ]
+          },
+          "relative_amount_residual": {
+            "n": 39,
+            "mean": 0.0046739487179487185,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              2e-06,
+              0.00012660000000000001,
+              0.0024774999999999997,
+              0.003645,
+              0.006529,
+              0.011535,
+              0.012130400000000001,
+              0.014374
+            ]
+          },
+          "date_span_days": {
+            "n": 39,
+            "mean": 0.8461538461538461,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1.0,
+              2.0,
+              2.0,
+              4.0
+            ]
+          },
+          "reference_signal": {
+            "exact_match_count": 37,
+            "substring_overlap_count": 38,
+            "both_references_missing_count": 0,
+            "similarity": {
+              "n": 39,
+              "mean": 0.9605522564102565,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                0.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "vendor_similarity": {
+            "n": 39,
+            "mean": 0.9688954358974359,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.526316,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "description_embedding_similarity": {
+            "n": 39,
+            "mean": 0.4391568717948718,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.159232,
+              0.2137674,
+              0.260882,
+              0.318788,
+              0.6932385000000001,
+              0.8764526,
+              0.882352,
+              0.915365
+            ]
+          },
+          "candidate_degree_features": {
+            "candidate_count_for_ledger": {
+              "n": 39,
+              "mean": 32.743589743589745,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                5.0,
+                12.0,
+                20.0,
+                28.0,
+                37.0,
+                54.40000000000002,
+                60.80000000000001,
+                139.0
+              ]
+            },
+            "candidate_count_for_settlement": {
+              "n": 39,
+              "mean": 44.41025641025641,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                9.0,
+                17.0,
+                28.0,
+                40.0,
+                56.0,
+                70.40000000000002,
+                87.30000000000004,
+                120.0
+              ]
+            },
+            "competing_candidate_count": {
+              "n": 39,
+              "mean": 75.15384615384616,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                12.0,
+                35.2,
+                50.0,
+                67.0,
+                92.5,
+                109.60000000000001,
+                158.10000000000005,
+                204.0
+              ]
+            }
+          },
+          "structural_potential_flag_counts": {
+            "is_potential_one_to_many": 39,
+            "is_potential_many_to_one": 0
+          },
+          "probability": {
+            "n": 39,
+            "mean": 0.6680900519587631,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.33732678297610647,
+              0.41184026420937114,
+              0.5360541501770375,
+              0.6985180703731072,
+              0.8351632600666347,
+              0.8541085304706065,
+              0.8690168053848886,
+              0.8994080194790073
+            ]
+          },
+          "weak_or_absent_signal_counts": {
+            "no_exact_or_substring_reference": 1,
+            "both_references_missing": 0,
+            "vendor_token_set_below_0_5": 0,
+            "relative_amount_residual_above_3pct": 0,
+            "date_span_over_4_days": 0
+          }
+        }
+      },
+      "theoretical_global_policy": {
+        "low": 0.3333333333333333,
+        "high": 0.9,
+        "false_positives": 1,
+        "false_negatives_including_blocking_misses": 17,
+        "unblocked_true_groups": 1,
+        "reviews": 58,
+        "cost_units": 119,
+        "cost_per_1000_source_records": 19.636963696369637,
+        "structural_recall_including_blocking_misses": 0.6083916083916084,
+        "ci95": {
+          "anchor_transaction_id": {
+            "cost_per_1000_source_records": [
+              13.857260726072607,
+              25.247524752475247
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.5314393939393939,
+              0.6857589285714285
+            ]
+          },
+          "14_day_block": {
+            "cost_per_1000_source_records": [
+              12.706270627062706,
+              26.072607260726073
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.5377956738250855,
+              0.6818416927899685
+            ]
+          },
+          "headline_wider": {
+            "cost_per_1000_source_records": [
+              12.706270627062706,
+              26.072607260726073
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.5314393939393939,
+              0.6857589285714285
+            ]
+          }
+        }
+      },
+      "validation_selected_per_type_pair_descriptive_only": {
+        "low": 0.39,
+        "high": 0.8200000000000001,
+        "false_positives": 1,
+        "false_negatives_including_blocking_misses": 18,
+        "unblocked_true_groups": 1,
+        "reviews": 41,
+        "cost_units": 105,
+        "cost_per_1000_source_records": 17.326732673267326,
+        "structural_recall_including_blocking_misses": 0.6923076923076923,
+        "ci95": {
+          "anchor_transaction_id": {
+            "cost_per_1000_source_records": [
+              11.881188118811881,
+              22.937293729372936
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.615880901573753,
+              0.7667028985507247
+            ]
+          },
+          "14_day_block": {
+            "cost_per_1000_source_records": [
+              11.216996699669966,
+              23.597359735973598
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.6275797815378026,
+              0.756761448948949
+            ]
+          },
+          "headline_wider": {
+            "cost_per_1000_source_records": [
+              11.216996699669966,
+              23.597359735973598
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.615880901573753,
+              0.7667028985507247
+            ]
+          }
+        }
+      }
+    },
+    "many_to_one": {
+      "n_true_structural_groups": 117,
+      "outcome_counts": {
+        "not_generated": 3,
+        "below_low": 26,
+        "review": 14,
+        "above_high": 74
+      },
+      "outcome_rates": {
+        "not_generated": 0.02564102564102564,
+        "below_low": 0.2222222222222222,
+        "review": 0.11965811965811966,
+        "above_high": 0.6324786324786325
+      },
+      "outcome_rate_ci95": {
+        "anchor": {
+          "not_generated": [
+            0.0,
+            0.05982905982905983
+          ],
+          "below_low": [
+            0.1452991452991453,
+            0.3076923076923077
+          ],
+          "review": [
+            0.05982905982905983,
+            0.1794871794871795
+          ],
+          "above_high": [
+            0.5384615384615384,
+            0.717948717948718
+          ]
+        },
+        "14_day_block": {
+          "not_generated": [
+            0.0,
+            0.05217391304347826
+          ],
+          "below_low": [
+            0.15177895021645021,
+            0.2892616354936929
+          ],
+          "review": [
+            0.06306306306306306,
+            0.1892321867321867
+          ],
+          "above_high": [
+            0.5454360679970436,
+            0.7213590456674472
+          ]
+        },
+        "headline_wider": {
+          "not_generated": [
+            0.0,
+            0.05982905982905983
+          ],
+          "below_low": [
+            0.1452991452991453,
+            0.3076923076923077
+          ],
+          "review": [
+            0.05982905982905983,
+            0.1892321867321867
+          ],
+          "above_high": [
+            0.5384615384615384,
+            0.7213590456674472
+          ]
+        }
+      },
+      "roc_and_probability_separation": {
+        "n": 18017,
+        "positives": 114,
+        "negatives": 17903,
+        "roc_auc": 0.997381111271168,
+        "roc_auc_ci95": {
+          "anchor_transaction_id": [
+            0.9957561905233596,
+            0.9986353670223587
+          ],
+          "14_day_block": [
+            0.9958580195980208,
+            0.9986722333168131
+          ],
+          "headline_wider": [
+            0.9957561905233596,
+            0.9986722333168131
+          ]
+        },
+        "positive_probability": {
+          "n": 114,
+          "mean": 0.7375333607249076,
+          "min_p10_p25_p50_p75_p90_p95_max": [
+            0.002442534243555143,
+            0.04353551288672072,
+            0.3625441544644663,
+            0.9924874996480361,
+            0.9992603406234085,
+            0.999482795349315,
+            0.9995197740912738,
+            0.9995750538524178
+          ]
+        },
+        "negative_probability": {
+          "n": 17903,
+          "mean": 0.0015335047068823463,
+          "min_p10_p25_p50_p75_p90_p95_max": [
+            2.2982007278396267e-05,
+            2.369735177715957e-05,
+            2.6708165808587752e-05,
+            4.267952017941918e-05,
+            0.00010966226954357009,
+            0.0005812694255739561,
+            0.00334988204089071,
+            0.9009264723968519
+          ]
+        }
+      },
+      "missed_or_reviewed_group_diagnostics": {
+        "below_low": {
+          "n": 26,
+          "group_size_counts": {
+            "2": 12,
+            "3": 14
+          },
+          "absolute_amount_residual": {
+            "n": 26,
+            "mean": 4675.024230769231,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.5,
+              1432.4850000000001,
+              2214.26,
+              3739.1499999999996,
+              6108.6475,
+              9064.849999999999,
+              10379.555,
+              11973.31
+            ]
+          },
+          "relative_amount_residual": {
+            "n": 26,
+            "mean": 0.014913923076923076,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              1e-06,
+              0.005974999999999999,
+              0.009108999999999999,
+              0.016376500000000002,
+              0.01949725,
+              0.023529,
+              0.0246795,
+              0.024784
+            ]
+          },
+          "date_span_days": {
+            "n": 26,
+            "mean": 1.9615384615384615,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.0,
+              0.5,
+              1.0,
+              2.0,
+              3.0,
+              4.0,
+              4.0,
+              4.0
+            ]
+          },
+          "reference_signal": {
+            "exact_match_count": 0,
+            "substring_overlap_count": 0,
+            "both_references_missing_count": 0,
+            "similarity": {
+              "n": 26,
+              "mean": 0.0,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "vendor_similarity": {
+            "n": 26,
+            "mean": 0.9629001923076923,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.470588,
+              0.9372905,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "description_embedding_similarity": {
+            "n": 26,
+            "mean": 0.2987337692307693,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              -0.058697,
+              0.0541635,
+              0.07339925,
+              0.31669400000000003,
+              0.56822825,
+              0.5960845,
+              0.61466525,
+              0.644503
+            ]
+          },
+          "candidate_degree_features": {
+            "candidate_count_for_ledger": {
+              "n": 26,
+              "mean": 44.03846153846154,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                11.0,
+                28.5,
+                32.25,
+                40.0,
+                54.25,
+                69.5,
+                74.25,
+                77.0
+              ]
+            },
+            "candidate_count_for_settlement": {
+              "n": 26,
+              "mean": 52.92307692307692,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                10.0,
+                15.0,
+                19.5,
+                43.0,
+                75.0,
+                109.5,
+                123.75,
+                131.0
+              ]
+            },
+            "competing_candidate_count": {
+              "n": 26,
+              "mean": 94.96153846153847,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                19.0,
+                47.5,
+                58.5,
+                86.0,
+                118.0,
+                176.0,
+                184.75,
+                203.0
+              ]
+            }
+          },
+          "structural_potential_flag_counts": {
+            "is_potential_one_to_many": 0,
+            "is_potential_many_to_one": 26
+          },
+          "probability": {
+            "n": 26,
+            "mean": 0.08454942049670779,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.002442534243555143,
+              0.009985330251835185,
+              0.017591040971858478,
+              0.048848707383457535,
+              0.11174056725813239,
+              0.20445819928368109,
+              0.24513980768895577,
+              0.30923483188213513
+            ]
+          },
+          "weak_or_absent_signal_counts": {
+            "no_exact_or_substring_reference": 26,
+            "both_references_missing": 0,
+            "vendor_token_set_below_0_5": 1,
+            "relative_amount_residual_above_3pct": 0,
+            "date_span_over_4_days": 0
+          }
+        },
+        "review": {
+          "n": 14,
+          "group_size_counts": {
+            "2": 9,
+            "3": 5
+          },
+          "absolute_amount_residual": {
+            "n": 14,
+            "mean": 491.1928571428572,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.45,
+              1.981,
+              5.8975,
+              10.04,
+              22.775,
+              1957.5820000000012,
+              2609.5265,
+              3257.7
+            ]
+          },
+          "relative_amount_residual": {
+            "n": 14,
+            "mean": 0.0031709285714285715,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              1e-06,
+              6.7e-06,
+              1.8500000000000002e-05,
+              3.3e-05,
+              0.000105,
+              0.014614400000000001,
+              0.01503225,
+              0.015211
+            ]
+          },
+          "date_span_days": {
+            "n": 14,
+            "mean": 1.8571428571428572,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              1.0,
+              1.0,
+              1.0,
+              2.0,
+              2.0,
+              3.0,
+              3.0,
+              3.0
+            ]
+          },
+          "reference_signal": {
+            "exact_match_count": 0,
+            "substring_overlap_count": 0,
+            "both_references_missing_count": 0,
+            "similarity": {
+              "n": 14,
+              "mean": 0.0,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "vendor_similarity": {
+            "n": 14,
+            "mean": 1.0,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "description_embedding_similarity": {
+            "n": 14,
+            "mean": 0.27892428571428574,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.0,
+              0.008217000000000002,
+              0.05320675,
+              0.3134525,
+              0.37159775,
+              0.6086851,
+              0.6187342,
+              0.627907
+            ]
+          },
+          "candidate_degree_features": {
+            "candidate_count_for_ledger": {
+              "n": 14,
+              "mean": 36.5,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                11.0,
+                14.3,
+                17.25,
+                35.5,
+                56.0,
+                63.1,
+                64.7,
+                66.0
+              ]
+            },
+            "candidate_count_for_settlement": {
+              "n": 14,
+              "mean": 38.214285714285715,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                5.0,
+                5.3,
+                9.25,
+                35.5,
+                52.0,
+                61.0,
+                86.19999999999997,
+                133.0
+              ]
+            },
+            "competing_candidate_count": {
+              "n": 14,
+              "mean": 72.71428571428571,
+              "min_p10_p25_p50_p75_p90_p95_max": [
+                14.0,
+                18.6,
+                28.5,
+                66.5,
+                101.5,
+                121.10000000000001,
+                144.59999999999997,
+                181.0
+              ]
+            }
+          },
+          "structural_potential_flag_counts": {
+            "is_potential_one_to_many": 0,
+            "is_potential_many_to_one": 14
+          },
+          "probability": {
+            "n": 14,
+            "mean": 0.6074918886394346,
+            "min_p10_p25_p50_p75_p90_p95_max": [
+              0.3423221235759496,
+              0.35098929464138706,
+              0.3963197773839915,
+              0.6628914723358186,
+              0.7647625802793712,
+              0.8621349160256057,
+              0.8697916311322897,
+              0.8783852119142737
+            ]
+          },
+          "weak_or_absent_signal_counts": {
+            "no_exact_or_substring_reference": 14,
+            "both_references_missing": 0,
+            "vendor_token_set_below_0_5": 0,
+            "relative_amount_residual_above_3pct": 0,
+            "date_span_over_4_days": 0
+          }
+        }
+      },
+      "theoretical_global_policy": {
+        "low": 0.3333333333333333,
+        "high": 0.9,
+        "false_positives": 1,
+        "false_negatives_including_blocking_misses": 29,
+        "unblocked_true_groups": 3,
+        "reviews": 20,
+        "cost_units": 117,
+        "cost_per_1000_source_records": 19.306930693069308,
+        "structural_recall_including_blocking_misses": 0.6324786324786325,
+        "ci95": {
+          "anchor_transaction_id": {
+            "cost_per_1000_source_records": [
+              12.211221122112212,
+              23.93564356435643
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.46040234479083403,
+              0.8468661518661519
+            ]
+          },
+          "14_day_block": {
+            "cost_per_1000_source_records": [
+              12.042079207920791,
+              24.261551155115505
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.5483793424317618,
+              0.7272727272727273
+            ]
+          },
+          "headline_wider": {
+            "cost_per_1000_source_records": [
+              12.042079207920791,
+              24.261551155115505
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.46040234479083403,
+              0.8468661518661519
+            ]
+          }
+        }
+      },
+      "validation_selected_per_type_pair_descriptive_only": {
+        "low": 0.28,
+        "high": 0.93,
+        "false_positives": 0,
+        "false_negatives_including_blocking_misses": 28,
+        "unblocked_true_groups": 3,
+        "reviews": 23,
+        "cost_units": 107,
+        "cost_per_1000_source_records": 17.656765676567655,
+        "structural_recall_including_blocking_misses": 0.6324786324786325,
+        "ci95": {
+          "anchor_transaction_id": {
+            "cost_per_1000_source_records": [
+              11.386138613861386,
+              21.122112211221122
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.4620726065969429,
+              0.8163729128014842
+            ]
+          },
+          "14_day_block": {
+            "cost_per_1000_source_records": [
+              11.386138613861386,
+              21.45214521452145
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.540535091543156,
+              0.7238302277432712
+            ]
+          },
+          "headline_wider": {
+            "cost_per_1000_source_records": [
+              11.386138613861386,
+              21.45214521452145
+            ],
+            "structural_recall_including_blocking_misses": [
+              0.4620726065969429,
+              0.8163729128014842
+            ]
+          }
+        }
+      }
+    }
+  }
+}

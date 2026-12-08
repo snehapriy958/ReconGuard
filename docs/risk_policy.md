@@ -37,15 +37,16 @@ different than what it measurably is.**
 | `MISSING_REFERENCE` | both sides missing a reference | — |
 | `HIGH_STRUCTURAL_AMBIGUITY` | both is_potential_one_to_many and is_potential_many_to_one set | Same condition that drove the Phase 3 false negative |
 
-Every threshold here is a **stated project assumption**, chosen with a
-documented reason — not a tuned model parameter, and not arbitrary.
+The weak-reference threshold is a stated policy assumption. The competition
+threshold is measured from the training distribution and versioned with the
+model artifact; neither risk flag changes model probabilities or decisions.
 
 ## Phase S evidence review
 
-The realistic A2 validation batch has **142** positive one-to-many and
-**114** positive many-to-one candidates. `INSUFFICIENT_VALIDATION_SAMPLE`
-is retired because it no longer accurately describes either structural
-type. The current realistic A2 per-type recall intervals in
+The realistic A2 validation batch has positive examples of both structural
+types (counts are in `reports/benchmarks/a2_independent_batches_ngram.json`).
+`INSUFFICIENT_VALIDATION_SAMPLE` is retired because it no longer accurately
+describes either structural type. The current realistic A2 per-type recall intervals in
 `reports/benchmarks/baselines.json` still show materially weaker structural
 recall than 1:1, so `KNOWN_LOW_GENERALIZATION` remains and its message
 includes that current recall and wider CI.
