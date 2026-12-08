@@ -20,15 +20,62 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import importlib.metadata
 from pathlib import Path
 from typing import Optional
 import zipfile
 
 import numpy as np
 
+# All inference is strictly offline, including imports that may transitively
+# initialize Hugging Face clients.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 FALLBACK_DIM = 256
 CACHE_DIR = Path(__file__).parent.parent.parent / "cache" / "embeddings"
+
+
+def resolve_minilm_snapshot() -> Path:
+    """Resolve the pinned local snapshot without consulting the network."""
+    override = os.environ.get("RECONGUARD_MINILM_SNAPSHOT")
+    if override:
+        path = Path(override).expanduser()
+        if not path.is_dir():
+            raise RuntimeError(f"MiniLM local snapshot is missing: {path}")
+        return path
+    hub_cache = Path(os.environ.get("HF_HUB_CACHE", Path.home() / ".cache" / "huggingface" / "hub"))
+    model_cache = hub_cache / "models--sentence-transformers--all-MiniLM-L6-v2"
+    ref = model_cache / "refs" / "main"
+    if not ref.is_file():
+        raise RuntimeError(f"MiniLM cached model weights are missing under {model_cache}; network downloads are disabled")
+    snapshot = model_cache / "snapshots" / ref.read_text(encoding="utf-8").strip()
+    if not snapshot.is_dir():
+        raise RuntimeError(f"MiniLM cached model snapshot is missing: {snapshot}; network downloads are disabled")
+    return snapshot
+
+
+def cached_model_fingerprint(snapshot: Path | None = None) -> dict[str, str]:
+    path = snapshot or resolve_minilm_snapshot()
+    required = ("model.safetensors", "config.json", "modules.json")
+    missing = [name for name in required if not (path / name).is_file()]
+    if missing:
+        raise RuntimeError(f"MiniLM cached weights/config missing {missing} under {path}; network downloads are disabled")
+    digest = hashlib.sha256()
+    files = sorted(p for p in path.rglob("*") if p.is_file() and (
+        p.name.endswith((".safetensors", ".bin")) or p.name in {"modules.json", "sentence_bert_config.json"}
+        or p.name.startswith(("config", "tokenizer", "special_tokens", "vocab"))))
+    for file in files:
+        rel = file.relative_to(path).as_posix()
+        digest.update(rel.encode("utf-8")); digest.update(b"\0")
+        with file.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+    return {"backend_name": EMBEDDING_MODEL_NAME,
+            "package_version": importlib.metadata.version("sentence-transformers"),
+            "files_sha256": digest.hexdigest(), "snapshot_revision": path.name}
 
 
 class EmbeddingBackend:
@@ -38,16 +85,40 @@ class EmbeddingBackend:
 
     def __init__(self):
         self.backend_name: str
+        self.backend_version: str
         self.dim: int
         self._model = None
         self._load()
 
     def _load(self):
-        try:
+        requested = os.environ.get("RECONGUARD_EMBEDDING_BACKEND")
+        if requested == "fallback_ngram_hash":
+            self._model = None
+            self.dim = FALLBACK_DIM
+            self.backend_name = "fallback_ngram_hash"
+            self.backend_version = "1"
+            return
+        if requested not in (None, EMBEDDING_MODEL_NAME):
+            raise ValueError(f"Unsupported RECONGUARD_EMBEDDING_BACKEND={requested!r}")
+        if requested == EMBEDDING_MODEL_NAME:
+            snapshot = resolve_minilm_snapshot()
+            fingerprint = cached_model_fingerprint(snapshot)
             from sentence_transformers import SentenceTransformer
-            self._model = SentenceTransformer(EMBEDDING_MODEL_NAME)
+            self._model = SentenceTransformer(str(snapshot), local_files_only=True)
             self.dim = self._model.get_sentence_embedding_dimension()
             self.backend_name = EMBEDDING_MODEL_NAME
+            self.fingerprint = fingerprint
+            self.backend_version = f"{fingerprint['package_version']}:{fingerprint['files_sha256']}"
+            return
+        try:
+            from sentence_transformers import SentenceTransformer
+            snapshot = resolve_minilm_snapshot()
+            fingerprint = cached_model_fingerprint(snapshot)
+            self._model = SentenceTransformer(str(snapshot), local_files_only=True)
+            self.dim = self._model.get_sentence_embedding_dimension()
+            self.backend_name = EMBEDDING_MODEL_NAME
+            self.fingerprint = fingerprint
+            self.backend_version = f"{fingerprint['package_version']}:{fingerprint['files_sha256']}"
         except Exception as e:
             print(
                 f"[embeddings] WARNING: could not load '{EMBEDDING_MODEL_NAME}' "
@@ -61,6 +132,8 @@ class EmbeddingBackend:
             self._model = None
             self.dim = FALLBACK_DIM
             self.backend_name = "fallback_ngram_hash"
+            self.backend_version = "1"
+            self.fingerprint = {"backend_name": self.backend_name, "package_version": "1", "files_sha256": ""}
 
     def encode(self, text: str) -> np.ndarray:
         if not text:

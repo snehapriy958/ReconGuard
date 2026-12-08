@@ -26,6 +26,7 @@ from backend.app.financials import FinancialAccumulator
 from ml.candidate_generation.blocking_v1 import generate_candidates as blocking_v1
 from ml.candidate_generation.blocking_v2 import generate_structural_candidates
 from ml.features.group_extractor import build_all_candidate_groups, extract_group_features
+from ml.features.embeddings import get_shared_backend
 
 ROOT = Path(__file__).parent.parent.parent
 MODEL_BUNDLE_PATH = ROOT / "models" / "reconlens_phase4_final.joblib"
@@ -33,10 +34,54 @@ MODEL_BUNDLE_PATH = ROOT / "models" / "reconlens_phase4_final.joblib"
 _bundle_cache = None
 
 
+def _validate_bundle_embedding_backend(expected_backend: str | None, actual_backend: str) -> None:
+    if expected_backend is not None and actual_backend != expected_backend:
+        raise RuntimeError(
+            f"Model artifact expects embedding backend {expected_backend!r}; "
+            f"runtime loaded {actual_backend!r}. Set RECONGUARD_EMBEDDING_BACKEND "
+            "to the artifact's backend before serving."
+        )
+
+
+def _validate_bundle_embedding_version(expected_version: str | None, actual_version: str | None) -> None:
+    if expected_version is not None and actual_version != expected_version:
+        raise RuntimeError(
+            f"Model artifact expects embedding backend version {expected_version!r}; "
+            f"runtime loaded {actual_version!r}."
+        )
+
+
+def _validate_bundle_embedding_fingerprint(expected: dict | None, actual: dict | None) -> None:
+    if expected is None:
+        return
+    if actual is None:
+        raise RuntimeError("Model artifact requires a verified local embedding fingerprint, but runtime weights are missing")
+    keys = ("backend_name", "package_version", "files_sha256")
+    mismatches = {key: (expected.get(key), actual.get(key)) for key in keys
+                  if expected.get(key) != actual.get(key)}
+    if mismatches:
+        raise RuntimeError(f"Model artifact embedding fingerprint mismatch: {mismatches}")
+
+
 def _load_model_bundle():
     global _bundle_cache
     if _bundle_cache is None:
         _bundle_cache = joblib.load(MODEL_BUNDLE_PATH)
+        expected_backend = _bundle_cache.get("embedding_backend")
+        expected_version = _bundle_cache.get("embedding_backend_version")
+        expected_fingerprint = _bundle_cache.get("embedding_backend_fingerprint")
+        if expected_backend is not None or expected_version is not None or expected_fingerprint is not None:
+            actual_backend = get_shared_backend().backend_name
+            try:
+                if expected_fingerprint is not None and actual_backend != expected_fingerprint.get("backend_name"):
+                    raise RuntimeError("Model artifact requires verified MiniLM weights, but the local cached model is missing or could not be loaded; downloads are disabled")
+                _validate_bundle_embedding_backend(expected_backend, actual_backend)
+                _validate_bundle_embedding_version(expected_version, get_shared_backend().backend_version)
+                _validate_bundle_embedding_fingerprint(expected_fingerprint,
+                    getattr(get_shared_backend(), "fingerprint", None))
+            except RuntimeError:
+                _bundle_cache = None
+                raise
     return _bundle_cache
 
 

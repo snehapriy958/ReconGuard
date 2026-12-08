@@ -22,11 +22,21 @@ blocking, labels, and features are scoped to that split, so every blocked
 candidate is labeled within its batch without cross-split candidate omission.
 Do not combine these records before blocking.
 
-The A2 feature artifacts record their embedding backend. The runtime refuses
-to load an artifact with backend metadata when the loaded embedding backend
-does not match. Set `RECONGUARD_EMBEDDING_BACKEND` to the required backend;
-`sentence-transformers/all-MiniLM-L6-v2` was verified from the local cache in
-offline mode for this experiment.
+Candidate rows are dependent because they can share source records and
+ground-truth transactions. A2 model evaluation reports both 1,000-resample
+anchor-transaction bootstrap intervals and 1,000-resample contiguous 14-day
+date-block bootstrap intervals; the headline interval is the wider envelope.
+Training hyperparameter selection uses five contiguous date bands. For each
+validation band, training candidates sharing any source record or ground-truth
+transaction ID with validation candidates are purged, and the resulting purge
+count is reported.
+
+The A2 artifacts record the embedding backend name, `sentence-transformers`
+package version, and SHA-256 over cached weight and configuration files. The
+runtime recomputes this fingerprint and refuses a mismatch. Hugging Face and
+Transformers offline flags are forced on; MiniLM must exist in the local
+snapshot cache and is loaded by snapshot path with `local_files_only=True`.
+Missing weights fail with a clear error; runtime does not download them.
 
 ## Permitted use
 
