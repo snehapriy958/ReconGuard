@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import joblib
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -26,6 +27,10 @@ def main() -> None:
     if len(bundle.get("feature_cols", [])) != 22:
         raise RuntimeError("expected the exact 22-column A2 feature schema")
 
+    train_features = pd.read_parquet(ROOT / "data/benchmarks/a2_realistic_seed42_ngram/train/features.parquet")
+    competition = train_features["competing_candidate_count"].to_numpy(dtype=float)
+    competition_threshold = float(pd.Series(competition).quantile(0.95, interpolation="linear"))
+
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
@@ -43,6 +48,14 @@ def main() -> None:
         "training_data_version": "a2-independent-batches-ngram-v1",
         "training_data_report": "reports/benchmarks/a2_independent_batches_ngram.json",
         "training_source_commit": commit,
+        "risk_policy": {
+            "high_competition_percentile": 0.95,
+            "high_competition_threshold": competition_threshold,
+            "high_competition_comparison": ">=",
+            "high_competition_fit_split": "train",
+            "high_competition_fit_candidate_rows": int(len(competition)),
+            "high_competition_quantile_method": "linear",
+        },
     })
     joblib.dump(bundle, TARGET, compress=3)
     print(json.dumps({
@@ -54,6 +67,7 @@ def main() -> None:
         "embedding_backend_version": bundle["embedding_backend_version"],
         "training_data_seed": bundle["training_data_seed"],
         "threshold_policy": bundle["threshold_policy"],
+        "risk_policy": bundle["risk_policy"],
     }, indent=2))
 
 

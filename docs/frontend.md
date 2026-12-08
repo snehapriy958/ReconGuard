@@ -498,10 +498,10 @@ every threshold documented and justified:
   Jaro-Winkler, because `docs/feature_catalog.md` documents Jaro-Winkler's
   inflated-baseline quirk (still shown in the technical breakdown, just not
   driving the business-facing label)
-- Competition and weak-reference thresholds are the **exact same constants**
-  (`HIGH_COMPETITION_THRESHOLD = 5`, `WEAK_REFERENCE_SIMILARITY_THRESHOLD = 0.3`)
-  already defined in `backend/app/workflow/risk.py` â€” reused, not reinvented,
-  so a decision's risk flag and its evidence-card label always agree
+- Weak-reference threshold remains `0.3` and is shared with the backend.
+  Competition severity is not duplicated in the frontend: the backend reads
+  the TRAIN-derived 95th-percentile threshold from the active artifact and
+  emits the authoritative risk flag and explanation.
 
 **Raw record comparison and "What Changed":** structural groups are never
 flattened â€” every member ID gets its own inspectable card. For "What

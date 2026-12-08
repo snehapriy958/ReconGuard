@@ -30,7 +30,7 @@ from backend.app.export import (
 from backend.app.portfolio import get_portfolio_analytics
 
 from backend.app.db import get_db, init_db
-from backend.app.pipeline import process_batch
+from backend.app.pipeline import process_batch, get_high_competition_threshold
 from backend.app.review_actions import approve_review, reject_review, ReviewNotFoundError, ReviewAlreadyResolvedError
 from backend.app.audit import get_audit_trail, get_decision_audit_trail
 from backend.app.models.batch import Batch
@@ -258,7 +258,7 @@ def get_decision(decision_id: str, db: Session = Depends(get_db)):
     # reasons — reused here rather than duplicated in the frontend, so a
     # wording change only ever needs to happen in one place.
     payload["risk_flag_explanations"] = {
-        flag: risk_explanation(flag, d.relationship_type) for flag in d.risk_flags
+        flag: risk_explanation(flag, d.relationship_type, get_high_competition_threshold()) for flag in d.risk_flags
     }
     payload["all_features"] = features
 
@@ -397,7 +397,8 @@ def get_exception(exception_id: str, db: Session = Depends(get_db)):
     d = e.decision
 
     features, all_present, _ = _recompute_full_features(d, db) if d else (None, False, {})
-    analysis = analyze_exception(e.category, features, d.workflow_state if d else "FAILED", all_present)
+    analysis = analyze_exception(e.category, features, d.workflow_state if d else "FAILED", all_present,
+                                 get_high_competition_threshold())
 
     return {
         "exception_id": e.id, "decision_id": e.decision_id,

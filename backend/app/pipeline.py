@@ -93,6 +93,13 @@ def _load_model_bundle():
     return _bundle_cache
 
 
+def get_high_competition_threshold() -> float:
+    """Return the TRAIN-derived operational threshold from active artifact metadata."""
+    bundle = _load_model_bundle()
+    risk_policy = bundle.get("risk_policy") or {}
+    return float(risk_policy.get("high_competition_threshold", 5))
+
+
 def score_candidate_features(feature_df: pd.DataFrame, bundle: dict | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
     """Run the production A2 feature-column ordering and scoring path."""
     bundle = bundle or _load_model_bundle()
@@ -199,6 +206,7 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
         feature_cols = bundle["feature_cols"]
         raw_proba, calibrated_proba, contrib_matrix, policy = score_candidate_features(feature_df, bundle)
         high_t, low_t = policy["high_threshold"], policy["low_threshold"]
+        competition_t = float((bundle.get("risk_policy") or {}).get("high_competition_threshold", 5))
 
     except Exception as e:
         db.rollback()  # MUST come before touching `batch` again — a failed flush/commit leaves
@@ -227,7 +235,8 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
             p_raw, p_cal = float(raw_proba[i]), float(calibrated_proba[i])
             decision_label = ("HIGH_CONFIDENCE_MATCH" if p_cal >= high_t
                                else "LIKELY_NO_MATCH" if p_cal < low_t else "NEEDS_REVIEW")
-            risk_flags = compute_risk_flags(row.to_dict(), group.relationship_type_candidate)
+            risk_flags = compute_risk_flags(row.to_dict(), group.relationship_type_candidate,
+                                            competition_t)
 
             decision = ReconciliationDecision(
                 batch_id=batch.id,
@@ -279,10 +288,10 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
             else:  # LIKELY_NO_MATCH
                 decision.workflow_state = transition(decision.workflow_state, "LIKELY_NO_MATCH")
                 decision.workflow_state = transition(decision.workflow_state, "EXCEPTION")
-                category = classify_exception(row.to_dict())
+                category = classify_exception(row.to_dict(), competition_t)
                 exc = ExceptionRecord(
                     decision_id=decision.id, category=category,
-                    reason=risk_explanation(category, decision.relationship_type) if category in
+                    reason=risk_explanation(category, decision.relationship_type, competition_t) if category in
                            ("HIGH_COMPETITION", "STRUCTURAL_AMBIGUITY") else
                            f"Calibrated match probability ({p_cal:.3f}) fell below the review threshold ({low_t}).",
                     evidence_snapshot=[{"feature": f, "value": float(row[f]), "contribution": float(c)} for f, c in ranked],

@@ -32,9 +32,9 @@ describe("EvidenceBreakdown", () => {
     expect(screen.getByText(/Vendor similarity is low/)).toBeInTheDocument();
   });
 
-  it("shows the high-competition case as weak, matching the shared threshold with risk.py", () => {
+  it("leaves operational competition severity to the backend's TRAIN-derived risk flag", () => {
     render(<EvidenceBreakdown features={fullFeatures} />);
-    expect(screen.getByText(/Multiple competing candidates increase ambiguity/)).toBeInTheDocument();
+    expect(screen.getByText(/operational risk flag uses a TRAIN-derived percentile threshold/)).toBeInTheDocument();
   });
 
   it("technical evidence is inspectable via the expandable details element", () => {

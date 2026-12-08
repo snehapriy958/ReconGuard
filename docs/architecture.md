@@ -204,10 +204,11 @@ docs/workflow.md).
 
 **Risk layer built as genuinely separate metadata**, verified structurally:
 `compute_risk_flags()` returns only `list[str]`, with no code path that can
-touch a probability or decision value. Surfaces Phase 4's measured
-limitations (one-to-many `KNOWN_LOW_GENERALIZATION`, many-to-one
-`INSUFFICIENT_VALIDATION_SAMPLE`) as operational metadata rather than
-silently changing thresholds, per spec section 29's explicit instruction.
+touch a probability or decision value. `KNOWN_LOW_GENERALIZATION` cites
+current A2 per-type recall and its wider interval. The obsolete
+`INSUFFICIENT_VALIDATION_SAMPLE` flag was retired after current validation
+contained positive examples of both structural types. `HIGH_COMPETITION`
+uses the active artifact's TRAIN-fitted 95th-percentile feature threshold.
 
 **Real end-to-end batch run against Postgres:** 130 records -> 72
 candidates -> 57 auto-matched / 1 review / 14 exceptions / 9 structural

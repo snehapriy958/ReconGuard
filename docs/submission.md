@@ -192,7 +192,9 @@ honestly-reported generalization gap).
   type-specific threshold because too few structural positive examples
   exist to tune one safely.
 - Many-to-one held-out performance (n=1 positive) is not statistically
-  meaningful; flagged via `INSUFFICIENT_VALIDATION_SAMPLE`.
+  meaningful; this legacy flag was retired after the current validation
+  batches established positive examples for both structural types. Current
+  uncertainty is surfaced through per-type recall intervals.
 - The likely-no-match error rate rose from 0% (validation) to 11.5%
   (test) — a real limitation the held-out evaluation exists specifically
   to catch, and the policy was deliberately not re-tuned against it
