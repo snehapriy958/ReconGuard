@@ -14,4 +14,5 @@ def test_dense_grid_contains_theoretical_thresholds_and_enforces_strict_order():
     low_idx, high_idx = select_thresholds(surface, grid, y, p)
     assert grid[low_idx] < grid[high_idx]
     assert np.isinf(np.diag(surface)).all()
-    assert np.isinf(np.tril(surface, k=-1)).all()
+    lower_indices = np.tril_indices(len(grid), k=-1)
+    assert np.isinf(surface[lower_indices]).all()
