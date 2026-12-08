@@ -80,28 +80,44 @@ def recall_ci(recovered: list[bool], seed: int) -> dict:
             "bootstrap_resamples": 1000, "bootstrap_unit": "ground-truth positive group"}
 
 
-def degree_summary(counts: Counter, n_records: int, candidate_count: int, bootstrap_seed: int) -> dict:
+def degree_summary(counts: Counter, n_records: int, candidate_count: int, bootstrap_seed: int,
+                   include_shape_cis: bool = False) -> dict:
     values = np.asarray([*counts.values(), *([0] * max(n_records - len(counts), 0))], dtype=float)
     if len(values):
         rng = np.random.default_rng(bootstrap_seed)
-        draws = np.asarray([values[rng.integers(0, len(values), size=len(values))].mean()
-                            for _ in range(1000)])
+        if include_shape_cis:
+            samples = np.asarray([values[rng.integers(0, len(values), size=len(values))]
+                                  for _ in range(1000)])
+            draws = samples.mean(axis=1)
+            p95_draws = np.quantile(samples, .95, axis=1)
+            max_draws = samples.max(axis=1)
+        else:
+            draws = np.asarray([values[rng.integers(0, len(values), size=len(values))].mean()
+                                for _ in range(1000)])
         ci95 = [round(float(x), 6) for x in np.quantile(draws, [.025, .975])]
     else:
         ci95 = [None, None]
-    return {"candidate_count": candidate_count, "max_candidates_per_record": max(counts.values(), default=0),
+    result = {"candidate_count": candidate_count, "max_candidates_per_record": max(counts.values(), default=0),
             "mean_candidates_per_record_including_zero": round(sum(counts.values()) / max(n_records, 1), 6),
+            "p95_candidates_per_record_including_zero": round(float(np.quantile(values, .95)), 6) if len(values) else 0.0,
             "mean_candidates_per_record_ci95": ci95, "mean_candidates_per_record_n": n_records,
             "mean_candidates_per_record_bootstrap_resamples": 1000,
             "records_with_at_least_one_candidate": len(counts)}
+    if include_shape_cis and len(values):
+        result.update({"mean_candidates_per_record_bootstrap_draws": [round(float(x), 8) for x in draws],
+                       "p95_candidates_per_record_ci95": [round(float(x), 6) for x in np.quantile(p95_draws, [.025, .975])],
+                       "max_candidates_per_record_ci95": [round(float(x), 6) for x in np.quantile(max_draws, [.025, .975])],
+                       "p95_bootstrap_resamples": 1000, "max_bootstrap_resamples": 1000})
+    return result
 
 
-def candidate_load(candidates, n_records: int, v1: bool = False, bootstrap_seed: int = 42) -> dict:
+def candidate_load(candidates, n_records: int, v1: bool = False, bootstrap_seed: int = 42,
+                   include_shape_cis: bool = False) -> dict:
     counts = Counter()
     for candidate in candidates:
         ids = candidate if v1 else (*candidate.ledger_ids, *candidate.settlement_ids)
         counts.update(ids)
-    return degree_summary(counts, n_records, len(candidates), bootstrap_seed)
+    return degree_summary(counts, n_records, len(candidates), bootstrap_seed, include_shape_cis)
 
 
 def relation_type(match: dict) -> str:

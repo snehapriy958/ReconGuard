@@ -1,0 +1,186 @@
+{
+  "seed": 42,
+  "records_per_day": 3,
+  "timeout_seconds_per_process": 300,
+  "repetitions_per_size": 3,
+  "runs": {
+    "8000": [
+      {
+        "replicate": 1,
+        "v1_seconds": 11.503057,
+        "v2_seconds": 1.715177,
+        "v1_peak_working_set_mb": 102.91,
+        "v2_peak_working_set_mb": 150.445,
+        "candidate_count": 123904,
+        "source": "reports/benchmarks/phase_a1_runtime_8000.json"
+      },
+      {
+        "replicate": 2,
+        "v1_seconds": 11.520972,
+        "v2_seconds": 1.807219,
+        "v1_peak_working_set_mb": 101.777,
+        "v2_peak_working_set_mb": 148.348,
+        "candidate_count": 123904,
+        "source": "reports/benchmarks/runtime_repeat_8000_rep2.json"
+      },
+      {
+        "replicate": 3,
+        "v1_seconds": 11.511563,
+        "v2_seconds": 1.818463,
+        "v1_peak_working_set_mb": 102.25,
+        "v2_peak_working_set_mb": 148.391,
+        "candidate_count": 123904,
+        "source": "reports/benchmarks/runtime_repeat_8000_rep3.json"
+      }
+    ],
+    "20000": [
+      {
+        "replicate": 1,
+        "v1_seconds": 30.645704,
+        "v2_seconds": 4.535112,
+        "v1_peak_working_set_mb": 130.82,
+        "v2_peak_working_set_mb": 246.746,
+        "candidate_count": 305066,
+        "source": "reports/benchmarks/phase_a1_runtime_20000.json"
+      },
+      {
+        "replicate": 2,
+        "v1_seconds": 31.992384,
+        "v2_seconds": 4.595636,
+        "v1_peak_working_set_mb": 130.719,
+        "v2_peak_working_set_mb": 246.246,
+        "candidate_count": 305066,
+        "source": "reports/benchmarks/runtime_repeat_20000_rep2.json"
+      },
+      {
+        "replicate": 3,
+        "v1_seconds": 30.668676,
+        "v2_seconds": 4.830904,
+        "v1_peak_working_set_mb": 130.188,
+        "v2_peak_working_set_mb": 245.07,
+        "candidate_count": 305066,
+        "source": "reports/benchmarks/runtime_repeat_20000_rep3.json"
+      }
+    ],
+    "50000": [
+      {
+        "replicate": 1,
+        "v1_seconds": 82.674832,
+        "v2_seconds": 12.769231,
+        "v1_peak_working_set_mb": 201.039,
+        "v2_peak_working_set_mb": 497.516,
+        "candidate_count": 767066,
+        "source": "reports/benchmarks/phase_a1_runtime_50000.json"
+      },
+      {
+        "replicate": 2,
+        "v1_seconds": 84.12436,
+        "v2_seconds": 12.753169,
+        "v1_peak_working_set_mb": 199.465,
+        "v2_peak_working_set_mb": 494.914,
+        "candidate_count": 767066,
+        "source": "reports/benchmarks/runtime_repeat_50000_rep2.json"
+      },
+      {
+        "replicate": 3,
+        "v1_seconds": 85.266616,
+        "v2_seconds": 12.428246,
+        "v1_peak_working_set_mb": 198.863,
+        "v2_peak_working_set_mb": 494.578,
+        "candidate_count": 767066,
+        "source": "reports/benchmarks/runtime_repeat_50000_rep3.json"
+      }
+    ]
+  },
+  "summary_by_size": {
+    "8000": {
+      "replicates_completed": 3,
+      "n_process_runs": 3,
+      "v1_mean_seconds": 11.511864,
+      "v1_mean_seconds_ci95": [
+        11.503057,
+        11.520972
+      ],
+      "v2_mean_seconds": 1.780286,
+      "v2_mean_seconds_ci95": [
+        1.715177,
+        1.818463
+      ],
+      "v1_memory_mean_mb": 102.312,
+      "v1_memory_mean_ci95": [
+        101.777,
+        102.91
+      ],
+      "v2_memory_mean_mb": 149.061,
+      "v2_memory_mean_ci95": [
+        148.348,
+        150.445
+      ],
+      "bootstrap_resamples": 1000,
+      "bootstrap_unit": "independent process run"
+    },
+    "20000": {
+      "replicates_completed": 3,
+      "n_process_runs": 3,
+      "v1_mean_seconds": 31.102255,
+      "v1_mean_seconds_ci95": [
+        30.645704,
+        31.992384
+      ],
+      "v2_mean_seconds": 4.653884,
+      "v2_mean_seconds_ci95": [
+        4.535112,
+        4.830904
+      ],
+      "v1_memory_mean_mb": 130.576,
+      "v1_memory_mean_ci95": [
+        130.188,
+        130.82
+      ],
+      "v2_memory_mean_mb": 246.021,
+      "v2_memory_mean_ci95": [
+        245.462,
+        246.746
+      ],
+      "bootstrap_resamples": 1000,
+      "bootstrap_unit": "independent process run"
+    },
+    "50000": {
+      "replicates_completed": 3,
+      "n_process_runs": 3,
+      "v1_mean_seconds": 84.021936,
+      "v1_mean_seconds_ci95": [
+        82.674832,
+        85.266616
+      ],
+      "v2_mean_seconds": 12.650215,
+      "v2_mean_seconds_ci95": [
+        12.536554,
+        12.769231
+      ],
+      "v1_memory_mean_mb": 199.789,
+      "v1_memory_mean_ci95": [
+        198.863,
+        201.039
+      ],
+      "v2_memory_mean_mb": 495.669,
+      "v2_memory_mean_ci95": [
+        494.578,
+        497.516
+      ],
+      "bootstrap_resamples": 1000,
+      "bootstrap_unit": "independent process run"
+    }
+  },
+  "fitted_v2_log_log_exponent": {
+    "estimate": 1.070021,
+    "ci95": [
+      1.054644,
+      1.090121
+    ],
+    "n_process_runs_per_size": 3,
+    "bootstrap_resamples": 1000,
+    "bootstrap_unit": "independent process run",
+    "method": "OLS of log size on log mean V2 runtime, recomputed per bootstrap resample"
+  }
+}

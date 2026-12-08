@@ -109,12 +109,18 @@ def _search_direction(source_df: pd.DataFrame, source_id: str, target_df: pd.Dat
         if key in candidates:
             return
         candidates[key] = candidate
-        record_degree.update((*candidate.ledger_ids, *candidate.settlement_ids))
-        max_degree = max(record_degree.values(), default=0)
-        if max_degree >= CANDIDATES_PER_RECORD_WARNING and not explosion_warned:
+        # Update only this group's degrees. Scanning every record's Counter
+        # after every insertion made candidate emission quadratic in the
+        # number of source records even when each record had bounded degree.
+        crossed_warning = False
+        for public_id in (*candidate.ledger_ids, *candidate.settlement_ids):
+            record_degree[public_id] += 1
+            if record_degree[public_id] >= CANDIDATES_PER_RECORD_WARNING:
+                crossed_warning = True
+        if crossed_warning and not explosion_warned:
             import warnings
             warnings.warn(
-                f"Structural candidate explosion: max at least {max_degree} candidates per source record "
+                f"Structural candidate explosion: max at least {CANDIDATES_PER_RECORD_WARNING} candidates per source record "
                 f"(warning threshold {CANDIDATES_PER_RECORD_WARNING}); no candidates were dropped.",
                 RuntimeWarning,
             )

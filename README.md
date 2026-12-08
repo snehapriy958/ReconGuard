@@ -662,13 +662,17 @@ system.
 ## Candidate blocking density limit
 
 <!-- BEGIN GENERATED CANDIDATE DENSITY -->
-The indexed structural blocker was measured on a fixed 180-day synthetic date span with structural share 0.14. This is a measured host-and-timeout boundary, not a universal throughput guarantee.
+The indexed structural blocker was measured on a fixed 180-day synthetic date span at structural share 0.14, with no candidate caps or drops. The candidate-load crossings below are linearly interpolated between measured points and are host-specific.
 
-| Completed point | Mean source rows per four-day window (N:1 / 1:N) | Candidate groups per record (mean, 95% bootstrap CI, n) | Maximum per record | V2 runtime | Peak working set | Thresholds crossed |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| 50 target rows | 63.2601 / 64.9751 | 1279.640649 (1261.988736–1299.952521, n=4561) | 7799 | 97.902236 s | 744.664 MB | 50 and 200 candidates/record |
+**Candidate load stays under 50 per record up to about 20.3245 records per 4-day window on this host** (interpolated; 95% bootstrap CI 20.1395–20.524, n=1000 valid draws). The interpolated mean-load crossing for 200 candidates per record is about 33.61 records/window. 95% bootstrap CI for the 200-candidate crossing: 33.0964–33.6488 (562 valid draws).
 
-**Observed operating limit:** the largest completed point had directional window means of 63.2601 and 64.9751 records. The next attempted point timed out after 180 seconds: mean directional windows were 124.5599 (N:1) and 127.1064 (1:N) records. Candidate count and candidate load were not returned for that point. Do not assume densities between those observations are tractable without measuring them.
+| Mean source rows per 4-day window | Mean candidates/record (95% CI, n) | p95 candidates/record (95% CI) | Maximum candidates/record (95% CI) | V2 runtime | Peak working set |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 17.2107 | 26.616309 (25.312425–28.011781, n=1165) | 69.0 (65.0–76.6) | 210 (129.0–210.0) | 0.124225 s | 87.238 MB |
+| 25.5219 | 89.031393 (85.877939–92.144078, n=1752) | 236.45 (224.0–256.45) | 425 (397.0–425.0) | 0.600945 s | 101.656 MB |
+| 33.6561 | 200.63246 (193.990414–207.143066, n=2329) | 536.2 (494.0–569.61) | 1897 (1183.0–1897.0) | 1.85759 s | 135.176 MB |
+| 49.4102 | 603.933962 (592.096176–615.498585, n=3498) | 1318.45 (1267.45–1376.15) | 2827 (2324.0–2827.0) | 7.560519 s | 317.168 MB |
+| 65.3862 | 1350.091006 (1330.154909–1371.278094, n=4670) | 2657.1 (2608.0–2724.65) | 8746 (4855.0–8746.0) | 25.290413 s | 784.395 MB |
 
-At the completed point, the candidate load exceeded the 50 and 200 candidates-per-record thresholds. See the full [density sweep report](reports/benchmarks/density_sweep.json) and [date-density diagnosis](reports/benchmarks/candidate_density_diagnosis.json). Regenerate this README section with `python benchmarks/render_candidate_density_readme.py`.
+See the full [density sweep report](reports/benchmarks/density_sweep.json). Regenerate this README block with `python benchmarks/render_candidate_density_readme.py`.
 <!-- END GENERATED CANDIDATE DENSITY -->

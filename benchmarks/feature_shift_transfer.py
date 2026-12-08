@@ -29,22 +29,35 @@ def summarize(values: pd.Series) -> dict:
             "p50": float(np.quantile(a, .5)), "p95": float(np.quantile(a, .95))}
 
 
-def bootstrap_metric(y: np.ndarray, pred: np.ndarray, metric: str, seed: int) -> dict:
+def bootstrap_metric(y: np.ndarray, pred: np.ndarray, transaction_ids: list[tuple[str, ...]],
+                    metric: str, seed: int) -> dict:
     n = len(y)
     if n == 0:
         return {"n": 0, "estimate": None, "ci95": [None, None], "resamples": 1000}
+    transaction_universe = sorted({txn for ids in transaction_ids for txn in ids})
+    txn_index = {txn: i for i, txn in enumerate(transaction_universe)}
+    member_indices = [np.asarray([txn_index[x] for x in ids], dtype=np.int32) for ids in transaction_ids]
     rng = np.random.default_rng(seed)
-    points = []
-    for idx in rng.integers(0, n, size=(1000, n)):
-        yy, pp = y[idx], pred[idx]
-        value = (precision_score(yy, pp, zero_division=0) if metric == "precision"
-                 else recall_score(yy, pp, zero_division=0))
-        points.append(value)
+    points = np.empty(1000, dtype=float)
+    # Resample ground-truth transaction IDs. Candidate rows are weighted by
+    # the average multiplicity of their member transactions, preserving the
+    # correlation created by corruption variants from the same source txn.
+    for b in range(1000):
+        sampled = rng.integers(0, len(transaction_universe), size=len(transaction_universe))
+        multiplicity = np.bincount(sampled, minlength=len(transaction_universe))
+        weights = np.asarray([multiplicity[ix].mean() for ix in member_indices], dtype=float)
+        tp = float(weights[(y == 1) & (pred == 1)].sum())
+        fp = float(weights[(y == 0) & (pred == 1)].sum())
+        fn = float(weights[(y == 1) & (pred == 0)].sum())
+        points[b] = tp / (tp + fp) if metric == "precision" and tp + fp else (
+            tp / (tp + fn) if metric == "recall" and tp + fn else 0.0)
     estimate = (precision_score(y, pred, zero_division=0) if metric == "precision"
                 else recall_score(y, pred, zero_division=0))
     return {"n": n, "estimate": round(float(estimate), 6),
             "ci95": [round(float(v), 6) for v in np.quantile(points, [.025, .975])],
-            "resamples": 1000, "bootstrap_unit": "candidate group"}
+            "resamples": 1000, "bootstrap_unit": "ground-truth transaction ID",
+            "n_ground_truth_transactions": len(transaction_universe),
+            "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"}
 
 
 def score_data(name: str, data_dir: Path, bundle: dict) -> dict:
@@ -74,6 +87,7 @@ def score_data(name: str, data_dir: Path, bundle: dict) -> dict:
     probs = bundle["calibrator"].predict_proba(X)[:, 1]
     y = []
     split_for_candidate = []
+    transactions_for_candidate = []
     for _, row in features.iterrows():
         lids = row.ledger_public_id.split("|")
         sids = row.settlement_public_id.split("|")
@@ -81,6 +95,12 @@ def score_data(name: str, data_dir: Path, bundle: dict) -> dict:
         splits.update(str(settlement_truth.loc[sid, "_split"]) for sid in sids)
         split = next(iter(splits)) if len(splits) == 1 else "cross_split"
         split_for_candidate.append(split)
+        txns = set()
+        for lid in lids:
+            txns.update(str(ledger_truth.loc[lid, "_gt_txn_id"]).split("|"))
+        for sid in sids:
+            txns.update(str(settlement_truth.loc[sid, "_gt_txn_id"]).split("|"))
+        transactions_for_candidate.append(tuple(sorted(txns)))
         y.append(int((frozenset(lids), frozenset(sids)) in positive))
     y = np.asarray(y, dtype=np.int8)
     split_arr = np.asarray(split_for_candidate)
@@ -89,9 +109,10 @@ def score_data(name: str, data_dir: Path, bundle: dict) -> dict:
     for i, typ in enumerate(("one_to_one", "one_to_many", "many_to_one")):
         mask = (split_arr == "test") & (features.relationship_type_candidate.to_numpy() == typ)
         yy, pp = y[mask], pred[mask]
+        txn_rows = [ids for ids, keep in zip(transactions_for_candidate, mask) if keep]
         per_type[typ] = {"n_candidates": int(mask.sum()), "n_positive": int(yy.sum()),
-                         "precision": bootstrap_metric(yy, pp, "precision", 4200 + i),
-                         "recall": bootstrap_metric(yy, pp, "recall", 5200 + i)}
+                         "precision": bootstrap_metric(yy, pp, txn_rows, "precision", 4200 + i),
+                         "recall": bootstrap_metric(yy, pp, txn_rows, "recall", 5200 + i)}
     result["transfer_check_only_not_headline"] = {
         "model_artifact": "models/reconlens_phase4_final.joblib",
         "model_artifact_sha256": hashlib.sha256((ROOT / "models/reconlens_phase4_final.joblib").read_bytes()).hexdigest(),

@@ -72,21 +72,25 @@
               "n": 1436,
               "estimate": 0.999075,
               "ci95": [
-                0.997172,
+                0.997255,
                 1.0
               ],
               "resamples": 1000,
-              "bootstrap_unit": "candidate group"
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 1144,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
             },
             "recall": {
               "n": 1436,
               "estimate": 0.998152,
               "ci95": [
-                0.995336,
+                0.995375,
                 1.0
               ],
               "resamples": 1000,
-              "bootstrap_unit": "candidate group"
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 1144,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
             }
           },
           "one_to_many": {
@@ -96,21 +100,25 @@
               "n": 395,
               "estimate": 0.875,
               "ci95": [
-                0.785714,
-                0.949153
+                0.797096,
+                0.942321
               ],
               "resamples": 1000,
-              "bootstrap_unit": "candidate group"
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 493,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
             },
             "recall": {
               "n": 395,
               "estimate": 0.982456,
               "ci95": [
-                0.944444,
+                0.941147,
                 1.0
               ],
               "resamples": 1000,
-              "bootstrap_unit": "candidate group"
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 493,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
             }
           },
           "many_to_one": {
@@ -120,21 +128,25 @@
               "n": 270,
               "estimate": 0.944444,
               "ci95": [
-                0.861111,
-                1.0
+                0.896541,
+                0.985789
               ],
               "resamples": 1000,
-              "bootstrap_unit": "candidate group"
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 473,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
             },
             "recall": {
               "n": 270,
               "estimate": 0.73913,
               "ci95": [
-                0.613539,
-                0.853659
+                0.654074,
+                0.821171
               ],
               "resamples": 1000,
-              "bootstrap_unit": "candidate group"
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 473,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
             }
           }
         },
