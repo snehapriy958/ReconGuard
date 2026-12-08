@@ -159,7 +159,7 @@ Brier score of 0.0. Switched to sigmoid (Platt) scaling: 121 distinct
 values, smooth 0.01-0.99 range, honestly higher Brier (0.00714) that
 reflects real calibration rather than a broken step function.
 
-**Threshold policy:** cost-sensitive three-way policy (HIGH=0.85, LOW=0.50)
+**Archived Phase 4 policy:** cost-sensitive three-way policy (HIGH=0.85, LOW=0.50)
 selected on validation; naive grid search first produced a degenerate
 zero-review-band policy (traced directly to the isotonic collapse above,
 fixed by the calibration fix). Final policy demonstrates genuine bounded

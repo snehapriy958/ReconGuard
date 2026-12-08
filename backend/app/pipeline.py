@@ -3,6 +3,8 @@ ReconLens — batch processing pipeline. This is where the ML system (Phases
 1-4, unchanged) meets the workflow engine (Phase 5). No retraining, no
 threshold changes — this module only orchestrates and persists.
 """
+import json
+import os
 import time
 from pathlib import Path
 
@@ -23,13 +25,19 @@ from backend.app.workflow.state_machine import transition, transition_batch, Inv
 from backend.app.workflow.risk import compute_risk_flags, classify_exception, risk_explanation
 from backend.app.financials import FinancialAccumulator
 
+ROOT = Path(__file__).parent.parent.parent
+MODEL_CONFIG_PATH = ROOT / "configs" / "model_artifact.json"
+_model_config = json.loads(MODEL_CONFIG_PATH.read_text(encoding="utf-8"))
+os.environ.setdefault("RECONGUARD_EMBEDDING_BACKEND", _model_config["runtime_embedding_backend"])
+_configured_bundle = os.environ.get("RECONGUARD_MODEL_ARTIFACT", _model_config["active_artifact"])
+MODEL_BUNDLE_PATH = Path(_configured_bundle)
+if not MODEL_BUNDLE_PATH.is_absolute():
+    MODEL_BUNDLE_PATH = ROOT / MODEL_BUNDLE_PATH
+
 from ml.candidate_generation.blocking_v1 import generate_candidates as blocking_v1
 from ml.candidate_generation.blocking_v2 import generate_structural_candidates
 from ml.features.group_extractor import build_all_candidate_groups, extract_group_features
 from ml.features.embeddings import get_shared_backend
-
-ROOT = Path(__file__).parent.parent.parent
-MODEL_BUNDLE_PATH = ROOT / "models" / "reconlens_phase4_final.joblib"
 
 _bundle_cache = None
 
@@ -83,6 +91,22 @@ def _load_model_bundle():
                 _bundle_cache = None
                 raise
     return _bundle_cache
+
+
+def score_candidate_features(feature_df: pd.DataFrame, bundle: dict | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+    """Run the production A2 feature-column ordering and scoring path."""
+    bundle = bundle or _load_model_bundle()
+    feature_cols = bundle["feature_cols"]
+    frame = feature_df.copy()
+    for col in feature_cols:
+        if col not in frame.columns:
+            frame[col] = 0
+    x = frame[feature_cols].to_numpy(dtype=float)
+    raw_probability = bundle["model"].predict_proba(x)[:, 1]
+    calibrated_probability = bundle["calibrator"].predict_proba(x)[:, 1]
+    contributions = bundle["model"].booster_.predict(x, pred_contrib=True)
+    policy = bundle["threshold_policy"]
+    return raw_probability, calibrated_probability, contributions, policy
 
 
 def _evidence_strength(contribution: float) -> str:
@@ -173,16 +197,7 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
 
         bundle = _load_model_bundle()
         feature_cols = bundle["feature_cols"]
-        for col in feature_cols:
-            if col not in feature_df.columns:
-                feature_df[col] = 0  # e.g. description feature absent in this batch's schema
-
-        X = feature_df[feature_cols].to_numpy(dtype=float)
-        raw_proba = bundle["model"].predict_proba(X)[:, 1]
-        calibrated_proba = bundle["calibrator"].predict_proba(X)[:, 1]
-        contrib_matrix = bundle["model"].booster_.predict(X, pred_contrib=True)
-
-        policy = bundle["threshold_policy"]
+        raw_proba, calibrated_proba, contrib_matrix, policy = score_candidate_features(feature_df, bundle)
         high_t, low_t = policy["high_threshold"], policy["low_threshold"]
 
     except Exception as e:

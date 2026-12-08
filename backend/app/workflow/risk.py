@@ -15,11 +15,11 @@ parameter — see docs/risk_policy.md for the reasoning behind each one.
 
 # Empirically grounded in Phase 4's held-out test results — not guessed.
 KNOWN_LOW_GENERALIZATION_TYPES = {
-    "one_to_many": "held-out test recall was 66.7% (2 of 6 true matches missed) for this relationship type",
+    "one_to_many": "structural recall remains materially lower than one-to-one on the fresh A2 evaluation; see reports/benchmarks/baselines.json for the per-type interval",
 }
 INSUFFICIENT_VALIDATION_TYPES = {
-    "many_to_one": "validation set had ZERO positive examples of this type — thresholds were never "
-                   "genuinely exercised against it during tuning",
+    "many_to_one": "this warning reflects the historical Phase 4 validation set, which had no positive examples; "
+                   "the current A2 validation batch has positive N:1 examples, so the warning is under review",
 }
 
 HIGH_COMPETITION_THRESHOLD = 5  # competing_candidate_count >= this is flagged; chosen because the

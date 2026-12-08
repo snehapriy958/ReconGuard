@@ -100,8 +100,9 @@ raising a second, unrelated exception.
 
 ## Known limitation this workflow layer inherits from Phase 4
 
-The uniform threshold policy (HIGH=0.85, LOW=0.50) applies to every
-relationship type equally, despite one-to-many's measured 66.7% held-out
-recall. Phase 5's answer to this - per spec section 29's explicit
+The current A2 policy comes from `configs/threshold_policy.json` and applies
+to every relationship type equally, despite weaker structural recall. The
+per-type evidence and intervals are in `reports/benchmarks/baselines.json`.
+Phase 5's answer to this - per spec section 29's explicit
 instruction NOT to add type-aware thresholds yet - is the risk-flag layer
 (`docs/risk_policy.md`), not a silent threshold change.

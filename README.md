@@ -185,7 +185,23 @@ Phase 1 date-generation bug found and fixed along the way:
 
 ## ML approach
 
-Two models were trained and compared on the same unified (pairwise +
+### Current serving artifact (Phase S)
+
+The backend now serves the versioned realistic-trained LightGBM n-gram
+artifact at `models/reconguard_a2_realistic_seed42_ngram_v1.joblib`. Its
+feature order, embedding backend/version, training seed/version, package
+version and source commit are embedded in the artifact. The runtime loads
+the LOW/HIGH policy from that artifact, whose source of truth is
+[`configs/threshold_policy.json`](configs/threshold_policy.json). The
+previous Phase 4 bundle remains available through
+`RECONGUARD_MODEL_ARTIFACT=models/reconlens_phase4_final.joblib`; set the
+runtime embedding backend to the one used by that bundle when rolling back.
+
+The Phase 4 material below is historical context. It describes the previous
+calibrated artifact and its smaller labeled pool; current A2 results and
+fresh-test uncertainty are generated in the Phase B reports below.
+
+The earlier Phase 4 model comparison trained and compared two models on the same unified (pairwise +
 structural) labeled dataset:
 
 - **Logistic Regression** (baseline, `class_weight='balanced'`,
@@ -203,7 +219,7 @@ genuine calibration. Sigmoid scaling preserves 121 distinct, smoothly
 spread probability values at the cost of a higher (but honest) Brier
 score. Full write-up: [`docs/calibration.md`](docs/calibration.md).
 
-Calibrated probabilities feed a **three-way threshold policy**
+The earlier Phase 4 calibrated probabilities fed a **three-way threshold policy**
 (HIGH = 0.85, LOW = 0.50) chosen via a cost-sensitive grid search
 (false positives weighted 10× a false negative's 3×, per the project's
 stated financial-risk assumption), with an explicit bounded-autonomy

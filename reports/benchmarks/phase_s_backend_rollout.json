@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "artifact": "models/reconguard_a2_realistic_seed42_ngram_v1.joblib",
+  "rollback_artifact": "models/reconlens_phase4_final.joblib",
+  "demo_api_passes": {
+    "a2": {
+      "artifact": "models/reconguard_a2_realistic_seed42_ngram_v1.joblib",
+      "embedding_backend": "fallback_ngram_hash",
+      "scenarios": {
+        "clean-settlement": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-2a724fce0ebd",
+          "total_records": 40,
+          "candidates_generated": 218,
+          "decision_counts": {
+            "high_confidence_matches": 22,
+            "needs_review": 0,
+            "likely_no_match": 196,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 218,
+            "candidates": 218,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 1046412.0,
+              "component_sum": 1046412.0,
+              "holds": true
+            },
+            "settlement": {
+              "total": 1046412.0,
+              "component_sum": 1046412.0,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 218,
+          "structural_matches": 196,
+          "processing_time_seconds": 8.34
+        },
+        "structural-splits": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-b9c5859488b8",
+          "total_records": 50,
+          "candidates_generated": 83,
+          "decision_counts": {
+            "high_confidence_matches": 26,
+            "needs_review": 5,
+            "likely_no_match": 52,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 83,
+            "candidates": 83,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 807900.0,
+              "component_sum": 807900.0,
+              "holds": true
+            },
+            "settlement": {
+              "total": 807900.0,
+              "component_sum": 807900.0,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 81,
+          "structural_matches": 68,
+          "processing_time_seconds": 1.528
+        },
+        "discrepancies-exceptions": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-85143a98cec4",
+          "total_records": 40,
+          "candidates_generated": 81,
+          "decision_counts": {
+            "high_confidence_matches": 11,
+            "needs_review": 1,
+            "likely_no_match": 69,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 81,
+            "candidates": 81,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 803951.5,
+              "component_sum": 803951.5,
+              "holds": true
+            },
+            "settlement": {
+              "total": 559130.5,
+              "component_sum": 559130.5,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 80,
+          "structural_matches": 69,
+          "processing_time_seconds": 1.811
+        },
+        "balanced-portfolio": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-1a818de0b21b",
+          "total_records": 85,
+          "candidates_generated": 176,
+          "decision_counts": {
+            "high_confidence_matches": 45,
+            "needs_review": 1,
+            "likely_no_match": 130,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 176,
+            "candidates": 176,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 1825400.0,
+              "component_sum": 1825400.0,
+              "holds": true
+            },
+            "settlement": {
+              "total": 1996462.5,
+              "component_sum": 1996462.5,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 162,
+          "structural_matches": 139,
+          "processing_time_seconds": 3.599
+        }
+      },
+      "log": "logs\\phase_s_demo_a2.log"
+    },
+    "v1": {
+      "artifact": "models/reconlens_phase4_final.joblib",
+      "embedding_backend": "sentence-transformers/all-MiniLM-L6-v2",
+      "scenarios": {
+        "clean-settlement": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-01d7acec6093",
+          "total_records": 40,
+          "candidates_generated": 218,
+          "decision_counts": {
+            "high_confidence_matches": 21,
+            "needs_review": 1,
+            "likely_no_match": 196,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 218,
+            "candidates": 218,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 1046412.0,
+              "component_sum": 1046412.0,
+              "holds": true
+            },
+            "settlement": {
+              "total": 1046412.0,
+              "component_sum": 1046412.0,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 218,
+          "structural_matches": 196,
+          "processing_time_seconds": 15.851
+        },
+        "structural-splits": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-d6637208d94d",
+          "total_records": 50,
+          "candidates_generated": 83,
+          "decision_counts": {
+            "high_confidence_matches": 24,
+            "needs_review": 6,
+            "likely_no_match": 53,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 83,
+            "candidates": 83,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 807900.0,
+              "component_sum": 807900.0,
+              "holds": true
+            },
+            "settlement": {
+              "total": 807900.0,
+              "component_sum": 807900.0,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 81,
+          "structural_matches": 68,
+          "processing_time_seconds": 6.567
+        },
+        "discrepancies-exceptions": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-18b5b98d6c67",
+          "total_records": 40,
+          "candidates_generated": 81,
+          "decision_counts": {
+            "high_confidence_matches": 10,
+            "needs_review": 1,
+            "likely_no_match": 70,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 81,
+            "candidates": 81,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 803951.5,
+              "component_sum": 803951.5,
+              "holds": true
+            },
+            "settlement": {
+              "total": 559130.5,
+              "component_sum": 559130.5,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 80,
+          "structural_matches": 69,
+          "processing_time_seconds": 8.534
+        },
+        "balanced-portfolio": {
+          "status": "COMPLETED",
+          "batch_id": "BATCH-499e1ca6a202",
+          "total_records": 85,
+          "candidates_generated": 176,
+          "decision_counts": {
+            "high_confidence_matches": 36,
+            "needs_review": 9,
+            "likely_no_match": 131,
+            "failed_candidates": 0
+          },
+          "decision_count_conservation": {
+            "decisions": 176,
+            "candidates": 176,
+            "holds": true
+          },
+          "financial_amount_conservation": {
+            "ledger": {
+              "total": 1825400.0,
+              "component_sum": 1825400.0,
+              "holds": true
+            },
+            "settlement": {
+              "total": 1996462.5,
+              "component_sum": 1996462.5,
+              "holds": true
+            }
+          },
+          "risk_flagged_decisions": 162,
+          "structural_matches": 139,
+          "processing_time_seconds": 9.776
+        }
+      },
+      "log": "logs\\phase_s_demo_v1.log"
+    }
+  },
+  "decision_count_deltas_a2_minus_v1": {
+    "clean-settlement": {
+      "high_confidence_matches": 1,
+      "needs_review": -1,
+      "likely_no_match": 0
+    },
+    "structural-splits": {
+      "high_confidence_matches": 2,
+      "needs_review": -1,
+      "likely_no_match": -1
+    },
+    "discrepancies-exceptions": {
+      "high_confidence_matches": 1,
+      "needs_review": 0,
+      "likely_no_match": -1
+    },
+    "balanced-portfolio": {
+      "high_confidence_matches": 9,
+      "needs_review": -8,
+      "likely_no_match": -1
+    }
+  },
+  "fresh_b2_realistic_rescore": {
+    "source": "reports/benchmarks/baselines.json; realistic seed 20261211",
+    "candidate_groups": 77303,
+    "outcomes": {
+      "HIGH": 4567,
+      "REVIEW": 179,
+      "NO_MATCH": 72557
+    },
+    "benchmark_outcomes": {
+      "HIGH": 4567,
+      "REVIEW": 179,
+      "NO_MATCH": 72557
+    },
+    "decision_match": "MATCH",
+    "max_probability_absolute_difference": 0.0,
+    "backend_raw_probability_equal": true
+  },
+  "risk_flags_realistic_b2_test": {
+    "candidate_groups": 77303,
+    "firing_counts": {
+      "HIGH_COMPETITION": 77255,
+      "WEAK_REFERENCE_EVIDENCE": 58175,
+      "STRUCTURAL_MATCH": 67721,
+      "MANY_TO_ONE_RELATIONSHIP": 29707,
+      "INSUFFICIENT_VALIDATION_SAMPLE": 29707,
+      "ONE_TO_MANY_RELATIONSHIP": 38014,
+      "KNOWN_LOW_GENERALIZATION": 38014
+    },
+    "firing_rates": {
+      "HIGH_COMPETITION": 0.9993790667891285,
+      "WEAK_REFERENCE_EVIDENCE": 0.752558115467705,
+      "STRUCTURAL_MATCH": 0.8760462077797757,
+      "MANY_TO_ONE_RELATIONSHIP": 0.38429297698666287,
+      "INSUFFICIENT_VALIDATION_SAMPLE": 0.38429297698666287,
+      "ONE_TO_MANY_RELATIONSHIP": 0.49175323079311284,
+      "KNOWN_LOW_GENERALIZATION": 0.49175323079311284
+    },
+    "high_competition_threshold": 5,
+    "competing_candidate_count": {
+      "mean": 83.04725560456903,
+      "p50": 77.0,
+      "p95": 161.0,
+      "fraction_ge_5": 0.9993790667891285
+    }
+  },
+  "notes": [
+    "Synthetic evaluation evidence only.",
+    "No model weights were retrained or modified."
+  ]
+}

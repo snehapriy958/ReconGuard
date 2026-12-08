@@ -90,3 +90,33 @@ def test_pipeline_loader_refuses_mismatching_embedding_version(monkeypatch):
         pipeline._load_model_bundle()
     assert pipeline._bundle_cache is None
 
+
+def test_versioned_a2_artifact_metadata_and_production_policy():
+    import json
+    bundle = pipeline.joblib.load(pipeline.ROOT / "models" / "reconguard_a2_realistic_seed42_ngram_v1.joblib")
+    policy_config = json.loads((pipeline.ROOT / "configs" / "threshold_policy.json").read_text())
+    assert bundle["artifact_version"] == "a2-realistic-ngram-1"
+    assert bundle["dataset"] == "realistic"
+    assert bundle["training_data_seed"] == 42
+    assert bundle["calibration_method"] == "none"
+    assert bundle["calibrator"].method == "none"
+    assert len(bundle["feature_cols"]) == 22
+    assert bundle["embedding_backend"] == "fallback_ngram_hash"
+    assert bundle["threshold_policy"]["low_threshold"] == 1 / 3
+    assert bundle["threshold_policy"]["high_threshold"] == 0.90
+    assert policy_config["low_threshold"] == bundle["threshold_policy"]["low_threshold"]
+    assert policy_config["high_threshold"] == bundle["threshold_policy"]["high_threshold"]
+
+
+def test_production_a2_artifact_loads_with_configured_backend(monkeypatch):
+    monkeypatch.setattr(pipeline, "_bundle_cache", None)
+    monkeypatch.setenv("RECONGUARD_EMBEDDING_BACKEND", "fallback_ngram_hash")
+    backend = type("Backend", (), {
+        "backend_name": "fallback_ngram_hash", "backend_version": "1",
+        "fingerprint": {"backend_name": "fallback_ngram_hash", "package_version": "1", "files_sha256": ""},
+    })()
+    monkeypatch.setattr(pipeline, "get_shared_backend", lambda: backend)
+    bundle = pipeline._load_model_bundle()
+    assert bundle["artifact_version"] == "a2-realistic-ngram-1"
+    assert pipeline.MODEL_BUNDLE_PATH.name == "reconguard_a2_realistic_seed42_ngram_v1.joblib"
+

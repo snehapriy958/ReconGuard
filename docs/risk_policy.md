@@ -41,6 +41,26 @@ different than what it measurably is.**
 Every threshold here is a **stated project assumption**, chosen with a
 documented reason — not a tuned model parameter, and not arbitrary.
 
+## Phase S evidence review
+
+The new realistic A2 validation batch has positive examples of both
+structural types (the counts are in
+`reports/benchmarks/a2_independent_batches_ngram.json`), so the historical
+“zero positive validation examples” premise for
+`INSUFFICIENT_VALIDATION_SAMPLE` no longer describes the current model.
+That flag is retained for this release rather than silently removed; the
+recommended follow-up is to retire or redefine it after an explicit policy
+review. The A2 per-type recall intervals in
+`reports/benchmarks/baselines.json` still show materially weaker structural
+recall than 1:1, so `KNOWN_LOW_GENERALIZATION` remains justified pending a
+structural-model improvement.
+
+The current realistic test’s `competing_candidate_count` distribution is
+also recorded in `reports/benchmarks/phase_s_backend_rollout.json`.
+`HIGH_COMPETITION` still uses the existing threshold of five; it fires on
+nearly all candidates in that batch. Do not interpret it as a rare-alert
+signal until a validation-only threshold review is approved.
+
 ## Exception categories (`classify_exception()`)
 
 Evaluated in a fixed priority order (first match wins), not whichever

@@ -704,9 +704,9 @@ The `/model-evaluation` route surfaces comprehensive offline model performance, 
 - **Model Architecture & Threshold Policy:**
   - Model type (`Gradient Boosted Decision Trees (LightGBM)`), bundle file, and 22 engineered features.
   - Visual breakdown of production routing policy:
-    - `LIKELY_NO_MATCH` ($P < 0.50$) $\to$ Exception Engine
-    - `HUMAN_REVIEW` ($0.50 \le P < 0.85$) $\to$ Human Review Queue
-    - `EXACT_MATCH` ($P \ge 0.85$) $\to$ Instant Automated Reconciliation
+    - `LIKELY_NO_MATCH` below the configured LOW threshold $\to$ Exception Engine
+    - `HUMAN_REVIEW` between configured LOW and HIGH $\to$ Human Review Queue
+    - `EXACT_MATCH` at or above configured HIGH $\to$ Instant Automated Reconciliation
   - Top 5 predictive features ranked by gain (e.g. `amount_abs_diff`, `description_similarity`).
 - **Dataset Context & Class Distribution:**
   - Test set counts ($N=100$: 77 positive, 23 negative) alongside training ($N=598$) and validation ($N=100$) splits.

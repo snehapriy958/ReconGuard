@@ -1,5 +1,9 @@
 # ReconGuard — Interview / Judge Q&A Prep
 
+> This Q&A includes historical Phase 4 examples. Current serving uses the
+> realistic-trained A2 n-gram artifact and policy configured in
+> `configs/model_artifact.json` and `configs/threshold_policy.json`.
+
 **"Explain your project in 60 seconds."**
 ReconGuard reconciles a business's internal ledger against payment
 processor/bank settlement records. It generates candidate matches with

@@ -1,0 +1,5 @@
+{
+  "active_artifact": "models/reconguard_a2_realistic_seed42_ngram_v1.joblib",
+  "rollback_artifact": "models/reconlens_phase4_final.joblib",
+  "runtime_embedding_backend": "fallback_ngram_hash"
+}

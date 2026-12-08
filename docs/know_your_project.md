@@ -4,6 +4,10 @@ This document explains ReconGuard assuming no prior background, using
 the actual implementation as the example throughout rather than
 generic textbook definitions.
 
+> Current model behavior uses the versioned A2 artifact and policy in
+> `configs/model_artifact.json` and `configs/threshold_policy.json`. Any
+> Phase 4 threshold/calibration references below describe historical v1.
+
 ### 1. What is financial reconciliation?
 
 It's the process of confirming that two independent records of money

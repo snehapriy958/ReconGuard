@@ -87,7 +87,7 @@ misclassify split-settlement transactions in production with no
 mechanism to catch it. Instead:
 
 - The calibrated probability only ever feeds a **fixed, explicit
-  three-way policy** (HIGH = 0.85, LOW = 0.50) — the model never decides
+  three-way Phase 4 policy** (HIGH = 0.85, LOW = 0.50; historical v1) — the model never decides
   its own threshold, and the threshold was chosen by a cost-sensitive
   grid search (false positives weighted 10× a false negative's 3×) with
   a hard floor (HIGH never below 0.85) rather than pure cost
@@ -98,6 +98,11 @@ mechanism to catch it. Instead:
   alter a probability or a decision label; confidence and risk are
   structurally kept apart so risk information is never used to quietly
   override a threshold-based decision.
+
+The current backend artifact is the uncalibrated A2 n-gram LightGBM with
+thresholds loaded from `configs/threshold_policy.json`; see the Phase S
+serving artifact and generated benchmark results in the README. The
+threshold values above describe the historical Phase 4 artifact.
 - **Human review is a first-class workflow state**, not an
   afterthought: anything landing between thresholds becomes an open
   review task, and approving/rejecting it never rewrites the original

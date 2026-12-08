@@ -50,7 +50,7 @@ Point at the outcome-distribution chart.
 
 Open a `HIGH_CONFIDENCE_MATCH` decision.
 
-*"This candidate scored above our high threshold — 0.85 — so it
+*"This candidate scored above our configured high threshold, so it
 auto-matched. You can see the calibrated probability, the raw model
 score, and the top evidence features that drove this decision, ranked
 by contribution. Nothing here is a black box."*
