@@ -123,11 +123,34 @@ def main() -> None:
 
     from backend.app.workflow.risk import compute_risk_flags, HIGH_COMPETITION_THRESHOLD
     flag_counts = {}
+    row_flags = []
     for _, row in frame.iterrows():
-        for flag in compute_risk_flags(row.to_dict(), str(row.relationship_type)):
+        flags = compute_risk_flags(row.to_dict(), str(row.relationship_type))
+        row_flags.append(set(flags))
+        for flag in flags:
             flag_counts[flag] = flag_counts.get(flag, 0) + 1
+    anchor_ids, anchor_index = np.unique(frame.anchor_transaction_id.astype(str).to_numpy(), return_inverse=True)
+    anchor_candidate_counts = np.bincount(anchor_index, minlength=len(anchor_ids)).astype(np.float64)
+    per_anchor_flag_counts = {
+        flag: np.bincount(anchor_index,
+                          weights=np.fromiter((flag in flags for flags in row_flags), dtype=np.float64),
+                          minlength=len(anchor_ids))
+        for flag in flag_counts
+    }
+    rng = np.random.default_rng(20261209)
+    bootstrap_rates = {flag: [] for flag in flag_counts}
+    for _ in range(1000):
+        multiplicities = np.bincount(rng.integers(0, len(anchor_ids), size=len(anchor_ids)),
+                                     minlength=len(anchor_ids)).astype(np.float64)
+        denominator = float(np.dot(multiplicities, anchor_candidate_counts))
+        for flag in flag_counts:
+            bootstrap_rates[flag].append(float(np.dot(multiplicities, per_anchor_flag_counts[flag]) / denominator))
     risk = {"candidate_groups": len(frame), "firing_counts": flag_counts,
             "firing_rates": {key: value / len(frame) for key, value in flag_counts.items()},
+            "firing_rate_ci95": {key: np.quantile(values, [0.025, 0.975]).tolist()
+                                 for key, values in bootstrap_rates.items()},
+            "bootstrap": {"resamples": 1000, "unit": "anchor ground-truth transaction ID",
+                          "seed": 20261209},
             "high_competition_threshold": HIGH_COMPETITION_THRESHOLD,
             "competing_candidate_count": {
                 "mean": float(frame.competing_candidate_count.mean()),
