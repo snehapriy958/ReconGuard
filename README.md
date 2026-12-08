@@ -358,43 +358,67 @@ candidates freely span the date-windowed pool).
 
 ## Model metrics
 
-**Held-out test set (evaluated exactly once, no further tuning after):**
+<!-- BEGIN GENERATED A2 MODEL RESULTS -->
+The following results are generated from `reports/benchmarks/model_large_scale.json`. Intervals are the wider of 1,000 anchor-transaction and 1,000 contiguous 14-day date-block bootstrap intervals. Test batches were evaluated once per dataset/backend; override flags were false.
 
-| Metric | Value |
-|---|---|
-| Precision | 1.0 |
-| Recall | 0.961 |
-| F1 | 0.9801 |
-| ROC-AUC | 0.9983 |
-| PR-AUC | 0.9995 |
-| Confusion matrix | TN=23, FP=0, FN=3, TP=74 |
+| Dataset | Model | n | Positive | Precision (95% CI) | Recall (95% CI) | F1 (95% CI) | ROC-AUC (95% CI) | PR-AUC (95% CI) | Brier (95% CI) | ECE (95% CI) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| realistic | v1 (labeled pool, class-imbalanced; fallback n-gram) | 75530 | 4701 | 0.9962 (0.9941–0.9982) | 0.9547 (0.9486–0.9606) | 0.9750 (0.9717–0.9783) | 0.9997 (0.9995–0.9998) | 0.9972 (0.9963–0.9980) | 0.0037 (0.0033–0.0040) | 0.0267 (0.0258–0.0277) |
+| realistic | A2 n-gram | 75530 | 4701 | 1.0000 (1.0000–1.0000) | 0.8226 (0.8091–0.8350) | 0.9027 (0.8945–0.9101) | 0.9999 (0.9998–0.9999) | 0.9987 (0.9982–0.9991) | 0.0013 (0.0011–0.0016) | 0.0005 (0.0005–0.0009) |
+| realistic | A2 MiniLM | 75530 | 4701 | 1.0000 (1.0000–1.0000) | 0.8243 (0.8128–0.8348) | 0.9037 (0.8968–0.9100) | 0.9999 (0.9998–0.9999) | 0.9986 (0.9981–0.9990) | 0.0013 (0.0011–0.0016) | 0.0005 (0.0004–0.0009) |
+| structural_enriched | v1 (labeled pool, class-imbalanced; fallback n-gram) | 86813 | 4496 | 0.9969 (0.9950–0.9986) | 0.9188 (0.9104–0.9266) | 0.9563 (0.9516–0.9606) | 0.9994 (0.9992–0.9996) | 0.9941 (0.9926–0.9954) | 0.0045 (0.0042–0.0049) | 0.0281 (0.0273–0.0290) |
+| structural_enriched | A2 n-gram | 86813 | 4496 | 0.9913 (0.9882–0.9943) | 0.9584 (0.9525–0.9645) | 0.9746 (0.9711–0.9781) | 0.9998 (0.9997–0.9998) | 0.9966 (0.9958–0.9974) | 0.0020 (0.0018–0.0023) | 0.0008 (0.0006–0.0011) |
+| structural_enriched | A2 MiniLM | 86813 | 4496 | 0.9922 (0.9894–0.9947) | 0.9566 (0.9503–0.9625) | 0.9741 (0.9703–0.9776) | 0.9998 (0.9997–0.9998) | 0.9963 (0.9955–0.9972) | 0.0021 (0.0018–0.0024) | 0.0008 (0.0006–0.0012) |
 
-**By relationship type (test set):**
+Per relationship type:
 
-| Type | n | Positive | Precision | Recall |
-|---|---|---|---|---|
-| One-to-one | 83 | 70 | 1.0 | 0.9857 |
-| One-to-many | 11 | 6 | 1.0 | **0.6667** |
-| Many-to-one | 6 | 1 | 1.0 | 1.0 (n=1 — not statistically meaningful) |
+| Dataset | Type | Model | n | Positive | Precision (95% CI) | Recall (95% CI) | F1 (95% CI) | ROC-AUC (95% CI) | PR-AUC (95% CI) | Brier (95% CI) | ECE (95% CI) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| realistic | 1:1 | v1 n-gram | 9497 | 4261 | 0.9998 (0.9993–1.0000) | 0.9869 (0.9833–0.9904) | 0.9933 (0.9914–0.9951) | 1.0000 (1.0000–1.0000) | 1.0000 (0.9999–1.0000) | 0.0038 (0.0033–0.0044) | 0.0291 (0.0282–0.0303) |
+| realistic | 1:1 | A2 n-gram | 9497 | 4261 | 1.0000 (1.0000–1.0000) | 0.8695 (0.8581–0.8805) | 0.9302 (0.9237–0.9365) | 1.0000 (1.0000–1.0000) | 1.0000 (1.0000–1.0000) | 0.0007 (0.0003–0.0011) | 0.0014 (0.0012–0.0020) |
+| realistic | 1:1 | A2 MiniLM | 9497 | 4261 | 1.0000 (1.0000–1.0000) | 0.8712 (0.8611–0.8817) | 0.9311 (0.9254–0.9371) | 1.0000 (1.0000–1.0000) | 1.0000 (1.0000–1.0000) | 0.0006 (0.0003–0.0010) | 0.0015 (0.0014–0.0022) |
+| realistic | 1:N | v1 n-gram | 35780 | 238 | 0.9112 (0.8587–0.9591) | 0.6471 (0.5905–0.7093) | 0.7568 (0.7106–0.8051) | 0.9992 (0.9989–0.9995) | 0.9097 (0.8794–0.9370) | 0.0034 (0.0028–0.0040) | 0.0242 (0.0231–0.0255) |
+| realistic | 1:N | A2 n-gram | 35780 | 238 | 1.0000 (1.0000–1.0000) | 0.2563 (0.2016–0.3102) | 0.4080 (0.3356–0.4735) | 0.9995 (0.9993–0.9997) | 0.9353 (0.9103–0.9563) | 0.0015 (0.0011–0.0018) | 0.0009 (0.0008–0.0015) |
+| realistic | 1:N | A2 MiniLM | 35780 | 238 | 1.0000 (1.0000–1.0000) | 0.2563 (0.2016–0.3102) | 0.4080 (0.3356–0.4735) | 0.9995 (0.9992–0.9996) | 0.9336 (0.9092–0.9540) | 0.0015 (0.0012–0.0019) | 0.0009 (0.0008–0.0015) |
+| realistic | N:1 | v1 n-gram | 30253 | 202 | 0.9923 (0.9730–1.0000) | 0.6386 (0.5721–0.7050) | 0.7771 (0.7243–0.8239) | 0.9931 (0.9891–0.9963) | 0.8658 (0.8249–0.9048) | 0.0039 (0.0034–0.0045) | 0.0294 (0.0280–0.0309) |
+| realistic | N:1 | A2 n-gram | 30253 | 202 | 1.0000 (1.0000–1.0000) | 0.5000 (0.4255–0.5677) | 0.6667 (0.5970–0.7243) | 0.9978 (0.9966–0.9989) | 0.9073 (0.8717–0.9416) | 0.0013 (0.0010–0.0017) | 0.0005 (0.0004–0.0010) |
+| realistic | N:1 | A2 MiniLM | 30253 | 202 | 1.0000 (1.0000–1.0000) | 0.5050 (0.4340–0.5729) | 0.6711 (0.6053–0.7285) | 0.9975 (0.9961–0.9986) | 0.9036 (0.8680–0.9386) | 0.0014 (0.0010–0.0018) | 0.0004 (0.0004–0.0009) |
+| structural_enriched | 1:1 | v1 n-gram | 8949 | 3715 | 0.9992 (0.9981–1.0000) | 0.9841 (0.9797–0.9881) | 0.9916 (0.9892–0.9938) | 1.0000 (0.9999–1.0000) | 1.0000 (0.9999–1.0000) | 0.0041 (0.0035–0.0048) | 0.0299 (0.0289–0.0312) |
+| structural_enriched | 1:1 | A2 n-gram | 8949 | 3715 | 0.9987 (0.9973–0.9997) | 0.9989 (0.9976–0.9997) | 0.9988 (0.9980–0.9995) | 1.0000 (1.0000–1.0000) | 1.0000 (1.0000–1.0000) | 0.0008 (0.0004–0.0013) | 0.0013 (0.0009–0.0020) |
+| structural_enriched | 1:1 | A2 MiniLM | 8949 | 3715 | 0.9981 (0.9965–0.9995) | 0.9987 (0.9973–0.9997) | 0.9984 (0.9974–0.9992) | 1.0000 (1.0000–1.0000) | 1.0000 (0.9999–1.0000) | 0.0012 (0.0006–0.0018) | 0.0014 (0.0008–0.0021) |
+| structural_enriched | 1:N | v1 n-gram | 45566 | 453 | 0.9676 (0.9420–0.9889) | 0.5938 (0.5473–0.6409) | 0.7360 (0.6975–0.7726) | 0.9991 (0.9988–0.9993) | 0.9321 (0.9138–0.9479) | 0.0038 (0.0034–0.0043) | 0.0244 (0.0237–0.0254) |
+| structural_enriched | 1:N | A2 n-gram | 45566 | 453 | 0.9321 (0.9040–0.9597) | 0.7572 (0.7183–0.7982) | 0.8356 (0.8086–0.8642) | 0.9992 (0.9990–0.9994) | 0.9394 (0.9234–0.9556) | 0.0021 (0.0018–0.0025) | 0.0011 (0.0009–0.0016) |
+| structural_enriched | 1:N | A2 MiniLM | 45566 | 453 | 0.9441 (0.9190–0.9662) | 0.7461 (0.7060–0.7884) | 0.8335 (0.8045–0.8621) | 0.9991 (0.9989–0.9994) | 0.9335 (0.9156–0.9512) | 0.0022 (0.0019–0.0026) | 0.0012 (0.0010–0.0017) |
+| structural_enriched | N:1 | v1 n-gram | 32298 | 328 | 0.9952 (0.9848–1.0000) | 0.6280 (0.5749–0.6801) | 0.7701 (0.7276–0.8078) | 0.9924 (0.9879–0.9957) | 0.8591 (0.8253–0.8908) | 0.0056 (0.0050–0.0062) | 0.0330 (0.0315–0.0348) |
+| structural_enriched | N:1 | A2 n-gram | 32298 | 328 | 0.9696 (0.9354–0.9958) | 0.7774 (0.7306–0.8222) | 0.8629 (0.8312–0.8922) | 0.9971 (0.9959–0.9981) | 0.9084 (0.8811–0.9333) | 0.0022 (0.0017–0.0026) | 0.0005 (0.0004–0.0012) |
+| structural_enriched | N:1 | A2 MiniLM | 32298 | 328 | 0.9731 (0.9483–0.9923) | 0.7713 (0.7233–0.8133) | 0.8605 (0.8291–0.8885) | 0.9972 (0.9962–0.9982) | 0.9091 (0.8824–0.9335) | 0.0022 (0.0017–0.0026) | 0.0006 (0.0005–0.0013) |
 
-**Three-way policy applied to test:**
+Historical v1 result on the original labeled pool (class-imbalanced), evaluated at probability threshold 0.5:
 
-| | Count | Precision/recall or error rate |
-|---|---|---|
-| Auto-match | 71 | precision 1.0, recall 0.9221 |
-| Needs review | 3 | review-zone positive rate 1.0 |
-| Likely no match | 26 | error rate **0.1154** |
+n=100, positives=77, negatives=23.
 
-**Honestly reported limitation:** the likely-no-match error rate jumped
-from 0% on validation to 11.5% on test — roughly 1 in 9 candidates routed
-to "likely no match" on test were actually genuine matches. This tracks
-directly with the one-to-many recall drop above, and is a real limitation
-surfaced only by the one-time held-out evaluation — exactly why held-out
-test exists, and exactly why the policy was not re-tuned against it
-afterward. Full numbers and model-comparison detail:
-[`docs/model_comparison.md`](docs/model_comparison.md),
-[`docs/model_baseline.md`](docs/model_baseline.md),
-[`docs/threshold_policy.md`](docs/threshold_policy.md).
+| Metric | n | Value (95% CI) |
+|---|---:|---:|
+| precision | 100 | 1.0000 (1.0000–1.0000) |
+| recall | 100 | 0.9610 (0.9091–1.0000) |
+| f1 | 100 | 0.9801 (0.9524–1.0000) |
+| roc_auc | 100 | 0.9983 (0.9930–1.0000) |
+| pr_auc | 100 | 0.9995 (0.9976–1.0000) |
+| brier | 100 | 0.0203 (0.0063–0.0386) |
+| ece | 100 | 0.0577 (0.0349–0.0853) |
+
+Inference throughput on deterministic candidate subsets with n-gram feature extraction:
+
+| Candidate groups | Feature seconds | Feature sec/10k | A2 n-gram score sec | A2 MiniLM score sec | Peak RSS (MB) |
+|---:|---:|---:|---:|---:|---:|
+| 5000 | 21.319 | 42.639 | 0.0718 | 0.0063 | 433.2 |
+| 20000 | 37.709 | 18.855 | 0.0218 | 0.0230 | 449.1 |
+Feature extraction was the measured bottleneck: at 20000 groups it took 37.709 seconds, while the slower model scorer took 0.0230 seconds. Linear extrapolation from that feature rate projects 568.5 seconds to extract features for the realistic 20,000-transaction candidate set (301531 groups); this is a projection, not a full observed-batch run.
+
+The selected calibration was `none` for both datasets. Thresholds and costs come from validation only; the realistic and enriched thresholds differ substantially. The enriched test has lower precision than realistic, and its reported source-record conflict fraction remains nonzero. See the JSON for threshold stability, false-positive counts and exact auto-match precision bounds, conflict counts, three-way policy costs, split balance, fold purge counts, and backend fingerprints.
+
+Regenerate with `python benchmarks/assemble_model_large_scale.py --seed 42` followed by `python benchmarks/render_model_large_scale_readme.py`.
+<!-- END GENERATED A2 MODEL RESULTS -->
 
 ## Tech stack
 

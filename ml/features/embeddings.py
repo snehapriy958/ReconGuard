@@ -97,6 +97,7 @@ class EmbeddingBackend:
             self.dim = FALLBACK_DIM
             self.backend_name = "fallback_ngram_hash"
             self.backend_version = "1"
+            self.fingerprint = {"backend_name": self.backend_name, "package_version": "1", "files_sha256": ""}
             return
         if requested not in (None, EMBEDDING_MODEL_NAME):
             raise ValueError(f"Unsupported RECONGUARD_EMBEDDING_BACKEND={requested!r}")

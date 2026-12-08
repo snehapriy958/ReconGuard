@@ -1,0 +1,1518 @@
+{
+  "dataset": "realistic",
+  "seed": 42,
+  "test_evaluated_once": true,
+  "allow_repeat_override": false,
+  "n_test_candidates": 75530,
+  "test_positive_rate": 0.06224016946908513,
+  "embedding_backend": "sentence-transformers/all-MiniLM-L6-v2",
+  "bootstrap_resamples": 1000,
+  "bootstrap_unit": "anchor ground-truth transaction ID",
+  "block_bootstrap_resamples": 1000,
+  "block_bootstrap_unit": "contiguous 14-day date band",
+  "headline_uncertainty_rule": "quote the wider envelope of anchor-transaction and date-block 95% intervals",
+  "v1_comparison_note": "A2-MiniLM results use MiniLM features. The backend-matched frozen-v1/A2-ngram comparison is in the separate fallback_ngram_hash test report.",
+  "models": {
+    "A2": {
+      "thresholds": {
+        "high": 0.9973324901216208,
+        "low": 0.9973324901216208
+      },
+      "n_candidates": 75530,
+      "n_positives": 4701,
+      "n_negatives": 70829,
+      "overall": {
+        "n": 75530,
+        "positives": 4701,
+        "negatives": 70829,
+        "precision": 1.0,
+        "precision_ci95": [
+          1.0,
+          1.0
+        ],
+        "precision_bootstrap_resamples": 1000,
+        "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+        "precision_anchor_transaction_ci95": [
+          1.0,
+          1.0
+        ],
+        "precision_date_block_ci95": [
+          1.0,
+          1.0
+        ],
+        "precision_date_block_bootstrap_resamples": 1000,
+        "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "precision_headline_ci95": [
+          1.0,
+          1.0
+        ],
+        "recall": 0.824292703680068,
+        "recall_ci95": [
+          0.813440746237015,
+          0.833941342883987
+        ],
+        "recall_bootstrap_resamples": 1000,
+        "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+        "recall_anchor_transaction_ci95": [
+          0.813440746237015,
+          0.833941342883987
+        ],
+        "recall_date_block_ci95": [
+          0.8128269880013612,
+          0.8347849235029137
+        ],
+        "recall_date_block_bootstrap_resamples": 1000,
+        "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "recall_headline_ci95": [
+          0.8128269880013612,
+          0.8347849235029137
+        ],
+        "f1": 0.9036847014925373,
+        "f1_ci95": [
+          0.8971241524433013,
+          0.9094525799167194
+        ],
+        "f1_bootstrap_resamples": 1000,
+        "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+        "f1_anchor_transaction_ci95": [
+          0.8971241524433013,
+          0.9094525799167194
+        ],
+        "f1_date_block_ci95": [
+          0.8967507578922326,
+          0.9099539818614043
+        ],
+        "f1_date_block_bootstrap_resamples": 1000,
+        "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "f1_headline_ci95": [
+          0.8967507578922326,
+          0.9099539818614043
+        ],
+        "roc_auc": 0.9998838939443779,
+        "roc_auc_ci95": [
+          0.9998369018456309,
+          0.9999236700686213
+        ],
+        "roc_auc_bootstrap_resamples": 1000,
+        "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+        "roc_auc_anchor_transaction_ci95": [
+          0.9998369018456309,
+          0.9999236700686213
+        ],
+        "roc_auc_date_block_ci95": [
+          0.9998359628363109,
+          0.9999201989254982
+        ],
+        "roc_auc_date_block_bootstrap_resamples": 1000,
+        "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "roc_auc_headline_ci95": [
+          0.9998359628363109,
+          0.9999236700686213
+        ],
+        "pr_auc": 0.9985738796587855,
+        "pr_auc_ci95": [
+          0.9980638716779705,
+          0.9990221808068952
+        ],
+        "pr_auc_bootstrap_resamples": 1000,
+        "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+        "pr_auc_anchor_transaction_ci95": [
+          0.9980638716779705,
+          0.9990221808068952
+        ],
+        "pr_auc_date_block_ci95": [
+          0.9980835597394099,
+          0.998995287363118
+        ],
+        "pr_auc_date_block_bootstrap_resamples": 1000,
+        "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "pr_auc_headline_ci95": [
+          0.9980638716779705,
+          0.9990221808068952
+        ],
+        "brier": 0.0013250624086027323,
+        "brier_ci95": [
+          0.0011169630036227407,
+          0.0015438451434085772
+        ],
+        "brier_bootstrap_resamples": 1000,
+        "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+        "brier_anchor_transaction_ci95": [
+          0.0011169630036227407,
+          0.0015438451434085772
+        ],
+        "brier_date_block_ci95": [
+          0.0011307761094142491,
+          0.0015555738422105606
+        ],
+        "brier_date_block_bootstrap_resamples": 1000,
+        "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "brier_headline_ci95": [
+          0.0011169630036227407,
+          0.0015555738422105606
+        ],
+        "ece": 0.0004916101389013442,
+        "ece_ci95": [
+          0.00045884056220900767,
+          0.000865956644429345
+        ],
+        "ece_bootstrap_resamples": 1000,
+        "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+        "ece_anchor_transaction_ci95": [
+          0.00045884056220900767,
+          0.000865956644429345
+        ],
+        "ece_date_block_ci95": [
+          0.00043787425977938896,
+          0.0008743310408551329
+        ],
+        "ece_date_block_bootstrap_resamples": 1000,
+        "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "ece_headline_ci95": [
+          0.00043787425977938896,
+          0.0008743310408551329
+        ],
+        "cost_total": 2478.0,
+        "cost_total_ci95": [
+          2339.925,
+          2634.0
+        ],
+        "cost_total_bootstrap_resamples": 1000,
+        "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+        "cost_total_anchor_transaction_ci95": [
+          2339.925,
+          2634.0
+        ],
+        "cost_total_date_block_ci95": [
+          2298.0,
+          2664.0
+        ],
+        "cost_total_date_block_bootstrap_resamples": 1000,
+        "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "cost_total_headline_ci95": [
+          2298.0,
+          2664.0
+        ]
+      },
+      "by_relationship_type": {
+        "one_to_one": {
+          "n": 9497,
+          "positives": 4261,
+          "negatives": 5236,
+          "precision": 1.0,
+          "precision_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_bootstrap_resamples": 1000,
+          "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+          "precision_anchor_transaction_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_date_block_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_date_block_bootstrap_resamples": 1000,
+          "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "precision_headline_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall": 0.871157005397794,
+          "recall_ci95": [
+            0.8610896246834977,
+            0.8816905202590574
+          ],
+          "recall_bootstrap_resamples": 1000,
+          "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+          "recall_anchor_transaction_ci95": [
+            0.8610896246834977,
+            0.8816905202590574
+          ],
+          "recall_date_block_ci95": [
+            0.8615870429124077,
+            0.8803991234522545
+          ],
+          "recall_date_block_bootstrap_resamples": 1000,
+          "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "recall_headline_ci95": [
+            0.8610896246834977,
+            0.8816905202590574
+          ],
+          "f1": 0.9311426062962499,
+          "f1_ci95": [
+            0.9253607276290318,
+            0.9371259628135736
+          ],
+          "f1_bootstrap_resamples": 1000,
+          "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+          "f1_anchor_transaction_ci95": [
+            0.9253607276290318,
+            0.9371259628135736
+          ],
+          "f1_date_block_ci95": [
+            0.9256478724262436,
+            0.9363960155795635
+          ],
+          "f1_date_block_bootstrap_resamples": 1000,
+          "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "f1_headline_ci95": [
+            0.9253607276290318,
+            0.9371259628135736
+          ],
+          "roc_auc": 0.999992066549903,
+          "roc_auc_ci95": [
+            0.9999770545033246,
+            0.999999733116462
+          ],
+          "roc_auc_bootstrap_resamples": 1000,
+          "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "roc_auc_anchor_transaction_ci95": [
+            0.9999770545033246,
+            0.999999733116462
+          ],
+          "roc_auc_date_block_ci95": [
+            0.9999796242795967,
+            0.9999997412465232
+          ],
+          "roc_auc_date_block_bootstrap_resamples": 1000,
+          "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "roc_auc_headline_ci95": [
+            0.9999770545033246,
+            0.9999997412465232
+          ],
+          "pr_auc": 0.9999904684651729,
+          "pr_auc_ci95": [
+            0.9999722264361781,
+            0.9999996710551794
+          ],
+          "pr_auc_bootstrap_resamples": 1000,
+          "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "pr_auc_anchor_transaction_ci95": [
+            0.9999722264361781,
+            0.9999996710551794
+          ],
+          "pr_auc_date_block_ci95": [
+            0.999975580053548,
+            0.9999996798361576
+          ],
+          "pr_auc_date_block_bootstrap_resamples": 1000,
+          "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "pr_auc_headline_ci95": [
+            0.9999722264361781,
+            0.9999996798361576
+          ],
+          "brier": 0.0006049256970194342,
+          "brier_ci95": [
+            0.0003038667641556368,
+            0.000990052816809015
+          ],
+          "brier_bootstrap_resamples": 1000,
+          "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+          "brier_anchor_transaction_ci95": [
+            0.0003038667641556368,
+            0.000990052816809015
+          ],
+          "brier_date_block_ci95": [
+            0.00030332293341692467,
+            0.0009698466377326306
+          ],
+          "brier_date_block_bootstrap_resamples": 1000,
+          "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "brier_headline_ci95": [
+            0.00030332293341692467,
+            0.000990052816809015
+          ],
+          "ece": 0.0015481363538144073,
+          "ece_ci95": [
+            0.0014189015191978555,
+            0.0021778643419952384
+          ],
+          "ece_bootstrap_resamples": 1000,
+          "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+          "ece_anchor_transaction_ci95": [
+            0.0014189015191978555,
+            0.0021778643419952384
+          ],
+          "ece_date_block_ci95": [
+            0.0014087892338722197,
+            0.0021979887585911887
+          ],
+          "ece_date_block_bootstrap_resamples": 1000,
+          "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "ece_headline_ci95": [
+            0.0014087892338722197,
+            0.0021979887585911887
+          ],
+          "cost_total": 1647.0,
+          "cost_total_ci95": [
+            1511.925,
+            1779.0
+          ],
+          "cost_total_bootstrap_resamples": 1000,
+          "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+          "cost_total_anchor_transaction_ci95": [
+            1511.925,
+            1779.0
+          ],
+          "cost_total_date_block_ci95": [
+            1506.0,
+            1794.0
+          ],
+          "cost_total_date_block_bootstrap_resamples": 1000,
+          "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "cost_total_headline_ci95": [
+            1506.0,
+            1794.0
+          ]
+        },
+        "one_to_many": {
+          "n": 35780,
+          "positives": 238,
+          "negatives": 35542,
+          "precision": 1.0,
+          "precision_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_bootstrap_resamples": 1000,
+          "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+          "precision_anchor_transaction_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_date_block_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_date_block_bootstrap_resamples": 1000,
+          "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "precision_headline_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall": 0.25630252100840334,
+          "recall_ci95": [
+            0.20327766678619608,
+            0.3102076002814919
+          ],
+          "recall_bootstrap_resamples": 1000,
+          "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+          "recall_anchor_transaction_ci95": [
+            0.20327766678619608,
+            0.3102076002814919
+          ],
+          "recall_date_block_ci95": [
+            0.20164369796152742,
+            0.30808688524590155
+          ],
+          "recall_date_block_bootstrap_resamples": 1000,
+          "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "recall_headline_ci95": [
+            0.20164369796152742,
+            0.3102076002814919
+          ],
+          "f1": 0.40802675585284276,
+          "f1_ci95": [
+            0.3378731695795938,
+            0.4735243482538121
+          ],
+          "f1_bootstrap_resamples": 1000,
+          "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+          "f1_anchor_transaction_ci95": [
+            0.3378731695795938,
+            0.4735243482538121
+          ],
+          "f1_date_block_ci95": [
+            0.3356131241714538,
+            0.4710493119266054
+          ],
+          "f1_date_block_bootstrap_resamples": 1000,
+          "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "f1_headline_ci95": [
+            0.3356131241714538,
+            0.4735243482538121
+          ],
+          "roc_auc": 0.9994541905445989,
+          "roc_auc_ci95": [
+            0.9992337133644298,
+            0.9996347941767596
+          ],
+          "roc_auc_bootstrap_resamples": 1000,
+          "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "roc_auc_anchor_transaction_ci95": [
+            0.9992337133644298,
+            0.9996347941767596
+          ],
+          "roc_auc_date_block_ci95": [
+            0.9992393609173479,
+            0.9996392030580141
+          ],
+          "roc_auc_date_block_bootstrap_resamples": 1000,
+          "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "roc_auc_headline_ci95": [
+            0.9992337133644298,
+            0.9996392030580141
+          ],
+          "pr_auc": 0.9336294674297708,
+          "pr_auc_ci95": [
+            0.9094561606314596,
+            0.9539971724128048
+          ],
+          "pr_auc_bootstrap_resamples": 1000,
+          "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "pr_auc_anchor_transaction_ci95": [
+            0.9094561606314596,
+            0.9539971724128048
+          ],
+          "pr_auc_date_block_ci95": [
+            0.9092416742291621,
+            0.9532924593988138
+          ],
+          "pr_auc_date_block_bootstrap_resamples": 1000,
+          "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "pr_auc_headline_ci95": [
+            0.9092416742291621,
+            0.9539971724128048
+          ],
+          "brier": 0.0014908231463283796,
+          "brier_ci95": [
+            0.0011701993095925803,
+            0.001862175856277743
+          ],
+          "brier_bootstrap_resamples": 1000,
+          "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+          "brier_anchor_transaction_ci95": [
+            0.0011701993095925803,
+            0.001862175856277743
+          ],
+          "brier_date_block_ci95": [
+            0.0011856181725252433,
+            0.0018424505335337036
+          ],
+          "brier_date_block_bootstrap_resamples": 1000,
+          "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "brier_headline_ci95": [
+            0.0011701993095925803,
+            0.001862175856277743
+          ],
+          "ece": 0.0009200857184579604,
+          "ece_ci95": [
+            0.0007980354291642301,
+            0.001508996742165927
+          ],
+          "ece_bootstrap_resamples": 1000,
+          "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+          "ece_anchor_transaction_ci95": [
+            0.0007980354291642301,
+            0.001508996742165927
+          ],
+          "ece_date_block_ci95": [
+            0.0007832773314659589,
+            0.0014801738691937111
+          ],
+          "ece_date_block_bootstrap_resamples": 1000,
+          "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "ece_headline_ci95": [
+            0.0007832773314659589,
+            0.001508996742165927
+          ],
+          "cost_total": 531.0,
+          "cost_total_ci95": [
+            453.0,
+            606.0749999999999
+          ],
+          "cost_total_bootstrap_resamples": 1000,
+          "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+          "cost_total_anchor_transaction_ci95": [
+            453.0,
+            606.0749999999999
+          ],
+          "cost_total_date_block_ci95": [
+            461.925,
+            603.0
+          ],
+          "cost_total_date_block_bootstrap_resamples": 1000,
+          "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "cost_total_headline_ci95": [
+            453.0,
+            606.0749999999999
+          ]
+        },
+        "many_to_one": {
+          "n": 30253,
+          "positives": 202,
+          "negatives": 30051,
+          "precision": 1.0,
+          "precision_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_bootstrap_resamples": 1000,
+          "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+          "precision_anchor_transaction_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_date_block_ci95": [
+            1.0,
+            1.0
+          ],
+          "precision_date_block_bootstrap_resamples": 1000,
+          "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "precision_headline_ci95": [
+            1.0,
+            1.0
+          ],
+          "recall": 0.504950495049505,
+          "recall_ci95": [
+            0.4342822299651568,
+            0.5729338515228426
+          ],
+          "recall_bootstrap_resamples": 1000,
+          "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+          "recall_anchor_transaction_ci95": [
+            0.4342822299651568,
+            0.5729338515228426
+          ],
+          "recall_date_block_ci95": [
+            0.43402892778534746,
+            0.568095461658842
+          ],
+          "recall_date_block_bootstrap_resamples": 1000,
+          "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "recall_headline_ci95": [
+            0.43402892778534746,
+            0.5729338515228426
+          ],
+          "f1": 0.6710526315789473,
+          "f1_ci95": [
+            0.6055743014337209,
+            0.7284907071138647
+          ],
+          "f1_bootstrap_resamples": 1000,
+          "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+          "f1_anchor_transaction_ci95": [
+            0.6055743014337209,
+            0.7284907071138647
+          ],
+          "f1_date_block_ci95": [
+            0.6053279900476205,
+            0.7245674373632338
+          ],
+          "f1_date_block_bootstrap_resamples": 1000,
+          "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "f1_headline_ci95": [
+            0.6053279900476205,
+            0.7284907071138647
+          ],
+          "roc_auc": 0.9974726957571468,
+          "roc_auc_ci95": [
+            0.9961329204059732,
+            0.998630938194569
+          ],
+          "roc_auc_bootstrap_resamples": 1000,
+          "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "roc_auc_anchor_transaction_ci95": [
+            0.9961329204059732,
+            0.998630938194569
+          ],
+          "roc_auc_date_block_ci95": [
+            0.9961758841896553,
+            0.9984736641567447
+          ],
+          "roc_auc_date_block_bootstrap_resamples": 1000,
+          "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "roc_auc_headline_ci95": [
+            0.9961329204059732,
+            0.998630938194569
+          ],
+          "pr_auc": 0.9036438104363743,
+          "pr_auc_ci95": [
+            0.8680222353880277,
+            0.9386077113262359
+          ],
+          "pr_auc_bootstrap_resamples": 1000,
+          "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "pr_auc_anchor_transaction_ci95": [
+            0.8680222353880277,
+            0.9386077113262359
+          ],
+          "pr_auc_date_block_ci95": [
+            0.8717878868321137,
+            0.9333531272688348
+          ],
+          "pr_auc_date_block_bootstrap_resamples": 1000,
+          "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "pr_auc_headline_ci95": [
+            0.8680222353880277,
+            0.9386077113262359
+          ],
+          "brier": 0.0013550832050223578,
+          "brier_ci95": [
+            0.0009909454044332653,
+            0.001699934712535692
+          ],
+          "brier_bootstrap_resamples": 1000,
+          "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+          "brier_anchor_transaction_ci95": [
+            0.0009909454044332653,
+            0.001699934712535692
+          ],
+          "brier_date_block_ci95": [
+            0.001001328455963454,
+            0.0017556693765566984
+          ],
+          "brier_date_block_bootstrap_resamples": 1000,
+          "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "brier_headline_ci95": [
+            0.0009909454044332653,
+            0.0017556693765566984
+          ],
+          "ece": 0.0003943731242406325,
+          "ece_ci95": [
+            0.0003739026143780641,
+            0.0009268255715129417
+          ],
+          "ece_bootstrap_resamples": 1000,
+          "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+          "ece_anchor_transaction_ci95": [
+            0.0003739026143780641,
+            0.0009268255715129417
+          ],
+          "ece_date_block_ci95": [
+            0.0003753933227752879,
+            0.0009397933090123042
+          ],
+          "ece_date_block_bootstrap_resamples": 1000,
+          "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "ece_headline_ci95": [
+            0.0003739026143780641,
+            0.0009397933090123042
+          ],
+          "cost_total": 300.0,
+          "cost_total_ci95": [
+            243.0,
+            354.0
+          ],
+          "cost_total_bootstrap_resamples": 1000,
+          "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+          "cost_total_anchor_transaction_ci95": [
+            243.0,
+            354.0
+          ],
+          "cost_total_date_block_ci95": [
+            243.0,
+            366.0
+          ],
+          "cost_total_date_block_bootstrap_resamples": 1000,
+          "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "cost_total_headline_ci95": [
+            243.0,
+            366.0
+          ]
+        }
+      },
+      "policy": {
+        "high_confidence_match": 3875,
+        "needs_review": 0,
+        "likely_no_match": 71655,
+        "true_positives_among_auto_matches": 3875,
+        "false_positives_among_auto_matches": 0,
+        "auto_match_precision": 1.0,
+        "auto_match_precision_anchor_ci95": [
+          1.0,
+          1.0
+        ],
+        "auto_match_precision_date_block_ci95": [
+          1.0,
+          1.0
+        ],
+        "auto_match_precision_bootstrap_ci95": [
+          1.0,
+          1.0
+        ],
+        "zero_false_positive_exact_precision_lower_95_one_sided": 0.9992272065591534,
+        "false_discovery_rate_upper_95_one_sided": 0.0007727934408465753,
+        "false_negatives_in_likely_no_match": 826,
+        "review_cost_units": 0,
+        "total_cost_units": 2478,
+        "cost_per_1000_source_records": 246.00416956219598,
+        "cost_per_1000_source_records_bootstrap_ci95": [
+          228.13461729375558,
+          264.4693735729177
+        ],
+        "source_records": 10073,
+        "cost_assumptions": {
+          "FP": 10,
+          "FN": 3,
+          "review": 1
+        }
+      },
+      "conflicts": {
+        "ledger_records_in_multiple_high_groups": 0,
+        "ledger_records_in_high_groups": 4024,
+        "ledger_conflict_fraction_of_all_records": 0.0,
+        "settlement_records_in_multiple_high_groups": 0,
+        "settlement_records_in_high_groups": 3965,
+        "settlement_conflict_fraction_of_all_records": 0.0,
+        "source_records_in_multiple_high_groups": 0,
+        "source_record_count": 10073,
+        "conflict_fraction_of_all_source_records": 0.0
+      }
+    },
+    "v1_frozen": {
+      "thresholds": {
+        "high": 0.85,
+        "low": 0.5
+      },
+      "n_candidates": 75530,
+      "n_positives": 4701,
+      "n_negatives": 70829,
+      "overall": {
+        "n": 75530,
+        "positives": 4701,
+        "negatives": 70829,
+        "precision": 0.9946890905067493,
+        "precision_ci95": [
+          0.9922651078648967,
+          0.9968972318282042
+        ],
+        "precision_bootstrap_resamples": 1000,
+        "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+        "precision_anchor_transaction_ci95": [
+          0.9922651078648967,
+          0.9968972318282042
+        ],
+        "precision_date_block_ci95": [
+          0.9923054865648366,
+          0.9968539679174617
+        ],
+        "precision_date_block_bootstrap_resamples": 1000,
+        "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "precision_headline_ci95": [
+          0.9922651078648967,
+          0.9968972318282042
+        ],
+        "recall": 0.956179536268879,
+        "recall_ci95": [
+          0.9504367970564862,
+          0.9616124773914587
+        ],
+        "recall_bootstrap_resamples": 1000,
+        "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+        "recall_anchor_transaction_ci95": [
+          0.9504367970564862,
+          0.9616124773914587
+        ],
+        "recall_date_block_ci95": [
+          0.9509195363269145,
+          0.9617091996508982
+        ],
+        "recall_date_block_bootstrap_resamples": 1000,
+        "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "recall_headline_ci95": [
+          0.9504367970564862,
+          0.9617091996508982
+        ],
+        "f1": 0.9750542299349241,
+        "f1_ci95": [
+          0.971726196357358,
+          0.9781059139231268
+        ],
+        "f1_bootstrap_resamples": 1000,
+        "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+        "f1_anchor_transaction_ci95": [
+          0.971726196357358,
+          0.9781059139231268
+        ],
+        "f1_date_block_ci95": [
+          0.9721388892629952,
+          0.9781770267449424
+        ],
+        "f1_date_block_bootstrap_resamples": 1000,
+        "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "f1_headline_ci95": [
+          0.971726196357358,
+          0.9781770267449424
+        ],
+        "roc_auc": 0.9995812995101988,
+        "roc_auc_ci95": [
+          0.9993226499469082,
+          0.9997681801443608
+        ],
+        "roc_auc_bootstrap_resamples": 1000,
+        "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+        "roc_auc_anchor_transaction_ci95": [
+          0.9993226499469082,
+          0.9997681801443608
+        ],
+        "roc_auc_date_block_ci95": [
+          0.9993513796749013,
+          0.9997557200883996
+        ],
+        "roc_auc_date_block_bootstrap_resamples": 1000,
+        "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "roc_auc_headline_ci95": [
+          0.9993226499469082,
+          0.9997681801443608
+        ],
+        "pr_auc": 0.9968505537258755,
+        "pr_auc_ci95": [
+          0.9958331716141678,
+          0.9977609436835106
+        ],
+        "pr_auc_bootstrap_resamples": 1000,
+        "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+        "pr_auc_anchor_transaction_ci95": [
+          0.9958331716141678,
+          0.9977609436835106
+        ],
+        "pr_auc_date_block_ci95": [
+          0.9959350471226699,
+          0.9977195075673156
+        ],
+        "pr_auc_date_block_bootstrap_resamples": 1000,
+        "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "pr_auc_headline_ci95": [
+          0.9958331716141678,
+          0.9977609436835106
+        ],
+        "brier": 0.0046510288648983185,
+        "brier_ci95": [
+          0.004359562883356828,
+          0.004941856869297547
+        ],
+        "brier_bootstrap_resamples": 1000,
+        "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+        "brier_anchor_transaction_ci95": [
+          0.004359562883356828,
+          0.004941856869297547
+        ],
+        "brier_date_block_ci95": [
+          0.004192374168838747,
+          0.0051151788008021995
+        ],
+        "brier_date_block_bootstrap_resamples": 1000,
+        "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "brier_headline_ci95": [
+          0.004192374168838747,
+          0.0051151788008021995
+        ],
+        "ece": 0.033373428949050016,
+        "ece_ci95": [
+          0.03271077774503952,
+          0.0340405162397129
+        ],
+        "ece_bootstrap_resamples": 1000,
+        "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+        "ece_anchor_transaction_ci95": [
+          0.03271077774503952,
+          0.0340405162397129
+        ],
+        "ece_date_block_ci95": [
+          0.03197967211712057,
+          0.03487404522618644
+        ],
+        "ece_date_block_bootstrap_resamples": 1000,
+        "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "ece_headline_ci95": [
+          0.03197967211712057,
+          0.03487404522618644
+        ],
+        "cost_total": 750.0,
+        "cost_total_ci95": [
+          627.0,
+          884.05
+        ],
+        "cost_total_bootstrap_resamples": 1000,
+        "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+        "cost_total_anchor_transaction_ci95": [
+          627.0,
+          884.05
+        ],
+        "cost_total_date_block_ci95": [
+          637.0,
+          866.025
+        ],
+        "cost_total_date_block_bootstrap_resamples": 1000,
+        "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+        "cost_total_headline_ci95": [
+          627.0,
+          884.05
+        ]
+      },
+      "by_relationship_type": {
+        "one_to_one": {
+          "n": 9497,
+          "positives": 4261,
+          "negatives": 5236,
+          "precision": 0.999287072243346,
+          "precision_ci95": [
+            0.9983500383764883,
+            1.0
+          ],
+          "precision_bootstrap_resamples": 1000,
+          "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+          "precision_anchor_transaction_ci95": [
+            0.9983500383764883,
+            1.0
+          ],
+          "precision_date_block_ci95": [
+            0.9983515042588517,
+            1.0
+          ],
+          "precision_date_block_bootstrap_resamples": 1000,
+          "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "precision_headline_ci95": [
+            0.9983500383764883,
+            1.0
+          ],
+          "recall": 0.9868575451771885,
+          "recall_ci95": [
+            0.9836481064843843,
+            0.9903147117131477
+          ],
+          "recall_bootstrap_resamples": 1000,
+          "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+          "recall_anchor_transaction_ci95": [
+            0.9836481064843843,
+            0.9903147117131477
+          ],
+          "recall_date_block_ci95": [
+            0.9838553320027992,
+            0.9898849707306029
+          ],
+          "recall_date_block_bootstrap_resamples": 1000,
+          "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "recall_headline_ci95": [
+            0.9836481064843843,
+            0.9903147117131477
+          ],
+          "f1": 0.9930334159877199,
+          "f1_ci95": [
+            0.9913434286662329,
+            0.9948202377347645
+          ],
+          "f1_bootstrap_resamples": 1000,
+          "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+          "f1_anchor_transaction_ci95": [
+            0.9913434286662329,
+            0.9948202377347645
+          ],
+          "f1_date_block_ci95": [
+            0.9915355119235864,
+            0.9945744156525155
+          ],
+          "f1_date_block_bootstrap_resamples": 1000,
+          "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "f1_headline_ci95": [
+            0.9913434286662329,
+            0.9948202377347645
+          ],
+          "roc_auc": 0.9999718519397689,
+          "roc_auc_ci95": [
+            0.9999492600303553,
+            0.9999901833695789
+          ],
+          "roc_auc_bootstrap_resamples": 1000,
+          "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "roc_auc_anchor_transaction_ci95": [
+            0.9999492600303553,
+            0.9999901833695789
+          ],
+          "roc_auc_date_block_ci95": [
+            0.9999475474773555,
+            0.9999895127895386
+          ],
+          "roc_auc_date_block_bootstrap_resamples": 1000,
+          "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "roc_auc_headline_ci95": [
+            0.9999475474773555,
+            0.9999901833695789
+          ],
+          "pr_auc": 0.9999657613396801,
+          "pr_auc_ci95": [
+            0.9999388024951587,
+            0.9999881332843935
+          ],
+          "pr_auc_bootstrap_resamples": 1000,
+          "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "pr_auc_anchor_transaction_ci95": [
+            0.9999388024951587,
+            0.9999881332843935
+          ],
+          "pr_auc_date_block_ci95": [
+            0.9999353574873436,
+            0.9999871532624459
+          ],
+          "pr_auc_date_block_bootstrap_resamples": 1000,
+          "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "pr_auc_headline_ci95": [
+            0.9999353574873436,
+            0.9999881332843935
+          ],
+          "brier": 0.005012952788477832,
+          "brier_ci95": [
+            0.004391958293175052,
+            0.005662791460589947
+          ],
+          "brier_bootstrap_resamples": 1000,
+          "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+          "brier_anchor_transaction_ci95": [
+            0.004391958293175052,
+            0.005662791460589947
+          ],
+          "brier_date_block_ci95": [
+            0.004376039035365134,
+            0.005698976491183732
+          ],
+          "brier_date_block_bootstrap_resamples": 1000,
+          "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "brier_headline_ci95": [
+            0.004376039035365134,
+            0.005698976491183732
+          ],
+          "ece": 0.03564039427238249,
+          "ece_ci95": [
+            0.03447664134745777,
+            0.036874390237608676
+          ],
+          "ece_bootstrap_resamples": 1000,
+          "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+          "ece_anchor_transaction_ci95": [
+            0.03447664134745777,
+            0.036874390237608676
+          ],
+          "ece_date_block_ci95": [
+            0.034476495395945064,
+            0.036843531971282685
+          ],
+          "ece_date_block_bootstrap_resamples": 1000,
+          "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "ece_headline_ci95": [
+            0.034476495395945064,
+            0.036874390237608676
+          ],
+          "cost_total": 133.0,
+          "cost_total_ci95": [
+            96.0,
+            175.0
+          ],
+          "cost_total_bootstrap_resamples": 1000,
+          "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+          "cost_total_anchor_transaction_ci95": [
+            96.0,
+            175.0
+          ],
+          "cost_total_date_block_ci95": [
+            98.0,
+            175.0
+          ],
+          "cost_total_date_block_bootstrap_resamples": 1000,
+          "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "cost_total_headline_ci95": [
+            96.0,
+            175.0
+          ]
+        },
+        "one_to_many": {
+          "n": 35780,
+          "positives": 238,
+          "negatives": 35542,
+          "precision": 0.9034090909090909,
+          "precision_ci95": [
+            0.8534031413612565,
+            0.9513627482904592
+          ],
+          "precision_bootstrap_resamples": 1000,
+          "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+          "precision_anchor_transaction_ci95": [
+            0.8534031413612565,
+            0.9513627482904592
+          ],
+          "precision_date_block_ci95": [
+            0.8527683775145705,
+            0.9451240394253257
+          ],
+          "precision_date_block_bootstrap_resamples": 1000,
+          "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "precision_headline_ci95": [
+            0.8527683775145705,
+            0.9513627482904592
+          ],
+          "recall": 0.6680672268907563,
+          "recall_ci95": [
+            0.6136300270361609,
+            0.7301820728291316
+          ],
+          "recall_bootstrap_resamples": 1000,
+          "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+          "recall_anchor_transaction_ci95": [
+            0.6136300270361609,
+            0.7301820728291316
+          ],
+          "recall_date_block_ci95": [
+            0.6063313378448725,
+            0.7231423406139316
+          ],
+          "recall_date_block_bootstrap_resamples": 1000,
+          "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "recall_headline_ci95": [
+            0.6063313378448725,
+            0.7301820728291316
+          ],
+          "f1": 0.7681159420289855,
+          "f1_ci95": [
+            0.7236856728395784,
+            0.8166169955056897
+          ],
+          "f1_bootstrap_resamples": 1000,
+          "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+          "f1_anchor_transaction_ci95": [
+            0.7236856728395784,
+            0.8166169955056897
+          ],
+          "f1_date_block_ci95": [
+            0.7221913580246913,
+            0.8072671376242806
+          ],
+          "f1_date_block_bootstrap_resamples": 1000,
+          "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "f1_headline_ci95": [
+            0.7221913580246913,
+            0.8166169955056897
+          ],
+          "roc_auc": 0.9990806237525115,
+          "roc_auc_ci95": [
+            0.9986746775036458,
+            0.9994088877731192
+          ],
+          "roc_auc_bootstrap_resamples": 1000,
+          "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "roc_auc_anchor_transaction_ci95": [
+            0.9986746775036458,
+            0.9994088877731192
+          ],
+          "roc_auc_date_block_ci95": [
+            0.9986301776042821,
+            0.9993991678623629
+          ],
+          "roc_auc_date_block_bootstrap_resamples": 1000,
+          "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "roc_auc_headline_ci95": [
+            0.9986301776042821,
+            0.9994088877731192
+          ],
+          "pr_auc": 0.9048760585066445,
+          "pr_auc_ci95": [
+            0.8755663956916495,
+            0.9319285130456095
+          ],
+          "pr_auc_bootstrap_resamples": 1000,
+          "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "pr_auc_anchor_transaction_ci95": [
+            0.8755663956916495,
+            0.9319285130456095
+          ],
+          "pr_auc_date_block_ci95": [
+            0.8731051004087306,
+            0.9291671620998143
+          ],
+          "pr_auc_date_block_bootstrap_resamples": 1000,
+          "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "pr_auc_headline_ci95": [
+            0.8731051004087306,
+            0.9319285130456095
+          ],
+          "brier": 0.004237708705586288,
+          "brier_ci95": [
+            0.0038031064859478207,
+            0.0047362009559135596
+          ],
+          "brier_bootstrap_resamples": 1000,
+          "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+          "brier_anchor_transaction_ci95": [
+            0.0038031064859478207,
+            0.0047362009559135596
+          ],
+          "brier_date_block_ci95": [
+            0.003634534972115666,
+            0.004954748516993956
+          ],
+          "brier_date_block_bootstrap_resamples": 1000,
+          "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "brier_headline_ci95": [
+            0.003634534972115666,
+            0.004954748516993956
+          ],
+          "ece": 0.030874666433342315,
+          "ece_ci95": [
+            0.029939629085723077,
+            0.031884752158713545
+          ],
+          "ece_bootstrap_resamples": 1000,
+          "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+          "ece_anchor_transaction_ci95": [
+            0.029939629085723077,
+            0.031884752158713545
+          ],
+          "ece_date_block_ci95": [
+            0.029168369973732493,
+            0.03279656240911805
+          ],
+          "ece_date_block_bootstrap_resamples": 1000,
+          "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "ece_headline_ci95": [
+            0.029168369973732493,
+            0.03279656240911805
+          ],
+          "cost_total": 378.0,
+          "cost_total_ci95": [
+            281.0,
+            484.025
+          ],
+          "cost_total_bootstrap_resamples": 1000,
+          "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+          "cost_total_anchor_transaction_ci95": [
+            281.0,
+            484.025
+          ],
+          "cost_total_date_block_ci95": [
+            291.925,
+            484.025
+          ],
+          "cost_total_date_block_bootstrap_resamples": 1000,
+          "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "cost_total_headline_ci95": [
+            281.0,
+            484.025
+          ]
+        },
+        "many_to_one": {
+          "n": 30253,
+          "positives": 202,
+          "negatives": 30051,
+          "precision": 0.9703703703703703,
+          "precision_ci95": [
+            0.9393587033121917,
+            0.9931563548943119
+          ],
+          "precision_bootstrap_resamples": 1000,
+          "precision_bootstrap_unit": "anchor ground-truth transaction ID",
+          "precision_anchor_transaction_ci95": [
+            0.9393587033121917,
+            0.9931563548943119
+          ],
+          "precision_date_block_ci95": [
+            0.9415951051953628,
+            0.9929078014184397
+          ],
+          "precision_date_block_bootstrap_resamples": 1000,
+          "precision_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "precision_headline_ci95": [
+            0.9393587033121917,
+            0.9931563548943119
+          ],
+          "recall": 0.6485148514851485,
+          "recall_ci95": [
+            0.5833333333333334,
+            0.711340206185567
+          ],
+          "recall_bootstrap_resamples": 1000,
+          "recall_bootstrap_unit": "anchor ground-truth transaction ID",
+          "recall_anchor_transaction_ci95": [
+            0.5833333333333334,
+            0.711340206185567
+          ],
+          "recall_date_block_ci95": [
+            0.5803482142857144,
+            0.715031976744186
+          ],
+          "recall_date_block_bootstrap_resamples": 1000,
+          "recall_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "recall_headline_ci95": [
+            0.5803482142857144,
+            0.715031976744186
+          ],
+          "f1": 0.7774480712166172,
+          "f1_ci95": [
+            0.7266988024609975,
+            0.8238482384823848
+          ],
+          "f1_bootstrap_resamples": 1000,
+          "f1_bootstrap_unit": "anchor ground-truth transaction ID",
+          "f1_anchor_transaction_ci95": [
+            0.7266988024609975,
+            0.8238482384823848
+          ],
+          "f1_date_block_ci95": [
+            0.7251409371758446,
+            0.8244704180664426
+          ],
+          "f1_date_block_bootstrap_resamples": 1000,
+          "f1_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "f1_headline_ci95": [
+            0.7251409371758446,
+            0.8244704180664426
+          ],
+          "roc_auc": 0.9908504552162314,
+          "roc_auc_ci95": [
+            0.9849152958317356,
+            0.9953568471354423
+          ],
+          "roc_auc_bootstrap_resamples": 1000,
+          "roc_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "roc_auc_anchor_transaction_ci95": [
+            0.9849152958317356,
+            0.9953568471354423
+          ],
+          "roc_auc_date_block_ci95": [
+            0.9847596887107599,
+            0.9955259385271116
+          ],
+          "roc_auc_date_block_bootstrap_resamples": 1000,
+          "roc_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "roc_auc_headline_ci95": [
+            0.9847596887107599,
+            0.9955259385271116
+          ],
+          "pr_auc": 0.857503583308556,
+          "pr_auc_ci95": [
+            0.8146781519700614,
+            0.897569235303826
+          ],
+          "pr_auc_bootstrap_resamples": 1000,
+          "pr_auc_bootstrap_unit": "anchor ground-truth transaction ID",
+          "pr_auc_anchor_transaction_ci95": [
+            0.8146781519700614,
+            0.897569235303826
+          ],
+          "pr_auc_date_block_ci95": [
+            0.8133955885159556,
+            0.8976864161907825
+          ],
+          "pr_auc_date_block_bootstrap_resamples": 1000,
+          "pr_auc_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "pr_auc_headline_ci95": [
+            0.8133955885159556,
+            0.8976864161907825
+          ],
+          "brier": 0.0050262446715274075,
+          "brier_ci95": [
+            0.004619439636903186,
+            0.005455609416486687
+          ],
+          "brier_bootstrap_resamples": 1000,
+          "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+          "brier_anchor_transaction_ci95": [
+            0.004619439636903186,
+            0.005455609416486687
+          ],
+          "brier_date_block_ci95": [
+            0.0044265144012854305,
+            0.005684879272975084
+          ],
+          "brier_date_block_bootstrap_resamples": 1000,
+          "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "brier_headline_ci95": [
+            0.0044265144012854305,
+            0.005684879272975084
+          ],
+          "ece": 0.036503211249523805,
+          "ece_ci95": [
+            0.035628217893818336,
+            0.037488344531364
+          ],
+          "ece_bootstrap_resamples": 1000,
+          "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+          "ece_anchor_transaction_ci95": [
+            0.035628217893818336,
+            0.037488344531364
+          ],
+          "ece_date_block_ci95": [
+            0.03451716766676176,
+            0.038666284604906294
+          ],
+          "ece_date_block_bootstrap_resamples": 1000,
+          "ece_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "ece_headline_ci95": [
+            0.03451716766676176,
+            0.038666284604906294
+          ],
+          "cost_total": 239.0,
+          "cost_total_ci95": [
+            182.0,
+            300.0
+          ],
+          "cost_total_bootstrap_resamples": 1000,
+          "cost_total_bootstrap_unit": "anchor ground-truth transaction ID",
+          "cost_total_anchor_transaction_ci95": [
+            182.0,
+            300.0
+          ],
+          "cost_total_date_block_ci95": [
+            180.975,
+            297.025
+          ],
+          "cost_total_date_block_bootstrap_resamples": 1000,
+          "cost_total_date_block_bootstrap_unit": "contiguous 14-day date band",
+          "cost_total_headline_ci95": [
+            180.975,
+            300.0
+          ]
+        }
+      },
+      "policy": {
+        "high_confidence_match": 4519,
+        "needs_review": 336,
+        "likely_no_match": 70675,
+        "true_positives_among_auto_matches": 4495,
+        "false_positives_among_auto_matches": 24,
+        "auto_match_precision": 0.9946890905067493,
+        "auto_match_precision_anchor_ci95": [
+          0.9922651078648967,
+          0.9968972318282042
+        ],
+        "auto_match_precision_date_block_ci95": [
+          0.9923054865648366,
+          0.9968539679174617
+        ],
+        "auto_match_precision_bootstrap_ci95": [
+          0.9922651078648967,
+          0.9968972318282042
+        ],
+        "zero_false_positive_exact_precision_lower_95_one_sided": null,
+        "false_discovery_rate_upper_95_one_sided": null,
+        "false_negatives_in_likely_no_match": 58,
+        "review_cost_units": 336,
+        "total_cost_units": 750,
+        "cost_per_1000_source_records": 74.45646778516827,
+        "cost_per_1000_source_records_bootstrap_ci95": [
+          62.24560706840067,
+          87.76432046063735
+        ],
+        "source_records": 10073,
+        "cost_assumptions": {
+          "FP": 10,
+          "FN": 3,
+          "review": 1
+        }
+      },
+      "conflicts": {
+        "ledger_records_in_multiple_high_groups": 22,
+        "ledger_records_in_high_groups": 4688,
+        "ledger_conflict_fraction_of_all_records": 0.0044,
+        "settlement_records_in_multiple_high_groups": 35,
+        "settlement_records_in_high_groups": 4741,
+        "settlement_conflict_fraction_of_all_records": 0.006899270648531441,
+        "source_records_in_multiple_high_groups": 57,
+        "source_record_count": 10073,
+        "conflict_fraction_of_all_source_records": 0.005658691551672789
+      }
+    }
+  },
+  "conflict_resolution_note": "The pipeline persists each candidate decision. FinancialAccumulator applies outcome precedence per source record when computing totals, so a high-confidence outcome dominates review/no-match totals; it does not arbitrate away conflicting HIGH_CONFIDENCE groups. Conflicts remain visible in append-only decision/audit records."
+}

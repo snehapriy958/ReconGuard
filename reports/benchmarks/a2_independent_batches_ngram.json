@@ -1,0 +1,766 @@
+{
+  "root_seed": 42,
+  "records_per_day": 3,
+  "split_sizes": {
+    "train": 10000,
+    "calibration": 2000,
+    "val": 3000,
+    "test": 5000
+  },
+  "split_timeout_seconds": 1800,
+  "embedding_backend": "fallback_ngram_hash",
+  "splits": [
+    {
+      "dataset": "realistic",
+      "split": "train",
+      "seed": 2079909348,
+      "id_offset": 0,
+      "transactions": 10000,
+      "records_per_day": 3,
+      "structural_share": 0.14,
+      "generation": {
+        "n_ground_truth_txns": 10000,
+        "n_ledger_records": 10000,
+        "n_settlement_records": 10132,
+        "structural_type_counts": {
+          "one_to_one": 8648,
+          "batched_settlement": 903,
+          "split_settlement": 449
+        },
+        "split_counts": {
+          "train": 10000
+        },
+        "split_by_structural_type": {
+          "train": {
+            "one_to_one": 8648,
+            "batched_settlement": 903,
+            "split_settlement": 449
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 8658,
+        "one_to_many": 443,
+        "many_to_one": 346
+      },
+      "candidate_balance": {
+        "candidate_groups": 148527,
+        "positive": 9447,
+        "negative": 139080,
+        "positive_rate": 0.06360459714395363,
+        "positive_rate_ci95": [
+          0.06270535779835597,
+          0.06449090620314238
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 7.377657460758991,
+        "record_degree_mean": 25.597357440890125,
+        "record_degree_mean_ci95": [
+          25.32276599443672,
+          25.880292569044308
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 64.0,
+        "record_degree_max": 254,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 19646,
+            "positives": 8658,
+            "negatives": 10988,
+            "positive_rate": 0.4407003970273847
+          },
+          "one_to_many": {
+            "candidates": 69523,
+            "positives": 443,
+            "negatives": 69080,
+            "positive_rate": 0.006371992002646606
+          },
+          "many_to_one": {
+            "candidates": 59358,
+            "positives": 346,
+            "negatives": 59012,
+            "positive_rate": 0.0058290373664880895
+          }
+        }
+      },
+      "blocking_seconds": 17.693325700005516,
+      "candidate_load": {
+        "candidates_per_source_record": 7.377657460758991,
+        "mean_record_degree": 25.597357440890125,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Realistic structural share (0.14)."
+      },
+      "feature_cache": "data\\benchmarks\\a2_realistic_seed42_ngram\\train\\features.parquet",
+      "feature_cache_sha256": "d072307e319ac4e11a63c5837eb4d5cc903e2525146dc891d0f6adf2e3c3c46d",
+      "feature_cache_hit": false,
+      "feature_rows": 148527,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 303.40494190000754,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    },
+    {
+      "dataset": "realistic",
+      "split": "calibration",
+      "seed": 395798055,
+      "id_offset": 10000,
+      "transactions": 2000,
+      "records_per_day": 3,
+      "structural_share": 0.14,
+      "generation": {
+        "n_ground_truth_txns": 2000,
+        "n_ledger_records": 2000,
+        "n_settlement_records": 2048,
+        "structural_type_counts": {
+          "one_to_one": 1718,
+          "batched_settlement": 182,
+          "split_settlement": 100
+        },
+        "split_counts": {
+          "calibration": 2000
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 1718,
+            "batched_settlement": 182,
+            "split_settlement": 100
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 1725,
+        "one_to_many": 99,
+        "many_to_one": 69
+      },
+      "candidate_balance": {
+        "candidate_groups": 31560,
+        "positive": 1893,
+        "negative": 29667,
+        "positive_rate": 0.05998098859315589,
+        "positive_rate_ci95": [
+          0.058015454670673795,
+          0.061983796650860346
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 7.796442687747035,
+        "record_degree_mean": 27.13364624505929,
+        "record_degree_mean_ci95": [
+          26.49365118577075,
+          27.865402667984192
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 69.0,
+        "record_degree_max": 189,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 4074,
+            "positives": 1725,
+            "negatives": 2349,
+            "positive_rate": 0.42341678939617083
+          },
+          "one_to_many": {
+            "candidates": 15852,
+            "positives": 99,
+            "negatives": 15753,
+            "positive_rate": 0.006245268735806208
+          },
+          "many_to_one": {
+            "candidates": 11634,
+            "positives": 69,
+            "negatives": 11565,
+            "positive_rate": 0.00593089221248066
+          }
+        }
+      },
+      "blocking_seconds": 3.398917700003949,
+      "candidate_load": {
+        "candidates_per_source_record": 7.796442687747035,
+        "mean_record_degree": 27.13364624505929,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Realistic structural share (0.14)."
+      },
+      "feature_cache": "data\\benchmarks\\a2_realistic_seed42_ngram\\calibration\\features.parquet",
+      "feature_cache_sha256": "264c1e3ca7a8568c9d421bd03c9e5d4c06b991abed0aa4e20d84ff5d801821d0",
+      "feature_cache_hit": false,
+      "feature_rows": 31560,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 62.932087199995294,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    },
+    {
+      "dataset": "realistic",
+      "split": "val",
+      "seed": 4146130827,
+      "id_offset": 12000,
+      "transactions": 3000,
+      "records_per_day": 3,
+      "structural_share": 0.14,
+      "generation": {
+        "n_ground_truth_txns": 3000,
+        "n_ledger_records": 3000,
+        "n_settlement_records": 3060,
+        "structural_type_counts": {
+          "one_to_one": 2565,
+          "batched_settlement": 292,
+          "split_settlement": 143
+        },
+        "split_counts": {
+          "val": 3000
+        },
+        "split_by_structural_type": {
+          "val": {
+            "one_to_one": 2565,
+            "batched_settlement": 292,
+            "split_settlement": 143
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 2572,
+        "one_to_many": 142,
+        "many_to_one": 114
+      },
+      "candidate_balance": {
+        "candidate_groups": 45914,
+        "positive": 2828,
+        "negative": 43086,
+        "positive_rate": 0.06159341377357669,
+        "positive_rate_ci95": [
+          0.060222691475372576,
+          0.06304907038759061
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 7.576567656765676,
+        "record_degree_mean": 26.37838283828383,
+        "record_degree_mean_ci95": [
+          25.866992574257427,
+          26.89622524752475
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 64.0,
+        "record_degree_max": 209,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 5934,
+            "positives": 2572,
+            "negatives": 3362,
+            "positive_rate": 0.4334344455679137
+          },
+          "one_to_many": {
+            "candidates": 21963,
+            "positives": 142,
+            "negatives": 21821,
+            "positive_rate": 0.006465419113964394
+          },
+          "many_to_one": {
+            "candidates": 18017,
+            "positives": 114,
+            "negatives": 17903,
+            "positive_rate": 0.006327357495698507
+          }
+        }
+      },
+      "blocking_seconds": 4.7300086000032024,
+      "candidate_load": {
+        "candidates_per_source_record": 7.576567656765676,
+        "mean_record_degree": 26.37838283828383,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Realistic structural share (0.14)."
+      },
+      "feature_cache": "data\\benchmarks\\a2_realistic_seed42_ngram\\val\\features.parquet",
+      "feature_cache_sha256": "8a6a31df1da835a6199a1074f4f0d6861acc7e95b9884abe1d996d320122fda0",
+      "feature_cache_hit": false,
+      "feature_rows": 45914,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 87.16692519999924,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    },
+    {
+      "dataset": "realistic",
+      "split": "test",
+      "seed": 3960972337,
+      "id_offset": 15000,
+      "transactions": 5000,
+      "records_per_day": 3,
+      "structural_share": 0.14,
+      "generation": {
+        "n_ground_truth_txns": 5000,
+        "n_ledger_records": 5000,
+        "n_settlement_records": 5073,
+        "structural_type_counts": {
+          "one_to_one": 4256,
+          "batched_settlement": 504,
+          "split_settlement": 240
+        },
+        "split_counts": {
+          "test": 5000
+        },
+        "split_by_structural_type": {
+          "test": {
+            "one_to_one": 4256,
+            "batched_settlement": 504,
+            "split_settlement": 240
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 4261,
+        "one_to_many": 238,
+        "many_to_one": 202
+      },
+      "candidate_balance": {
+        "candidate_groups": 75530,
+        "positive": 4701,
+        "negative": 70829,
+        "positive_rate": 0.06224016946908513,
+        "positive_rate_ci95": [
+          0.06105110695125334,
+          0.06346595008792551
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 7.498262682418346,
+        "record_degree_mean": 26.17214335351931,
+        "record_degree_mean_ci95": [
+          25.773366921473247,
+          26.575895959495682
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 65.0,
+        "record_degree_max": 220,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 9497,
+            "positives": 4261,
+            "negatives": 5236,
+            "positive_rate": 0.44866800042118565
+          },
+          "one_to_many": {
+            "candidates": 35780,
+            "positives": 238,
+            "negatives": 35542,
+            "positive_rate": 0.00665176076020123
+          },
+          "many_to_one": {
+            "candidates": 30253,
+            "positives": 202,
+            "negatives": 30051,
+            "positive_rate": 0.006677023766238059
+          }
+        }
+      },
+      "blocking_seconds": 9.327573800008395,
+      "candidate_load": {
+        "candidates_per_source_record": 7.498262682418346,
+        "mean_record_degree": 26.17214335351931,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Realistic structural share (0.14)."
+      },
+      "feature_cache": "data\\benchmarks\\a2_realistic_seed42_ngram\\test\\features.parquet",
+      "feature_cache_sha256": "5899b2b54471869f5aba45529bcc4ff1a354ecd2a0df4fe1523b9b8d37eefe30",
+      "feature_cache_hit": false,
+      "feature_rows": 75530,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 138.48880340000323,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    },
+    {
+      "dataset": "structural_enriched",
+      "split": "train",
+      "seed": 2642873986,
+      "id_offset": 100000,
+      "transactions": 10000,
+      "records_per_day": 3,
+      "structural_share": 0.26,
+      "generation": {
+        "n_ground_truth_txns": 10000,
+        "n_ledger_records": 10000,
+        "n_settlement_records": 10256,
+        "structural_type_counts": {
+          "one_to_one": 7362,
+          "batched_settlement": 1757,
+          "split_settlement": 881
+        },
+        "split_counts": {
+          "train": 10000
+        },
+        "split_by_structural_type": {
+          "train": {
+            "one_to_one": 7362,
+            "batched_settlement": 1757,
+            "split_settlement": 881
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 7371,
+        "one_to_many": 873,
+        "many_to_one": 679
+      },
+      "candidate_balance": {
+        "candidate_groups": 175592,
+        "positive": 8923,
+        "negative": 166669,
+        "positive_rate": 0.05081666590733063,
+        "positive_rate_ci95": [
+          0.04993568798368803,
+          0.051677507719351666
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 8.668641390205371,
+        "record_degree_mean": 30.908422195892577,
+        "record_degree_mean_ci95": [
+          30.559113349131124,
+          31.263744075829386
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 81.0,
+        "record_degree_max": 277,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 17352,
+            "positives": 7371,
+            "negatives": 9981,
+            "positive_rate": 0.42479253112033194
+          },
+          "one_to_many": {
+            "candidates": 89606,
+            "positives": 873,
+            "negatives": 88733,
+            "positive_rate": 0.00974265116175256
+          },
+          "many_to_one": {
+            "candidates": 68634,
+            "positives": 679,
+            "negatives": 67955,
+            "positive_rate": 0.00989305591980651
+          }
+        }
+      },
+      "blocking_seconds": 18.014431100004003,
+      "candidate_load": {
+        "candidates_per_source_record": 8.668641390205371,
+        "mean_record_degree": 30.908422195892577,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Enriched batches have larger structural group share (0.26), increasing the candidate combinations generated per record."
+      },
+      "feature_cache": "data\\benchmarks\\a2_structural_enriched_seed42_ngram\\train\\features.parquet",
+      "feature_cache_sha256": "942244abfe382a4bb1d920fecde740a030106785f12ecdc6f375d75f5f3f7aa2",
+      "feature_cache_hit": false,
+      "feature_rows": 175592,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 302.12099809999927,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    },
+    {
+      "dataset": "structural_enriched",
+      "split": "calibration",
+      "seed": 3102702791,
+      "id_offset": 110000,
+      "transactions": 2000,
+      "records_per_day": 3,
+      "structural_share": 0.26,
+      "generation": {
+        "n_ground_truth_txns": 2000,
+        "n_ledger_records": 2000,
+        "n_settlement_records": 2133,
+        "structural_type_counts": {
+          "one_to_one": 1451,
+          "batched_settlement": 337,
+          "split_settlement": 212
+        },
+        "split_counts": {
+          "calibration": 2000
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 1451,
+            "batched_settlement": 337,
+            "split_settlement": 212
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 1461,
+        "one_to_many": 208,
+        "many_to_one": 129
+      },
+      "candidate_balance": {
+        "candidate_groups": 37403,
+        "positive": 1798,
+        "negative": 35605,
+        "positive_rate": 0.04807101034676363,
+        "positive_rate_ci95": [
+          0.04610369965489507,
+          0.0497737820212353
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 9.04984272925236,
+        "record_degree_mean": 32.40188724897169,
+        "record_degree_mean_ci95": [
+          31.564892330026616,
+          33.29499758045004
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 80.0,
+        "record_degree_max": 297,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 3416,
+            "positives": 1461,
+            "negatives": 1955,
+            "positive_rate": 0.42769320843091335
+          },
+          "one_to_many": {
+            "candidates": 20829,
+            "positives": 208,
+            "negatives": 20621,
+            "positive_rate": 0.009986077104037639
+          },
+          "many_to_one": {
+            "candidates": 13158,
+            "positives": 129,
+            "negatives": 13029,
+            "positive_rate": 0.00980392156862745
+          }
+        }
+      },
+      "blocking_seconds": 3.4044529999955557,
+      "candidate_load": {
+        "candidates_per_source_record": 9.04984272925236,
+        "mean_record_degree": 32.40188724897169,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Enriched batches have larger structural group share (0.26), increasing the candidate combinations generated per record."
+      },
+      "feature_cache": "data\\benchmarks\\a2_structural_enriched_seed42_ngram\\calibration\\features.parquet",
+      "feature_cache_sha256": "a77fa0756d3c77e581c95b734c56b89be36e196e15da3a8a067043d617f04c24",
+      "feature_cache_hit": false,
+      "feature_rows": 37403,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 77.41687440000533,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    },
+    {
+      "dataset": "structural_enriched",
+      "split": "val",
+      "seed": 2182969355,
+      "id_offset": 112000,
+      "transactions": 3000,
+      "records_per_day": 3,
+      "structural_share": 0.26,
+      "generation": {
+        "n_ground_truth_txns": 3000,
+        "n_ledger_records": 3000,
+        "n_settlement_records": 3084,
+        "structural_type_counts": {
+          "one_to_one": 2187,
+          "batched_settlement": 551,
+          "split_settlement": 262
+        },
+        "split_counts": {
+          "val": 3000
+        },
+        "split_by_structural_type": {
+          "val": {
+            "one_to_one": 2187,
+            "batched_settlement": 551,
+            "split_settlement": 262
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 2194,
+        "one_to_many": 262,
+        "many_to_one": 209
+      },
+      "candidate_balance": {
+        "candidate_groups": 51531,
+        "positive": 2665,
+        "negative": 48866,
+        "positive_rate": 0.05171644252973938,
+        "positive_rate_ci95": [
+          0.05035284482334982,
+          0.05315262968291525
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 8.469921104536489,
+        "record_degree_mean": 30.206443129520054,
+        "record_degree_mean_ci95": [
+          29.633612754766602,
+          30.817993918474688
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 78.0,
+        "record_degree_max": 238,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 5111,
+            "positives": 2194,
+            "negatives": 2917,
+            "positive_rate": 0.4292702015261201
+          },
+          "one_to_many": {
+            "candidates": 26341,
+            "positives": 262,
+            "negatives": 26079,
+            "positive_rate": 0.009946471280513269
+          },
+          "many_to_one": {
+            "candidates": 20079,
+            "positives": 209,
+            "negatives": 19870,
+            "positive_rate": 0.010408884904626724
+          }
+        }
+      },
+      "blocking_seconds": 4.69345500000054,
+      "candidate_load": {
+        "candidates_per_source_record": 8.469921104536489,
+        "mean_record_degree": 30.206443129520054,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Enriched batches have larger structural group share (0.26), increasing the candidate combinations generated per record."
+      },
+      "feature_cache": "data\\benchmarks\\a2_structural_enriched_seed42_ngram\\val\\features.parquet",
+      "feature_cache_sha256": "9acce65740d07ecc47ee31bef1ea650dcf52cdea439da995e9a00ef8b2194f87",
+      "feature_cache_hit": false,
+      "feature_rows": 51531,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 98.49762300000293,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    },
+    {
+      "dataset": "structural_enriched",
+      "split": "test",
+      "seed": 1096159808,
+      "id_offset": 115000,
+      "transactions": 5000,
+      "records_per_day": 3,
+      "structural_share": 0.26,
+      "generation": {
+        "n_ground_truth_txns": 5000,
+        "n_ledger_records": 5000,
+        "n_settlement_records": 5193,
+        "structural_type_counts": {
+          "one_to_one": 3703,
+          "batched_settlement": 844,
+          "split_settlement": 453
+        },
+        "split_counts": {
+          "test": 5000
+        },
+        "split_by_structural_type": {
+          "test": {
+            "one_to_one": 3703,
+            "batched_settlement": 844,
+            "split_settlement": 453
+          }
+        }
+      },
+      "positive_groups_by_type": {
+        "one_to_one": 3715,
+        "one_to_many": 453,
+        "many_to_one": 328
+      },
+      "candidate_balance": {
+        "candidate_groups": 86813,
+        "positive": 4496,
+        "negative": 82317,
+        "positive_rate": 0.0517894785343209,
+        "positive_rate_ci95": [
+          0.05076287377376778,
+          0.05294241947951426
+        ],
+        "positive_rate_bootstrap_resamples": 1000,
+        "positive_rate_bootstrap_unit": "ground-truth transaction ID; mean member multiplicity",
+        "candidate_groups_per_source_record": 8.516923378789365,
+        "record_degree_mean": 30.27028352791131,
+        "record_degree_mean_ci95": [
+          29.817342784263708,
+          30.722606200333562
+        ],
+        "record_degree_bootstrap_resamples": 1000,
+        "record_degree_bootstrap_unit": "source record",
+        "record_degree_p95_including_zero": 78.0,
+        "record_degree_max": 329,
+        "by_relationship_type": {
+          "one_to_one": {
+            "candidates": 8949,
+            "positives": 3715,
+            "negatives": 5234,
+            "positive_rate": 0.41513018214325625
+          },
+          "one_to_many": {
+            "candidates": 45566,
+            "positives": 453,
+            "negatives": 45113,
+            "positive_rate": 0.009941623140060571
+          },
+          "many_to_one": {
+            "candidates": 32298,
+            "positives": 328,
+            "negatives": 31970,
+            "positive_rate": 0.010155427580655149
+          }
+        }
+      },
+      "blocking_seconds": 9.789296499991906,
+      "candidate_load": {
+        "candidates_per_source_record": 8.516923378789365,
+        "mean_record_degree": 30.27028352791131,
+        "mean_record_degree_comparison_range": [
+          25,
+          30
+        ],
+        "structural_share_note": "Enriched batches have larger structural group share (0.26), increasing the candidate combinations generated per record."
+      },
+      "feature_cache": "data\\benchmarks\\a2_structural_enriched_seed42_ngram\\test\\features.parquet",
+      "feature_cache_sha256": "465acf5701fda01cba189cb60801a10c16dcf87d9d31fbfa5ef42a48aa1d9fc0",
+      "feature_cache_hit": false,
+      "feature_rows": 86813,
+      "feature_columns_including_metadata": 28,
+      "feature_extraction_seconds": 157.56525030000194,
+      "embedding_backend": "fallback_ngram_hash",
+      "model_retrained": false
+    }
+  ]
+}

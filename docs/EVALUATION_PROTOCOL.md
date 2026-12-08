@@ -38,6 +38,15 @@ Transformers offline flags are forced on; MiniLM must exist in the local
 snapshot cache and is loaded by snapshot path with `local_files_only=True`.
 Missing weights fail with a clear error; runtime does not download them.
 
+The benchmark workflow is defined by the Makefile targets. `make a2-all`
+generates batches, fits both A2 backends, calibrates and selects thresholds on
+validation, evaluates each held-out dataset/backend once, measures inference
+throughput, builds the historical v1 uncertainty report, and renders the
+README results block from benchmark JSON. Each long subcommand is wrapped by
+`benchmarks/run_bounded.py`, with its timeout and log path recorded in the
+Makefile. The one-shot test sentinels live under the ignored
+`data/benchmarks/.state/` directory.
+
 ## Permitted use
 
 | Split | Permitted use | Prohibited use |

@@ -21,7 +21,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-EMBEDDING_BACKEND = "sentence-transformers/all-MiniLM-L6-v2"
+DEFAULT_EMBEDDING_BACKEND = "sentence-transformers/all-MiniLM-L6-v2"
 SPLIT_CONFIGS = {
     "realistic": {"share": 0.14, "sizes": {"train": 10000, "calibration": 2000, "val": 3000, "test": 5000}},
     "structural_enriched": {"share": 0.26, "sizes": {"train": 10000, "calibration": 2000, "val": 3000, "test": 5000}},
@@ -79,7 +79,7 @@ def prewarm_embeddings(cache_cls, backend, ledger: pd.DataFrame, settlement: pd.
 
 
 def worker(args: argparse.Namespace) -> dict:
-    os.environ["RECONGUARD_EMBEDDING_BACKEND"] = EMBEDDING_BACKEND
+    os.environ["RECONGUARD_EMBEDDING_BACKEND"] = args.embedding_backend
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from ml.data_generation.generate import generate
@@ -165,7 +165,7 @@ def worker(args: argparse.Namespace) -> dict:
                                 "ground_truth_transaction_ids": [json.dumps(row) for row in txn_ids],
                                 "ledger_public_id": ledger_ids, "settlement_public_id": settlement_ids,
                                 "anchor_transaction_id": anchor_ids})
-    backend = EMBEDDING_BACKEND
+    backend = args.embedding_backend
     cache_hash = hash_inputs(data_dir, args.split, args.seed, args.size, args.share,
                              args.records_per_day, backend)
     parquet = data_dir / "features.parquet"
@@ -259,6 +259,8 @@ def main() -> None:
     parser.add_argument("--dataset", choices=tuple(SPLIT_CONFIGS), default="realistic")
     parser.add_argument("--split", choices=SPLIT_ORDER, default="train")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--embedding-backend", choices=(DEFAULT_EMBEDDING_BACKEND, "fallback_ngram_hash"),
+                        default=DEFAULT_EMBEDDING_BACKEND)
     parser.add_argument("--share", type=float)
     parser.add_argument("--size", type=int)
     parser.add_argument("--records-per-day", type=int, default=3)
@@ -275,7 +277,8 @@ def main() -> None:
     selected = set(args.only.split(",")) if args.only else {
         f"{dataset}:{split}" for dataset in SPLIT_CONFIGS for split in SPLIT_ORDER}
     out = ROOT / "reports/benchmarks/a2_independent_batches.json"
-    reports = json.loads(out.read_text(encoding="utf-8")).get("splits", []) if out.exists() else []
+    output = out if args.embedding_backend == DEFAULT_EMBEDDING_BACKEND else out.with_name("a2_independent_batches_ngram.json")
+    reports = json.loads(output.read_text(encoding="utf-8")).get("splits", []) if output.exists() else []
     for dataset, config in SPLIT_CONFIGS.items():
         for split in SPLIT_ORDER:
             if f"{dataset}:{split}" not in selected:
@@ -283,10 +286,13 @@ def main() -> None:
             split_seed = derived_seed(args.seed, dataset, split)
             size = config["sizes"][split]
             offset = ID_BASE[dataset] + sum(config["sizes"][x] for x in SPLIT_ORDER[:SPLIT_ORDER.index(split)])
-            data_dir = ROOT / "data/benchmarks" / f"a2_{dataset}_seed{args.seed}" / split
-            log = ROOT / "logs" / f"a2_{dataset}_{split}_seed{args.seed}.log"
+            suffix = "" if args.embedding_backend == DEFAULT_EMBEDDING_BACKEND else "_ngram"
+            data_dir = ROOT / "data/benchmarks" / f"a2_{dataset}_seed{args.seed}{suffix}" / split
+            log_suffix = "" if args.embedding_backend == DEFAULT_EMBEDDING_BACKEND else "_ngram"
+            log = ROOT / "logs" / f"a2_{dataset}_{split}_seed{args.seed}{log_suffix}.log"
             cmd = [sys.executable, str(Path(__file__).resolve()), "--worker", "--dataset", dataset,
                    "--split", split, "--seed", str(split_seed), "--share", str(config["share"]),
+                   "--embedding-backend", args.embedding_backend,
                    "--size", str(size), "--records-per-day", str(args.records_per_day),
                    "--id-offset", str(offset), "--data-dir", str(data_dir)]
             log.parent.mkdir(parents=True, exist_ok=True)
@@ -305,9 +311,9 @@ def main() -> None:
                 reports.append({"dataset": dataset, "split": split, "seed": split_seed,
                     "timed_out": True, "timeout_seconds": args.split_timeout_seconds,
                     "log": str(log.relative_to(ROOT)), "cache_may_be_resumed": True})
-            out.write_text(json.dumps({"root_seed": args.seed, "records_per_day": args.records_per_day,
+            output.write_text(json.dumps({"root_seed": args.seed, "records_per_day": args.records_per_day,
                 "split_sizes": config["sizes"], "split_timeout_seconds": args.split_timeout_seconds,
-                "embedding_backend": EMBEDDING_BACKEND, "splits": reports}, indent=2) + "\n",
+                "embedding_backend": args.embedding_backend, "splits": reports}, indent=2) + "\n",
                 encoding="utf-8")
             print(f"Completed {dataset}/{split}; report checkpoint saved", flush=True)
 
