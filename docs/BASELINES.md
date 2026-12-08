@@ -1,164 +1,224 @@
-# Baselines and business impact
+# Baselines and business impact (Phase B2)
 
-Generated from `reports/benchmarks/baselines.json`. Test candidates are the two clean fresh batches; all rule tuning and LR fitting/calibration use only validation/train/calibration. Intervals use 1,000 anchor-transaction and 1,000 14-day-block resamples; the wider interval is shown.
+Every Phase B2 metric below comes from the new B2 clean test batches listed by seed. The first Phase B batches (seeds 20261209 and 20261210) informed the rule redesign; their prior results remain in `reports/benchmarks/baselines_phase_b1.json`. Rules use validation only; LR uses train/calibration only. Chosen A2/v1 artifacts and policies are frozen.
+Bootstrap intervals use 1,000 source transaction ground-truth ID resamples and 1,000 contiguous 14-day date band resamples, with the wider interval as headline.
 
-## Reproduction
+**F1 is secondary to cost:** F1 counts review-routed true matches as misses. Therefore raw LightGBM at 0.50 can have higher F1 while costing more because its false-positive and review/no-match cost differs. Cost uses FP=10, FN routed NO_MATCH=3, REVIEW=1.
 
-With the Phase A2 train/calibration/validation feature caches and the two clean test caches present, run `python benchmarks/run_bounded.py --timeout-seconds 1800 --log logs/phase_b_baselines.log -- .venv/Scripts/python.exe benchmarks/compare_baselines.py`. The one-shot guard rejects an existing run; for an explicitly logged repeat use `--allow-repeat`. Then regenerate docs and charts with `python benchmarks/run_bounded.py --timeout-seconds 300 --log logs/render_baselines.log -- python benchmarks/render_baselines.py`. The chart renderer needs the pinned matplotlib dependency in `requirements.txt`.
+## Workload CI correction on the first Phase B batches
 
-**Scoring-attempt note:** Initial attempt completed model scoring for realistic, then stopped during paired-CI report assembly with a code error. The retry used --allow-repeat, re-scored realistic, and completed both batches. Final JSON contains only the successful run; realistic candidates were computationally scored twice across attempts.
+The original realistic rule-v1 workload reduction was 30.1307 percentage points, but its reported interval was [17.6010, 29.2789] points, which excluded the point estimate. The original JSON is retained as superseded evidence in `reports/benchmarks/baselines_phase_b1_initial.json`.
 
-## Step 0: extracted prior clean-test results
+The point workload rates used the complete source-record population, but bootstrap draws included candidates only when their anchor unit appeared and divided those partial unions by the full-batch denominator. This mismatched sampled numerator and denominator and biased nonlinear unique-record workload draws downward. The correction samples source-record units with the same anchor/date multiplicities as candidate decisions, divides by source records in that same draw, and uses shared paired draws across systems.
 
-These values were extracted from the existing clean fresh-test JSONs. The prior JSONs contain aggregate and type metrics but do not retain chosen-A2 candidate-level false-positive probabilities; those are listed below from the paired scoring output.
+The table below is the corrected reanalysis of those same first batches; rates and paired differences use the same sampled source-record population and shared anchor-ID/date-block draws.
 
-| Dataset | System | Type | Precision (95% CI) | Recall (95% CI) | F1 (95% CI) | Cost / 1,000 source records (95% CI) |
-|---|---|---|---:|---:|---:|---:|
-| realistic | Frozen v1 | overall | 0.9973 [0.9958, 0.9987] | 0.9542 [0.9482, 0.9600] | 0.9753 [0.9721, 0.9783] | 64.2829 [55.1704, 74.1903] |
-| realistic | Frozen v1 | 1:1 | 0.9998 [0.9993, 1.0000] | 0.9848 [0.9811, 0.9884] | 0.9922 [0.9904, 0.9940] | 10.1030 [7.5277, 13.1760] |
-| realistic | Frozen v1 | 1:N | 0.9394 [0.9016, 0.9714] | 0.6078 [0.5462, 0.6705] | 0.7381 [0.6863, 0.7874] | 34.7662 [26.6442, 42.9898] |
-| realistic | Frozen v1 | N:1 | 0.9921 [0.9739, 1.0000] | 0.7119 [0.6453, 0.7747] | 0.8289 [0.7816, 0.8703] | 19.4136 [15.4517, 24.0689] |
-| realistic | Chosen A2 | overall | 0.9989 [0.9978, 0.9998] | 0.9597 [0.9539, 0.9652] | 0.9789 [0.9759, 0.9818] | 44.4731 [37.0444, 52.9938] |
-| realistic | Chosen A2 | 1:1 | 0.9998 [0.9993, 1.0000] | 0.9942 [0.9916, 0.9965] | 0.9970 [0.9957, 0.9981] | 4.5563 [2.5753, 7.4287] |
-| realistic | Chosen A2 | 1:N | 0.9776 [0.9507, 1.0000] | 0.5137 [0.4495, 0.5790] | 0.6735 [0.6162, 0.7273] | 28.0309 [21.9889, 34.3700] |
-| realistic | Chosen A2 | N:1 | 0.9927 [0.9742, 1.0000] | 0.7684 [0.7011, 0.8284] | 0.8662 [0.8231, 0.9034] | 11.8859 [8.3201, 15.9469] |
-| structural_enriched | Frozen v1 | overall | 0.9966 [0.9946, 0.9986] | 0.9231 [0.9138, 0.9320] | 0.9584 [0.9536, 0.9635] | 92.5999 [80.1023, 106.2783] |
-| structural_enriched | Frozen v1 | 1:1 | 0.9984 [0.9964, 0.9997] | 0.9838 [0.9792, 0.9880] | 0.9910 [0.9885, 0.9932] | 14.9577 [9.3486, 22.4365] |
-| structural_enriched | Frozen v1 | 1:N | 0.9756 [0.9556, 0.9929] | 0.6321 [0.5837, 0.6812] | 0.7671 [0.7282, 0.8027] | 45.0699 [35.5245, 55.1122] |
-| structural_enriched | Frozen v1 | N:1 | 0.9952 [0.9842, 1.0000] | 0.6314 [0.5796, 0.6850] | 0.7726 [0.7319, 0.8124] | 32.5723 [26.9607, 38.5775] |
-| structural_enriched | Chosen A2 | overall | 0.9986 [0.9971, 0.9995] | 0.9271 [0.9186, 0.9347] | 0.9615 [0.9569, 0.9656] | 71.7378 [61.7989, 81.7752] |
-| structural_enriched | Chosen A2 | 1:1 | 0.9992 [0.9978, 1.0000] | 0.9938 [0.9910, 0.9964] | 0.9965 [0.9950, 0.9979] | 6.3964 [2.8513, 11.5135] |
-| structural_enriched | Chosen A2 | 1:N | 0.9876 [0.9723, 1.0000] | 0.5372 [0.4911, 0.5888] | 0.6959 [0.6555, 0.7372] | 40.4448 [33.1628, 47.2397] |
-| structural_enriched | Chosen A2 | N:1 | 1.0000 [1.0000, 1.0000] | 0.7009 [0.6492, 0.7492] | 0.8242 [0.7873, 0.8566] | 24.8967 [20.0748, 30.5058] |
+### Realistic first-batch workload
 
-## Realistic (seed 20261209)
+| System | Workload rate (wider 95% CI) | Paired A2 minus baseline rate (wider 95% CI) |
+|---|---:|---:|
+| Exact reference join | 0.3570 [0.3297, 0.3843] | -0.3179 to -0.2707 |
+| Rule v1 (first weaker design) | 0.3640 [0.3369, 0.3911] | -0.3251 to -0.2775 |
+| Logistic regression | 0.1406 [0.1234, 0.1538] | -0.0860 to -0.0647 |
+| LightGBM at 0.50 | 0.0303 [0.0240, 0.0346] | 0.0276 to 0.0369 |
+| Chosen A2 | 0.0627 [0.0540, 0.0698] | — |
 
-74,842 candidates, 4,719 positives, 10,096 source records. Exact/rule/LR/LightGBM/chosen A2 all score the same candidate set. Rule grid: {'relative_amount_tolerance': [0.01, 0.02, 0.025, 0.05], 'date_window_days': [1, 2, 3, 4], 'rapidfuzz_token_set_ratio_min': [0.6, 0.75, 0.9]}. Rule parameters selected on validation by minimizing FP×10 + missed-positive NO_MATCH×3 + REVIEW×1.
+| Baseline | Absolute reduction (percentage points, wider 95% CI) | Relative reduction (%, wider 95% CI) |
+|---|---:|---:|
+| Exact reference join | 29.4275 [27.0675, 31.7875] | 82.4362 [80.0101, 84.7993] |
+| Rule v1 (first weaker design) | 30.1307 [27.7502, 32.5113] | 82.7755 [80.6260, 85.3042] |
 
-| System | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) | Auto rate (wider 95% CI) | Auto FP / count | Auto precision (wider 95% CI) | Exact one-sided 95% FDR upper bound | Review rate (wider 95% CI) | Cost / 1,000 records (wider 95% CI) | Manual workload |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Exact reference join | 1.0000 [1.0000, 1.0000] | 0.6679 [0.6528, 0.6822] | 0.8009 [0.7899, 0.8111] | 0.0421 [0.0394, 0.0454] | 0/3152 | 1.0000 [1.0000, 1.0000] | 0.0009 | 0.0000 [0.0000, 0.0000] | 465.6300 [441.5462, 490.5903] | 3604/10096 (0.3570) |
-| Rule-based | 0.9919 [0.9880, 0.9953] | 0.6448 [0.6310, 0.6584] | 0.7816 [0.7713, 0.7915] | 0.0410 [0.0384, 0.0440] | 25/3068 | 0.9919 [0.9880, 0.9953] | 0.0114 | 0.0596 [0.0566, 0.0625] | 530.5071 [490.1867, 568.7475] | 3675/10096 (0.3640) |
-| Logistic regression | 0.9970 [0.9951, 0.9986] | 0.9091 [0.9008, 0.9165] | 0.9510 [0.9465, 0.9552] | 0.0575 [0.0532, 0.0620] | 13/4303 | 0.9970 [0.9951, 0.9986] | 0.0048 | 0.0075 [0.0068, 0.0084] | 101.6244 [90.8256, 112.4282] | 1420/10096 (0.1406) |
-| LightGBM at 0.50 | 0.9889 [0.9850, 0.9924] | 0.9807 [0.9767, 0.9846] | 0.9848 [0.9817, 0.9878] | 0.0625 [0.0581, 0.0673] | 52/4680 | 0.9889 [0.9850, 0.9924] | 0.0140 | 0.0000 [0.0000, 0.0000] | 78.5460 [60.2194, 98.7545] | 306/10096 (0.0303) |
-| Chosen A2 | 0.9989 [0.9978, 0.9998] | 0.9597 [0.9543, 0.9654] | 0.9789 [0.9760, 0.9820] | 0.0606 [0.0565, 0.0654] | 5/4534 | 0.9989 [0.9978, 0.9998] | 0.0023 | 0.0026 [0.0022, 0.0030] | 44.4731 [36.8438, 52.7957] | 633/10096 (0.0627) |
+### Structural Enriched first-batch workload
 
-### Per relationship type
+| System | Workload rate (wider 95% CI) | Paired A2 minus baseline rate (wider 95% CI) |
+|---|---:|---:|
+| Exact reference join | 0.4152 [0.3852, 0.4451] | -0.3266 to -0.2816 |
+| Rule v1 (first weaker design) | 0.3979 [0.3686, 0.4271] | -0.3083 to -0.2652 |
+| Logistic regression | 0.2505 [0.2300, 0.2711] | -0.1516 to -0.1273 |
+| LightGBM at 0.50 | 0.0598 [0.0487, 0.0668] | 0.0437 to 0.0576 |
+| Chosen A2 | 0.1111 [0.0956, 0.1224] | — |
 
-| System | Type | n / positives | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) | Auto rate (wider 95% CI) | Auto FP / count | Auto precision (wider 95% CI) | Exact one-sided 95% FDR upper bound | Review rate (wider 95% CI) | Cost / 1,000 records (wider 95% CI) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Exact reference join | 1:1 | 9,774 / 4,287 | 1.0000 [1.0000, 1.0000] | 0.7087 [0.6929, 0.7231] | 0.8295 [0.8186, 0.8393] | 0.3108 [0.3009, 0.3213] | 0/3038 | 1.0000 [1.0000, 1.0000] | 0.0010 | 0.0000 [0.0000, 0.0000] | 371.1371 [351.2282, 394.0174] |
-| Exact reference join | 1:N | 37,401 / 255 | 1.0000 [1.0000, 1.0000] | 0.4471 [0.3788, 0.5163] | 0.6179 [0.5494, 0.6810] | 0.0030 [0.0025, 0.0037] | 0/114 | 1.0000 [1.0000, 1.0000] | 0.0259 | 0.0000 [0.0000, 0.0000] | 41.8978 [34.4691, 49.6236] |
-| Exact reference join | N:1 | 27,667 / 177 | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0/0 | 0.0000 [0.0000, 0.0000] | 1.0000 | 0.0000 [0.0000, 0.0000] | 52.5951 [45.4561, 60.9152] |
-| Rule-based | 1:1 | 9,774 / 4,287 | 0.9965 [0.9939, 0.9986] | 0.6608 [0.6463, 0.6739] | 0.7947 [0.7842, 0.8041] | 0.2909 [0.2816, 0.3007] | 10/2843 | 0.9965 [0.9939, 0.9986] | 0.0060 | 0.1726 [0.1646, 0.1808] | 228.4073 [215.3254, 241.6848] |
-| Rule-based | 1:N | 37,401 / 255 | 0.9379 [0.8834, 0.9810] | 0.5922 [0.5343, 0.6564] | 0.7260 [0.6765, 0.7744] | 0.0043 [0.0037, 0.0050] | 10/161 | 0.9379 [0.8834, 0.9810] | 0.1031 | 0.0430 [0.0396, 0.0468] | 173.1379 [148.7718, 198.3979] |
-| Rule-based | N:1 | 27,667 / 177 | 0.9219 [0.8500, 0.9846] | 0.3333 [0.2593, 0.4065] | 0.4896 [0.4038, 0.5690] | 0.0023 [0.0017, 0.0029] | 5/64 | 0.9219 [0.8500, 0.9846] | 0.1573 | 0.0420 [0.0388, 0.0448] | 128.9620 [113.5078, 143.5346] |
-| Logistic regression | 1:1 | 9,774 / 4,287 | 0.9984 [0.9970, 0.9995] | 0.9886 [0.9850, 0.9917] | 0.9934 [0.9916, 0.9952] | 0.4343 [0.4226, 0.4465] | 7/4245 | 0.9984 [0.9970, 0.9995] | 0.0031 | 0.0090 [0.0071, 0.0110] | 16.5412 [11.1926, 22.3876] |
-| Logistic regression | 1:N | 37,401 / 255 | 0.9792 [0.9298, 1.0000] | 0.1843 [0.1346, 0.2353] | 0.3102 [0.2369, 0.3798] | 0.0013 [0.0009, 0.0017] | 1/48 | 0.9792 [0.9298, 1.0000] | 0.0951 | 0.0073 [0.0064, 0.0084] | 38.8273 [33.2805, 44.5721] |
-| Logistic regression | N:1 | 27,667 / 177 | 0.5000 [0.1663, 0.8750] | 0.0282 [0.0057, 0.0562] | 0.0535 [0.0110, 0.1036] | 0.0004 [0.0001, 0.0007] | 5/10 | 0.5000 [0.1663, 0.8750] | 0.7776 | 0.0073 [0.0059, 0.0086] | 46.2559 [39.3225, 53.8852] |
-| LightGBM at 0.50 | 1:1 | 9,774 / 4,287 | 0.9991 [0.9979, 0.9998] | 0.9991 [0.9979, 0.9998] | 0.9991 [0.9983, 0.9997] | 0.4386 [0.4267, 0.4502] | 4/4287 | 0.9991 [0.9979, 0.9998] | 0.0021 | 0.0000 [0.0000, 0.0000] | 5.1506 [1.5848, 9.8059] |
-| LightGBM at 0.50 | 1:N | 37,401 / 255 | 0.8230 [0.7643, 0.8750] | 0.7843 [0.7317, 0.8370] | 0.8032 [0.7613, 0.8443] | 0.0065 [0.0057, 0.0074] | 43/243 | 0.8230 [0.7643, 0.8750] | 0.2222 | 0.0000 [0.0000, 0.0000] | 58.9342 [43.6807, 78.1572] |
-| LightGBM at 0.50 | N:1 | 27,667 / 177 | 0.9667 [0.9317, 0.9937] | 0.8192 [0.7625, 0.8750] | 0.8869 [0.8494, 0.9203] | 0.0054 [0.0045, 0.0063] | 5/150 | 0.9667 [0.9317, 0.9937] | 0.0688 | 0.0000 [0.0000, 0.0000] | 14.4612 [9.1125, 20.1070] |
-| Chosen A2 | 1:1 | 9,774 / 4,287 | 0.9998 [0.9993, 1.0000] | 0.9942 [0.9917, 0.9965] | 0.9970 [0.9957, 0.9981] | 0.4362 [0.4248, 0.4481] | 1/4263 | 0.9998 [0.9993, 1.0000] | 0.0011 | 0.0028 [0.0017, 0.0039] | 4.5563 [2.4762, 7.4287] |
-| Chosen A2 | 1:N | 37,401 / 255 | 0.9776 [0.9512, 1.0000] | 0.5137 [0.4498, 0.5741] | 0.6735 [0.6163, 0.7260] | 0.0036 [0.0030, 0.0042] | 3/134 | 0.9776 [0.9512, 1.0000] | 0.0568 | 0.0039 [0.0032, 0.0046] | 28.0309 [22.2861, 34.5681] |
-| Chosen A2 | N:1 | 27,667 / 177 | 0.9927 [0.9762, 1.0000] | 0.7684 [0.7073, 0.8361] | 0.8662 [0.8246, 0.9053] | 0.0050 [0.0042, 0.0058] | 1/137 | 0.9927 [0.9762, 1.0000] | 0.0342 | 0.0008 [0.0005, 0.0012] | 11.8859 [8.1220, 16.0460] |
+| Baseline | Absolute reduction (percentage points, wider 95% CI) | Relative reduction (%, wider 95% CI) |
+|---|---:|---:|
+| Exact reference join | 30.4074 [28.1550, 32.6598] | 73.2401 [70.7471, 75.7663] |
+| Rule v1 (first weaker design) | 28.6755 [26.5244, 30.8265] | 72.0752 [70.2318, 75.8449] |
 
-Point-estimate exceptions: Rule-based has higher point-estimate F1 on 1:N (0.7260 vs 0.6735). LightGBM at 0.50 has higher point-estimate F1 on overall (0.9848 vs 0.9789). LightGBM at 0.50 has higher point-estimate F1 on 1:1 (0.9991 vs 0.9970). LightGBM at 0.50 has higher point-estimate F1 on 1:N (0.8032 vs 0.6735). LightGBM at 0.50 has higher point-estimate F1 on N:1 (0.8869 vs 0.8662).
+## Realistic clean test (seed 20261211)
 
-### Paired comparisons against chosen A2
+5,000 transactions, 3 records/day, requested structural share 0.1400, realized share 0.1354, n-gram backend. Blocking yielded 77,303 candidate groups (4,746 positive, 72,557 negative) over 10,142 source records. This is the B2 batch; it was generated after the first Phase B batches informed rule redesign.
 
-| Baseline | A2 minus baseline F1 (wider 95% CI) | A2 minus baseline cost / 1,000 (wider 95% CI) | F1 includes zero | Cost includes zero |
-|---|---:|---:|---|---|
-| Exact reference join | 0.1680 to 0.1880 | -443.6410 to -398.5737 | False | False |
-| Rule-based | 0.1871 to 0.2072 | -524.5716 to -454.4374 | False | False |
-| Logistic regression | 0.0243 to 0.0318 | -67.2544 to -47.4445 | False | False |
-| LightGBM at 0.50 | -0.0087 to -0.0031 | -49.9232 to -19.5102 | False | False |
+### Cost first
 
-### Manual-workload reduction versus baselines
+| System | Cost / 1,000 source records (wider 95% CI) | Auto FP / auto count | Auto precision (wider 95% CI) | Exact one-sided 95% FDR upper bound | Review rate (wider 95% CI) |
+|---|---:|---:|---:|---:|---:|
+| Exact reference join | 478.8996 [456.1231, 501.6836] | 0/3127 | 1.0000 [1.0000, 1.0000] | 0.0010 | 0.0000 [0.0000, 0.0000] |
+| Rule v1 (first weaker design) | 536.7778 [496.0511, 577.3072] | 26/3100 | 0.9916 [0.9880, 0.9948] | 0.0116 | 0.0574 [0.0544, 0.0607] |
+| Rule v2 (exact then fuzzy 1:1) | 186.7482 [173.1365, 201.6392] | 13/4059 | 0.9968 [0.9949, 0.9985] | 0.0051 | 0.0090 [0.0081, 0.0101] |
+| Logistic regression | 95.6419 [84.8945, 107.7746] | 7/4340 | 0.9984 [0.9970, 0.9995] | 0.0030 | 0.0066 [0.0058, 0.0073] |
+| LightGBM at 0.50 | 68.4283 [53.5348, 84.7022] | 43/4701 | 0.9909 [0.9875, 0.9936] | 0.0118 | 0.0000 [0.0000, 0.0000] |
+| Chosen A2 | 42.5951 [35.6907, 50.1873] | 4/4567 | 0.9991 [0.9982, 0.9998] | 0.0020 | 0.0023 [0.0019, 0.0027] |
+| Frozen v1 | 59.6529 [51.5677, 67.9378] | 7/4533 | 0.9985 [0.9971, 0.9996] | 0.0029 | 0.0044 [0.0038, 0.0049] |
 
-| Baseline | Baseline workload | A2 workload | Relative reduction | Paired absolute reduction (wider 95% CI) | Includes zero |
-|---|---:|---:|---:|---:|---|
-| Rule-based | 0.3640 | 0.0627 | 0.8278 | 0.1760 to 0.2928 | False |
-| Exact reference join | 0.3570 | 0.0627 | 0.8244 | 0.1667 to 0.2040 | False |
+### F1 secondary
 
-Chosen A2 auto-match false-positive groups:
-
-- 1:1: 1; p=0.931357, group size 1
-- 1:N: 3; p=0.921670, group size 2; p=0.960995, group size 2; p=0.904306, group size 2
-- N:1: 1; p=0.966730, group size 2
-
-### Workload and sensitivity
-
-Workload means unique source records in REVIEW or in a missed positive candidate routed NO_MATCH, after removing records already in any HIGH group; it is divided by all source records. This assumes a person must discover each missed positive and uses HIGH > REVIEW > NO_MATCH precedence.
-
-The rule baseline uses only three interpretable candidate-level checks and a finite 48-point grid; it benefits from blocking-derived amount/date signals and may be limited by grid granularity. REVIEW on exactly two passing checks can increase manual work, while choosing a higher vendor threshold can reduce false positives at the cost of recall. Reported results are validation-selected, not test-tuned.
-
-In the paired comparison table, an interval containing zero is not statistically distinguishable from zero at the reported bootstrap level. The rule baseline has a finite validation-tuned grid and uses amount/date signals already represented in the candidate generator; the review rule can raise its workload while reducing false positives.
-
-Test threshold sensitivity is descriptive only; the policy was fixed on validation. See the JSON for full cost sweeps and bootstrap draws.
-
-## Structural Enriched (seed 20261210)
-
-87,598 candidates, 4,484 positives, 10,162 source records. Exact/rule/LR/LightGBM/chosen A2 all score the same candidate set. Rule grid: {'relative_amount_tolerance': [0.01, 0.02, 0.025, 0.05], 'date_window_days': [1, 2, 3, 4], 'rapidfuzz_token_set_ratio_min': [0.6, 0.75, 0.9]}. Rule parameters selected on validation by minimizing FP×10 + missed-positive NO_MATCH×3 + REVIEW×1.
-
-| System | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) | Auto rate (wider 95% CI) | Auto FP / count | Auto precision (wider 95% CI) | Exact one-sided 95% FDR upper bound | Review rate (wider 95% CI) | Cost / 1,000 records (wider 95% CI) | Manual workload |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Exact reference join | 1.0000 [1.0000, 1.0000] | 0.6309 [0.6162, 0.6459] | 0.7737 [0.7626, 0.7849] | 0.0323 [0.0281, 0.0367] | 0/2829 | 1.0000 [1.0000, 1.0000] | 0.0011 | 0.0000 [0.0000, 0.0000] | 488.5849 [462.5984, 515.7449] | 4219/10162 (0.4152) |
-| Rule-based | 0.9824 [0.9765, 0.9872] | 0.6215 [0.6040, 0.6375] | 0.7614 [0.7481, 0.7735] | 0.0324 [0.0283, 0.0364] | 50/2837 | 0.9824 [0.9765, 0.9872] | 0.0223 | 0.0571 [0.0530, 0.0612] | 622.6137 [566.1976, 686.2871] | 4043/10162 (0.3979) |
-| Logistic regression | 0.9934 [0.9902, 0.9963] | 0.8334 [0.8218, 0.8454] | 0.9064 [0.8991, 0.9140] | 0.0429 [0.0373, 0.0489] | 25/3762 | 0.9934 [0.9902, 0.9963] | 0.0093 | 0.0100 [0.0087, 0.0114] | 172.6038 [152.8218, 191.2050] | 2546/10162 (0.2505) |
-| LightGBM at 0.50 | 0.9901 [0.9866, 0.9930] | 0.9607 [0.9546, 0.9667] | 0.9752 [0.9718, 0.9786] | 0.0497 [0.0433, 0.0562] | 43/4351 | 0.9901 [0.9866, 0.9930] | 0.0127 | 0.0000 [0.0000, 0.0000] | 94.2728 [79.4110, 111.2084] | 608/10162 (0.0598) |
-| Chosen A2 | 0.9986 [0.9971, 0.9998] | 0.9271 [0.9189, 0.9358] | 0.9615 [0.9571, 0.9662] | 0.0475 [0.0413, 0.0539] | 6/4163 | 0.9986 [0.9971, 0.9998] | 0.0028 | 0.0033 [0.0027, 0.0039] | 71.7378 [61.2035, 81.5809] | 1129/10162 (0.1111) |
+| System | n candidates | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) |
+|---|---:|---:|---:|---:|
+| Exact reference join | 77,303 | 1.0000 [1.0000, 1.0000] | 0.6589 [0.6461, 0.6724] | 0.7944 [0.7850, 0.8041] |
+| Rule v1 (first weaker design) | 77,303 | 0.9916 [0.9880, 0.9948] | 0.6477 [0.6331, 0.6626] | 0.7836 [0.7725, 0.7945] |
+| Rule v2 (exact then fuzzy 1:1) | 77,303 | 0.9968 [0.9949, 0.9985] | 0.8525 [0.8419, 0.8622] | 0.9190 [0.9125, 0.9248] |
+| Logistic regression | 77,303 | 0.9984 [0.9970, 0.9995] | 0.9130 [0.9048, 0.9210] | 0.9538 [0.9492, 0.9582] |
+| LightGBM at 0.50 | 77,303 | 0.9909 [0.9875, 0.9936] | 0.9815 [0.9772, 0.9854] | 0.9861 [0.9835, 0.9888] |
+| Chosen A2 | 77,303 | 0.9991 [0.9982, 0.9998] | 0.9614 [0.9560, 0.9672] | 0.9799 [0.9770, 0.9829] |
+| Frozen v1 | 77,303 | 0.9985 [0.9971, 0.9996] | 0.9536 [0.9474, 0.9598] | 0.9755 [0.9721, 0.9786] |
 
 ### Per relationship type
 
-| System | Type | n / positives | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) | Auto rate (wider 95% CI) | Auto FP / count | Auto precision (wider 95% CI) | Exact one-sided 95% FDR upper bound | Review rate (wider 95% CI) | Cost / 1,000 records (wider 95% CI) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Exact reference join | 1:1 | 8,688 / 3,710 | 1.0000 [1.0000, 1.0000] | 0.7148 [0.6992, 0.7304] | 0.8337 [0.8230, 0.8442] | 0.3052 [0.2940, 0.3158] | 0/2652 | 1.0000 [1.0000, 1.0000] | 0.0011 | 0.0000 [0.0000, 0.0000] | 312.3401 [290.7892, 333.6031] |
-| Exact reference join | 1:N | 45,195 / 443 | 1.0000 [1.0000, 1.0000] | 0.3995 [0.3533, 0.4451] | 0.5710 [0.5222, 0.6161] | 0.0039 [0.0032, 0.0047] | 0/177 | 1.0000 [1.0000, 1.0000] | 0.0168 | 0.0000 [0.0000, 0.0000] | 78.5278 [68.4831, 90.0413] |
-| Exact reference join | N:1 | 33,715 / 331 | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0/0 | 0.0000 [0.0000, 0.0000] | 1.0000 | 0.0000 [0.0000, 0.0000] | 97.7170 [88.2700, 108.0496] |
-| Rule-based | 1:1 | 8,688 / 3,710 | 0.9923 [0.9882, 0.9958] | 0.6617 [0.6465, 0.6774] | 0.7940 [0.7829, 0.8051] | 0.2848 [0.2749, 0.2954] | 19/2474 | 0.9923 [0.9882, 0.9958] | 0.0112 | 0.1616 [0.1538, 0.1706] | 207.3411 [190.4128, 223.9766] |
-| Rule-based | 1:N | 45,195 / 443 | 0.9328 [0.8905, 0.9670] | 0.5643 [0.5142, 0.6132] | 0.7032 [0.6630, 0.7416] | 0.0059 [0.0049, 0.0071] | 18/268 | 0.9328 [0.8905, 0.9670] | 0.0980 | 0.0461 [0.0416, 0.0515] | 232.5330 [199.6605, 269.5360] |
-| Rule-based | N:1 | 33,715 / 331 | 0.8632 [0.7925, 0.9303] | 0.2477 [0.1982, 0.2951] | 0.3850 [0.3208, 0.4435] | 0.0028 [0.0023, 0.0035] | 13/95 | 0.8632 [0.7925, 0.9303] | 0.2087 | 0.0450 [0.0420, 0.0483] | 182.7396 [160.4974, 207.9340] |
-| Logistic regression | 1:1 | 8,688 / 3,710 | 0.9981 [0.9962, 0.9995] | 0.9838 [0.9786, 0.9884] | 0.9909 [0.9880, 0.9932] | 0.4209 [0.4089, 0.4344] | 7/3657 | 0.9981 [0.9962, 0.9995] | 0.0036 | 0.0104 [0.0080, 0.0128] | 16.3354 [10.7238, 24.0159] |
-| Logistic regression | 1:N | 45,195 / 443 | 0.9733 [0.9322, 1.0000] | 0.1648 [0.1296, 0.2019] | 0.2819 [0.2285, 0.3352] | 0.0017 [0.0012, 0.0022] | 2/75 | 0.9733 [0.9322, 1.0000] | 0.0816 | 0.0104 [0.0083, 0.0126] | 66.2271 [57.0754, 76.4638] |
-| Logistic regression | N:1 | 33,715 / 331 | 0.4667 [0.2726, 0.6667] | 0.0423 [0.0217, 0.0655] | 0.0776 [0.0403, 0.1180] | 0.0009 [0.0006, 0.0013] | 16/30 | 0.4667 [0.2726, 0.6667] | 0.6915 | 0.0094 [0.0078, 0.0110] | 90.0413 [77.3445, 103.2277] |
-| LightGBM at 0.50 | 1:1 | 8,688 / 3,710 | 0.9981 [0.9965, 0.9995] | 0.9992 [0.9982, 1.0000] | 0.9987 [0.9977, 0.9996] | 0.4275 [0.4155, 0.4399] | 7/3714 | 0.9981 [0.9965, 0.9995] | 0.0035 | 0.0000 [0.0000, 0.0000] | 7.7741 [2.5512, 13.8777] |
-| LightGBM at 0.50 | 1:N | 45,195 / 443 | 0.9213 [0.8915, 0.9484] | 0.7923 [0.7551, 0.8295] | 0.8519 [0.8266, 0.8764] | 0.0084 [0.0069, 0.0100] | 30/381 | 0.9213 [0.8915, 0.9484] | 0.1053 | 0.0000 [0.0000, 0.0000] | 56.6818 [43.6922, 69.1867] |
-| LightGBM at 0.50 | N:1 | 33,715 / 331 | 0.9766 [0.9569, 0.9930] | 0.7553 [0.7064, 0.8023] | 0.8518 [0.8200, 0.8810] | 0.0076 [0.0065, 0.0087] | 6/256 | 0.9766 [0.9569, 0.9930] | 0.0457 | 0.0000 [0.0000, 0.0000] | 29.8170 [22.9261, 36.9046] |
-| Chosen A2 | 1:1 | 8,688 / 3,710 | 0.9992 [0.9978, 1.0000] | 0.9938 [0.9909, 0.9963] | 0.9965 [0.9950, 0.9979] | 0.4247 [0.4116, 0.4377] | 3/3690 | 0.9992 [0.9978, 1.0000] | 0.0021 | 0.0033 [0.0021, 0.0047] | 6.3964 [2.8538, 11.3167] |
-| Chosen A2 | 1:N | 45,195 / 443 | 0.9876 [0.9724, 1.0000] | 0.5372 [0.4816, 0.5873] | 0.6959 [0.6477, 0.7367] | 0.0053 [0.0043, 0.0065] | 3/241 | 0.9876 [0.9724, 1.0000] | 0.0319 | 0.0048 [0.0038, 0.0058] | 40.4448 [33.2612, 48.3197] |
-| Chosen A2 | N:1 | 33,715 / 331 | 1.0000 [1.0000, 1.0000] | 0.7009 [0.6478, 0.7485] | 0.8242 [0.7863, 0.8562] | 0.0069 [0.0059, 0.0079] | 0/232 | 1.0000 [1.0000, 1.0000] | 0.0128 | 0.0013 [0.0009, 0.0017] | 24.8967 [20.1732, 29.7210] |
+| System | Type | n / positives | Cost / 1,000 (wider 95% CI) | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) | Auto FP / auto count | Auto precision (wider 95% CI) | Exact FDR upper bound | Review rate (wider 95% CI) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Exact reference join | 1:1 | 9,582/4,330 | 386.9059 [364.4178, 408.5067] | 1.0000 [1.0000, 1.0000] | 0.6979 [0.6847, 0.7111] | 0.8221 [0.8128, 0.8312] | 0/3022 | 1.0000 [1.0000, 1.0000] | 0.0010 | 0.0000 [0.0000, 0.0000] |
+| Exact reference join | 1:N | 38,014/258 | 45.2573 [38.1582, 52.0607] | 1.0000 [1.0000, 1.0000] | 0.4070 [0.3472, 0.4694] | 0.5785 [0.5155, 0.6389] | 0/105 | 1.0000 [1.0000, 1.0000] | 0.0281 | 0.0000 [0.0000, 0.0000] |
+| Exact reference join | N:1 | 29,707/158 | 46.7363 [39.0456, 53.8355] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0/0 | 0.0000 [0.0000, 0.0000] | 1.0000 | 0.0000 [0.0000, 0.0000] |
+| Rule v1 (first weaker design) | 1:1 | 9,582/4,330 | 225.9909 [210.2149, 240.4925] | 0.9959 [0.9934, 0.9982] | 0.6663 [0.6517, 0.6815] | 0.7984 [0.7876, 0.8091] | 12/2897 | 0.9959 [0.9934, 0.9982] | 0.0067 | 0.1659 [0.1574, 0.1737] |
+| Rule v1 (first weaker design) | 1:N | 38,014/258 | 174.7190 [148.0798, 202.6326] | 0.9563 [0.9034, 0.9935] | 0.5930 [0.5277, 0.6590] | 0.7321 [0.6802, 0.7811] | 7/160 | 0.9563 [0.9034, 0.9935] | 0.0806 | 0.0432 [0.0393, 0.0477] |
+| Rule v1 (first weaker design) | N:1 | 29,707/158 | 136.0678 [118.6157, 152.9333] | 0.8372 [0.7174, 0.9460] | 0.2278 [0.1579, 0.3054] | 0.3582 [0.2637, 0.4488] | 7/43 | 0.8372 [0.7174, 0.9460] | 0.2841 | 0.0407 [0.0374, 0.0440] |
+| Rule v2 (exact then fuzzy 1:1) | 1:1 | 9,582/4,330 | 94.7545 [85.1903, 105.7977] | 0.9967 [0.9947, 0.9985] | 0.9102 [0.9013, 0.9186] | 0.9515 [0.9465, 0.9562] | 13/3954 | 0.9967 [0.9947, 0.9985] | 0.0052 | 0.0726 [0.0670, 0.0785] |
+| Rule v2 (exact then fuzzy 1:1) | 1:N | 38,014/258 | 45.2573 [37.8624, 52.0607] | 1.0000 [1.0000, 1.0000] | 0.4070 [0.3454, 0.4669] | 0.5785 [0.5134, 0.6366] | 0/105 | 1.0000 [1.0000, 1.0000] | 0.0281 | 0.0000 [0.0000, 0.0000] |
+| Rule v2 (exact then fuzzy 1:1) | N:1 | 29,707/158 | 46.7363 [39.6298, 54.4271] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0/0 | 0.0000 [0.0000, 0.0000] | 1.0000 | 0.0000 [0.0000, 0.0000] |
+| Logistic regression | 1:1 | 9,582/4,330 | 14.3956 [9.6628, 19.8210] | 0.9986 [0.9974, 0.9995] | 0.9891 [0.9860, 0.9920] | 0.9939 [0.9922, 0.9954] | 6/4289 | 0.9986 [0.9974, 0.9995] | 0.0028 | 0.0074 [0.0058, 0.0092] |
+| Logistic regression | 1:N | 38,014/258 | 40.7218 [34.6061, 46.8349] | 1.0000 [1.0000, 1.0000] | 0.1860 [0.1395, 0.2398] | 0.3137 [0.2449, 0.3869] | 0/48 | 1.0000 [1.0000, 1.0000] | 0.0605 | 0.0075 [0.0065, 0.0086] |
+| Logistic regression | N:1 | 29,707/158 | 40.5246 [33.6226, 47.9220] | 0.6667 [0.0000, 1.0000] | 0.0127 [0.0000, 0.0338] | 0.0248 [0.0000, 0.0645] | 1/3 | 0.6667 [0.0000, 1.0000] | 0.8646 | 0.0051 [0.0042, 0.0061] |
+| LightGBM at 0.50 | 1:1 | 9,582/4,330 | 8.7754 [3.8454, 14.3980] | 0.9982 [0.9968, 0.9993] | 0.9993 [0.9986, 1.0000] | 0.9987 [0.9979, 0.9994] | 8/4335 | 0.9982 [0.9968, 0.9993] | 0.0033 | 0.0000 [0.0000, 0.0000] |
+| LightGBM at 0.50 | 1:N | 38,014/258 | 44.4685 [32.1436, 58.8666] | 0.8719 [0.8250, 0.9120] | 0.8178 [0.7681, 0.8631] | 0.8440 [0.8086, 0.8757] | 31/242 | 0.8719 [0.8250, 0.9120] | 0.1689 | 0.0000 [0.0000, 0.0000] |
+| LightGBM at 0.50 | N:1 | 29,707/158 | 15.1844 [10.1533, 21.0042] | 0.9677 [0.9329, 0.9928] | 0.7595 [0.6903, 0.8291] | 0.8511 [0.8031, 0.8926] | 4/124 | 0.9677 [0.9329, 0.9928] | 0.0723 | 0.0000 [0.0000, 0.0000] |
+| Chosen A2 | 1:1 | 9,582/4,330 | 5.4230 [2.8594, 8.7779] | 0.9995 [0.9988, 1.0000] | 0.9947 [0.9925, 0.9968] | 0.9971 [0.9960, 0.9982] | 2/4309 | 0.9995 [0.9988, 1.0000] | 0.0015 | 0.0030 [0.0020, 0.0042] |
+| Chosen A2 | 1:N | 38,014/258 | 24.3542 [19.5203, 29.4838] | 0.9871 [0.9677, 1.0000] | 0.5930 [0.5273, 0.6543] | 0.7409 [0.6877, 0.7857] | 2/155 | 0.9871 [0.9677, 1.0000] | 0.0401 | 0.0032 [0.0025, 0.0039] |
+| Chosen A2 | N:1 | 29,707/158 | 12.8180 [9.1698, 16.7620] | 1.0000 [1.0000, 1.0000] | 0.6519 [0.5763, 0.7285] | 0.7893 [0.7312, 0.8429] | 0/103 | 1.0000 [1.0000, 1.0000] | 0.0287 | 0.0009 [0.0006, 0.0013] |
+| Frozen v1 | 1:1 | 9,582/4,330 | 13.2124 [9.0712, 18.4382] | 0.9991 [0.9979, 0.9998] | 0.9852 [0.9816, 0.9889] | 0.9921 [0.9902, 0.9939] | 4/4270 | 0.9991 [0.9979, 0.9998] | 0.0021 | 0.0086 [0.0067, 0.0106] |
+| Frozen v1 | 1:N | 38,014/258 | 28.0024 [22.5794, 34.0170] | 0.9880 [0.9699, 1.0000] | 0.6357 [0.5686, 0.7059] | 0.7736 [0.7215, 0.8231] | 2/166 | 0.9880 [0.9699, 1.0000] | 0.0374 | 0.0048 [0.0040, 0.0058] |
+| Frozen v1 | N:1 | 29,707/158 | 18.4382 [14.0998, 22.8752] | 0.9897 [0.9664, 1.0000] | 0.6076 [0.5342, 0.6857] | 0.7529 [0.6938, 0.8108] | 1/97 | 0.9897 [0.9664, 1.0000] | 0.0480 | 0.0024 [0.0019, 0.0030] |
 
-Point-estimate exceptions: Rule-based has higher point-estimate F1 on 1:N (0.7032 vs 0.6959). LightGBM at 0.50 has higher point-estimate F1 on overall (0.9752 vs 0.9615). LightGBM at 0.50 has higher point-estimate F1 on 1:1 (0.9987 vs 0.9965). LightGBM at 0.50 has higher point-estimate F1 on 1:N (0.8519 vs 0.6959). LightGBM at 0.50 has higher point-estimate F1 on N:1 (0.8518 vs 0.8242).
+### Paired differences versus chosen A2
 
-### Paired comparisons against chosen A2
+A2 minus baseline; CIs use the same anchor-ID and date-block resamples. An interval containing zero is not statistically distinguishable from zero.
 
-| Baseline | A2 minus baseline F1 (wider 95% CI) | A2 minus baseline cost / 1,000 (wider 95% CI) | F1 includes zero | Cost includes zero |
+| Baseline | F1 difference (wider 95% CI) | Cost difference / 1,000 (wider 95% CI) | F1 CI includes 0 | Cost CI includes 0 |
 |---|---:|---:|---|---|
-| Exact reference join | 0.1765 to 0.1986 | -441.5519 to -392.5359 | False | False |
-| Rule-based | 0.1889 to 0.2126 | -612.2983 to -497.3430 | False | False |
-| Logistic regression | 0.0493 to 0.0611 | -116.6232 to -85.7115 | False | False |
-| LightGBM at 0.50 | -0.0170 to -0.0108 | -35.4310 to -11.3142 | False | False |
+| Exact reference join | 0.1759 to 0.1956 | -459.1796 to -413.7226 | False | False |
+| Rule v1 (first weaker design) | 0.1846 to 0.2080 | -532.2594 to -455.8199 | False | False |
+| Rule v2 (exact then fuzzy 1:1) | 0.0550 to 0.0666 | -156.6777 to -131.1378 | False | False |
+| Logistic regression | 0.0225 to 0.0298 | -62.4162 to -44.0717 | False | False |
+| LightGBM at 0.50 | -0.0087 to -0.0036 | -40.1351 to -13.8015 | False | False |
+| Frozen v1 | 0.0024 to 0.0066 | -22.9738 to -11.1393 | False | False |
 
-### Manual-workload reduction versus baselines
+### Manual workload
 
-| Baseline | Baseline workload | A2 workload | Relative reduction | Paired absolute reduction (wider 95% CI) | Includes zero |
-|---|---:|---:|---:|---:|---|
-| Rule-based | 0.3979 | 0.1111 | 0.7208 | 0.1694 to 0.2946 | False |
-| Exact reference join | 0.4152 | 0.1111 | 0.7324 | 0.1724 to 0.2134 | False |
+Workload is the unique source records appearing in a REVIEW candidate or a positive candidate routed NO_MATCH, excluding any record in a HIGH group, divided by the source-record population. This assumes humans must discover missed positives. Both systems in each paired draw use the same sampled clusters and the denominator is source records in that draw. Workload CI method is stored per metric: percentile if it includes the point estimate, otherwise centered absolute bootstrap error. Code asserts every CI contains its point estimate.
 
-Chosen A2 auto-match false-positive groups:
+| Baseline | Baseline rate (95% CI) | A2 rate (95% CI) | Absolute reduction (percentage points, wider 95% CI) | Relative reduction (percent, wider 95% CI) |
+|---|---:|---:|---:|---:|
+| Exact reference join | 0.3642 [0.3360, 0.3925] | 0.0599 [0.0505, 0.0670] | 30.4279 [28.0345, 32.8214] | 83.5409 [81.4101, 85.6188] |
+| Rule v1 (first weaker design) | 0.3628 [0.3354, 0.3903] | 0.0599 [0.0505, 0.0670] | 30.2899 [27.9936, 32.5861] | 83.4783 [81.4959, 85.9186] |
+| Rule v2 (exact then fuzzy 1:1) | 0.1824 [0.1641, 0.1980] | 0.0599 [0.0505, 0.0670] | 12.2461 [10.8078, 13.3780] | 67.1351 [63.2916, 70.8902] |
+| Logistic regression | 0.1352 [0.1191, 0.1487] | 0.0599 [0.0505, 0.0670] | 7.5232 [6.4420, 8.3619] | 55.6528 [51.1348, 60.3663] |
+| LightGBM at 0.50 | 0.0290 [0.0220, 0.0334] | 0.0599 [0.0505, 0.0670] | -3.0960 [-3.5623, -2.5757] | -106.8027 [-143.5101, -83.2350] |
+| Frozen v1 | 0.0664 [0.0570, 0.0740] | 0.0599 [0.0505, 0.0670] | 0.6409 [0.1734, 1.0696] | 9.6582 [4.2517, 16.2432] |
 
-- 1:1: 3; p=0.957093, group size 1; p=0.987180, group size 1; p=0.992151, group size 1
-- 1:N: 3; p=0.946840, group size 2; p=0.926555, group size 2; p=0.949348, group size 3
-- N:1: 0
+### Where another baseline beats A2
 
-### Workload and sensitivity
+Exact reference join has higher precision on overall: 1.0000 vs A2 0.9991. Exact reference join has lower review rate on overall: 0.0000 vs A2 0.0023. Exact reference join has lower exact FDR upper bound on overall: 0.0010 vs A2 0.0020. Exact reference join has fewer auto-match false positives on overall: 0.0000 vs A2 4.0000. Exact reference join has higher precision on 1:1: 1.0000 vs A2 0.9995. Exact reference join has lower review rate on 1:1: 0.0000 vs A2 0.0030. Exact reference join has lower exact FDR upper bound on 1:1: 0.0010 vs A2 0.0015. Exact reference join has fewer auto-match false positives on 1:1: 0.0000 vs A2 2.0000. Exact reference join has higher precision on 1:N: 1.0000 vs A2 0.9871. Exact reference join has lower review rate on 1:N: 0.0000 vs A2 0.0032. Exact reference join has lower exact FDR upper bound on 1:N: 0.0281 vs A2 0.0401. Exact reference join has fewer auto-match false positives on 1:N: 0.0000 vs A2 2.0000. Exact reference join has lower review rate on N:1: 0.0000 vs A2 0.0009. Rule v1 (first weaker design) has higher auto-match rate on 1:N: 0.0042 vs A2 0.0041. Rule v2 (exact then fuzzy 1:1) has higher precision on 1:N: 1.0000 vs A2 0.9871. Rule v2 (exact then fuzzy 1:1) has lower review rate on 1:N: 0.0000 vs A2 0.0032. Rule v2 (exact then fuzzy 1:1) has lower exact FDR upper bound on 1:N: 0.0281 vs A2 0.0401. Rule v2 (exact then fuzzy 1:1) has fewer auto-match false positives on 1:N: 0.0000 vs A2 2.0000. Rule v2 (exact then fuzzy 1:1) has lower review rate on N:1: 0.0000 vs A2 0.0009. Logistic regression has higher precision on 1:N: 1.0000 vs A2 0.9871. Logistic regression has fewer auto-match false positives on 1:N: 0.0000 vs A2 2.0000. LightGBM at 0.50 has higher F1 on overall: 0.9861 vs A2 0.9799. LightGBM at 0.50 has higher recall on overall: 0.9815 vs A2 0.9614. LightGBM at 0.50 has higher auto-match rate on overall: 0.0608 vs A2 0.0591. LightGBM at 0.50 has lower review rate on overall: 0.0000 vs A2 0.0023. LightGBM at 0.50 has higher F1 on 1:1: 0.9987 vs A2 0.9971. LightGBM at 0.50 has higher recall on 1:1: 0.9993 vs A2 0.9947. LightGBM at 0.50 has higher auto-match rate on 1:1: 0.4524 vs A2 0.4497. LightGBM at 0.50 has lower review rate on 1:1: 0.0000 vs A2 0.0030. LightGBM at 0.50 has higher F1 on 1:N: 0.8440 vs A2 0.7409. LightGBM at 0.50 has higher recall on 1:N: 0.8178 vs A2 0.5930. LightGBM at 0.50 has higher auto-match rate on 1:N: 0.0064 vs A2 0.0041. LightGBM at 0.50 has lower review rate on 1:N: 0.0000 vs A2 0.0032. LightGBM at 0.50 has higher F1 on N:1: 0.8511 vs A2 0.7893. LightGBM at 0.50 has higher recall on N:1: 0.7595 vs A2 0.6519. LightGBM at 0.50 has higher auto-match rate on N:1: 0.0042 vs A2 0.0035. LightGBM at 0.50 has lower review rate on N:1: 0.0000 vs A2 0.0009. LightGBM at 0.50 has lower manual-workload rate overall: 0.0290 vs A2 0.0599. Frozen v1 has higher F1 on 1:N: 0.7736 vs A2 0.7409. Frozen v1 has higher precision on 1:N: 0.9880 vs A2 0.9871. Frozen v1 has higher recall on 1:N: 0.6357 vs A2 0.5930. Frozen v1 has higher auto-match rate on 1:N: 0.0044 vs A2 0.0041. Frozen v1 has lower exact FDR upper bound on 1:N: 0.0374 vs A2 0.0401.
 
-Workload means unique source records in REVIEW or in a missed positive candidate routed NO_MATCH, after removing records already in any HIGH group; it is divided by all source records. This assumes a person must discover each missed positive and uses HIGH > REVIEW > NO_MATCH precedence.
+### Rule definitions
 
-The rule baseline uses only three interpretable candidate-level checks and a finite 48-point grid; it benefits from blocking-derived amount/date signals and may be limited by grid granularity. REVIEW on exactly two passing checks can increase manual work, while choosing a higher vendor threshold can reduce false positives at the cost of recall. Reported results are validation-selected, not test-tuned.
+Rule v1 is the first weaker pre-redesign version and remains reported as a separate baseline. Rule v2 first autos exact, nonmissing reference-equal blocked candidates. It then applies validation-tuned amount/date/vendor checks to remaining 1:1 candidates only; all three pass routes AUTO and exactly two REVIEW. It can auto exact structural candidates, but cannot fuzzy-match 1:N/N:1, does not search subset sums, and does not produce candidates outside the blocking universe. No v3 structural upper-bound rule was built.
 
-In the paired comparison table, an interval containing zero is not statistically distinguishable from zero at the reported bootstrap level. The rule baseline has a finite validation-tuned grid and uses amount/date signals already represented in the candidate generator; the review rule can raise its workload while reducing false positives.
+On validation, rule v2 cost was 1,159 cost units versus exact join 2,838; non-worseness check: True. Full validation grid is saved in the JSON.
 
-Test threshold sensitivity is descriptive only; the policy was fixed on validation. See the JSON for full cost sweeps and bootstrap draws.
+## Structural Enriched clean test (seed 20261212)
+
+5,000 transactions, 3 records/day, requested structural share 0.2600, realized share 0.2632, n-gram backend. Blocking yielded 86,171 candidate groups (4,470 positive, 81,701 negative) over 10,129 source records. This is the B2 batch; it was generated after the first Phase B batches informed rule redesign.
+
+### Cost first
+
+| System | Cost / 1,000 source records (wider 95% CI) | Auto FP / auto count | Auto precision (wider 95% CI) | Exact one-sided 95% FDR upper bound | Review rate (wider 95% CI) |
+|---|---:|---:|---:|---:|---:|
+| Exact reference join | 506.7628 [481.5875, 531.3456] | 0/2759 | 1.0000 [1.0000, 1.0000] | 0.0011 | 0.0000 [0.0000, 0.0000] |
+| Rule v1 (first weaker design) | 590.5815 [542.2969, 634.0680] | 27/2822 | 0.9904 [0.9863, 0.9938] | 0.0132 | 0.0581 [0.0552, 0.0614] |
+| Rule v2 (exact then fuzzy 1:1) | 270.5104 [251.0588, 289.3869] | 14/3518 | 0.9960 [0.9936, 0.9980] | 0.0062 | 0.0081 [0.0073, 0.0090] |
+| Logistic regression | 166.8477 [152.1325, 182.7451] | 18/3734 | 0.9952 [0.9927, 0.9973] | 0.0071 | 0.0109 [0.0099, 0.0120] |
+| LightGBM at 0.50 | 100.5035 [82.7130, 120.4536] | 55/4369 | 0.9874 [0.9829, 0.9910] | 0.0157 | 0.0000 [0.0000, 0.0000] |
+| Chosen A2 | 64.3696 [56.5702, 73.2575] | 4/4180 | 0.9990 [0.9981, 0.9998] | 0.0022 | 0.0030 [0.0026, 0.0035] |
+| Frozen v1 | 90.4334 [79.1737, 101.4932] | 17/4155 | 0.9959 [0.9938, 0.9978] | 0.0061 | 0.0055 [0.0049, 0.0061] |
+
+### F1 secondary
+
+| System | n candidates | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) |
+|---|---:|---:|---:|---:|
+| Exact reference join | 86,171 | 1.0000 [1.0000, 1.0000] | 0.6172 [0.6021, 0.6336] | 0.7633 [0.7516, 0.7757] |
+| Rule v1 (first weaker design) | 86,171 | 0.9904 [0.9863, 0.9938] | 0.6253 [0.6101, 0.6418] | 0.7666 [0.7552, 0.7790] |
+| Rule v2 (exact then fuzzy 1:1) | 86,171 | 0.9960 [0.9936, 0.9980] | 0.7839 [0.7716, 0.7960] | 0.8773 [0.8693, 0.8848] |
+| Logistic regression | 86,171 | 0.9952 [0.9927, 0.9973] | 0.8313 [0.8199, 0.8419] | 0.9059 [0.8989, 0.9125] |
+| LightGBM at 0.50 | 86,171 | 0.9874 [0.9829, 0.9910] | 0.9651 [0.9595, 0.9706] | 0.9761 [0.9726, 0.9797] |
+| Chosen A2 | 86,171 | 0.9990 [0.9981, 0.9998] | 0.9342 [0.9269, 0.9412] | 0.9655 [0.9615, 0.9694] |
+| Frozen v1 | 86,171 | 0.9959 [0.9938, 0.9978] | 0.9257 [0.9178, 0.9330] | 0.9595 [0.9552, 0.9636] |
+
+### Per relationship type
+
+| System | Type | n / positives | Cost / 1,000 (wider 95% CI) | Precision (wider 95% CI) | Recall (wider 95% CI) | F1 (wider 95% CI) | Auto FP / auto count | Auto precision (wider 95% CI) | Exact FDR upper bound | Review rate (wider 95% CI) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Exact reference join | 1:1 | 8,804/3,691 | 330.5361 [308.8928, 351.2686] | 1.0000 [1.0000, 1.0000] | 0.6976 [0.6816, 0.7141] | 0.8219 [0.8107, 0.8332] | 0/2575 | 1.0000 [1.0000, 1.0000] | 0.0012 | 0.0000 [0.0000, 0.0000] |
+| Exact reference join | 1:N | 43,021/433 | 73.7486 [64.2709, 82.6340] | 1.0000 [1.0000, 1.0000] | 0.4249 [0.3768, 0.4748] | 0.5964 [0.5474, 0.6439] | 0/184 | 1.0000 [1.0000, 1.0000] | 0.0161 | 0.0000 [0.0000, 0.0000] |
+| Exact reference join | N:1 | 34,346/346 | 102.4780 [91.8156, 113.4367] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0/0 | 0.0000 [0.0000, 0.0000] | 1.0000 | 0.0000 [0.0000, 0.0000] |
+| Rule v1 (first weaker design) | 1:1 | 8,804/3,691 | 198.3414 [183.9224, 213.0541] | 0.9948 [0.9915, 0.9973] | 0.6684 [0.6527, 0.6841] | 0.7995 [0.7884, 0.8109] | 13/2480 | 0.9948 [0.9915, 0.9973] | 0.0083 | 0.1627 [0.1542, 0.1707] |
+| Rule v1 (first weaker design) | 1:N | 43,021/433 | 215.6185 [190.9344, 243.2669] | 0.9667 [0.9430, 0.9874] | 0.5358 [0.4882, 0.5824] | 0.6895 [0.6487, 0.7288] | 8/240 | 0.9667 [0.9430, 0.9874] | 0.0593 | 0.0463 [0.0426, 0.0501] |
+| Rule v1 (first weaker design) | N:1 | 34,346/346 | 176.6216 [157.0737, 198.4451] | 0.9412 [0.8925, 0.9826] | 0.2775 [0.2266, 0.3265] | 0.4286 [0.3641, 0.4860] | 6/102 | 0.9412 [0.8925, 0.9826] | 0.1128 | 0.0462 [0.0426, 0.0500] |
+| Rule v2 (exact then fuzzy 1:1) | 1:1 | 8,804/3,691 | 94.2837 [83.3177, 106.1358] | 0.9958 [0.9932, 0.9982] | 0.8995 [0.8893, 0.9091] | 0.9452 [0.9398, 0.9506] | 14/3334 | 0.9958 [0.9932, 0.9982] | 0.0066 | 0.0789 [0.0734, 0.0851] |
+| Rule v2 (exact then fuzzy 1:1) | 1:N | 43,021/433 | 73.7486 [65.4482, 82.3378] | 1.0000 [1.0000, 1.0000] | 0.4249 [0.3775, 0.4740] | 0.5964 [0.5481, 0.6431] | 0/184 | 1.0000 [1.0000, 1.0000] | 0.0161 | 0.0000 [0.0000, 0.0000] |
+| Rule v2 (exact then fuzzy 1:1) | N:1 | 34,346/346 | 102.4780 [92.4079, 113.1405] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0/0 | 0.0000 [0.0000, 0.0000] | 1.0000 | 0.0000 [0.0000, 0.0000] |
+| Logistic regression | 1:1 | 8,804/3,691 | 14.0192 [9.8726, 19.2517] | 0.9989 [0.9978, 0.9997] | 0.9848 [0.9807, 0.9887] | 0.9918 [0.9897, 0.9939] | 4/3639 | 0.9989 [0.9978, 0.9997] | 0.0025 | 0.0106 [0.0084, 0.0129] |
+| Logistic regression | 1:N | 43,021/433 | 66.1467 [58.2486, 75.2345] | 0.9420 [0.8783, 0.9878] | 0.1501 [0.1160, 0.1897] | 0.2590 [0.2064, 0.3172] | 4/69 | 0.9420 [0.8783, 0.9878] | 0.1278 | 0.0109 [0.0097, 0.0122] |
+| Logistic regression | N:1 | 34,346/346 | 86.6818 [74.6322, 99.0275] | 0.6154 [0.3846, 0.8485] | 0.0462 [0.0243, 0.0721] | 0.0860 [0.0460, 0.1321] | 10/26 | 0.6154 [0.3846, 0.8485] | 0.5643 | 0.0110 [0.0097, 0.0126] |
+| LightGBM at 0.50 | 1:1 | 8,804/3,691 | 5.3312 [2.0733, 9.1816] | 0.9992 [0.9983, 1.0000] | 0.9978 [0.9962, 0.9992] | 0.9985 [0.9976, 0.9993] | 3/3686 | 0.9992 [0.9983, 1.0000] | 0.0021 | 0.0000 [0.0000, 0.0000] |
+| LightGBM at 0.50 | 1:N | 43,021/433 | 62.0002 [46.3990, 77.4089] | 0.9036 [0.8672, 0.9364] | 0.8014 [0.7634, 0.8372] | 0.8494 [0.8225, 0.8743] | 37/384 | 0.9036 [0.8672, 0.9364] | 0.1248 | 0.0000 [0.0000, 0.0000] |
+| LightGBM at 0.50 | N:1 | 34,346/346 | 33.1721 [24.1880, 43.0497] | 0.9498 [0.9248, 0.9748] | 0.8208 [0.7827, 0.8606] | 0.8806 [0.8526, 0.9068] | 15/299 | 0.9498 [0.9248, 0.9748] | 0.0762 | 0.0000 [0.0000, 0.0000] |
+| Chosen A2 | 1:1 | 8,804/3,691 | 5.3312 [2.5669, 8.8854] | 0.9995 [0.9986, 1.0000] | 0.9938 [0.9911, 0.9962] | 0.9966 [0.9952, 0.9978] | 2/3670 | 0.9995 [0.9986, 1.0000] | 0.0017 | 0.0022 [0.0012, 0.0033] |
+| Chosen A2 | 1:N | 43,021/433 | 36.6275 [30.9927, 43.2422] | 0.9959 [0.9864, 1.0000] | 0.5589 [0.5104, 0.6097] | 0.7160 [0.6751, 0.7568] | 1/243 | 0.9959 [0.9864, 1.0000] | 0.0194 | 0.0046 [0.0039, 0.0056] |
+| Chosen A2 | N:1 | 34,346/346 | 22.4109 [17.0772, 28.0432] | 0.9963 [0.9883, 1.0000] | 0.7688 [0.7197, 0.8130] | 0.8679 [0.8362, 0.8955] | 1/267 | 0.9963 [0.9883, 1.0000] | 0.0176 | 0.0013 [0.0009, 0.0017] |
+| Frozen v1 | 1:1 | 8,804/3,691 | 14.0192 [10.1688, 18.6618] | 0.9989 [0.9978, 0.9997] | 0.9829 [0.9787, 0.9872] | 0.9909 [0.9886, 0.9931] | 4/3632 | 0.9989 [0.9978, 0.9997] | 0.0025 | 0.0095 [0.0075, 0.0117] |
+| Frozen v1 | 1:N | 43,021/433 | 46.6976 [38.2047, 56.6690] | 0.9606 [0.9357, 0.9819] | 0.6189 [0.5714, 0.6630] | 0.7528 [0.7153, 0.7863] | 11/279 | 0.9606 [0.9357, 0.9819] | 0.0644 | 0.0059 [0.0051, 0.0068] |
+| Frozen v1 | N:1 | 34,346/346 | 29.7167 [24.1880, 35.3441] | 0.9918 [0.9791, 1.0000] | 0.6994 [0.6500, 0.7478] | 0.8203 [0.7842, 0.8535] | 2/244 | 0.9918 [0.9791, 1.0000] | 0.0256 | 0.0038 [0.0030, 0.0048] |
+
+### Paired differences versus chosen A2
+
+A2 minus baseline; CIs use the same anchor-ID and date-block resamples. An interval containing zero is not statistically distinguishable from zero.
+
+| Baseline | F1 difference (wider 95% CI) | Cost difference / 1,000 (wider 95% CI) | F1 CI includes 0 | Cost CI includes 0 |
+|---|---:|---:|---|---|
+| Exact reference join | 0.1910 to 0.2136 | -466.0924 to -418.9925 | False | False |
+| Rule v1 (first weaker design) | 0.1871 to 0.2113 | -570.9399 to -480.5015 | False | False |
+| Rule v2 (exact then fuzzy 1:1) | 0.0808 to 0.0957 | -225.0987 to -186.4893 | False | False |
+| Logistic regression | 0.0540 to 0.0652 | -116.0060 to -90.5297 | False | False |
+| LightGBM at 0.50 | -0.0139 to -0.0074 | -50.9453 to -23.1982 | False | False |
+| Frozen v1 | 0.0031 to 0.0090 | -34.8504 to -17.6720 | False | False |
+
+### Manual workload
+
+Workload is the unique source records appearing in a REVIEW candidate or a positive candidate routed NO_MATCH, excluding any record in a HIGH group, divided by the source-record population. This assumes humans must discover missed positives. Both systems in each paired draw use the same sampled clusters and the denominator is source records in that draw. Workload CI method is stored per metric: percentile if it includes the point estimate, otherwise centered absolute bootstrap error. Code asserts every CI contains its point estimate.
+
+| Baseline | Baseline rate (95% CI) | A2 rate (95% CI) | Absolute reduction (percentage points, wider 95% CI) | Relative reduction (percent, wider 95% CI) |
+|---|---:|---:|---:|---:|
+| Exact reference join | 0.4269 [0.3949, 0.4589] | 0.0987 [0.0860, 0.1087] | 32.8167 [30.2232, 35.4101] | 76.8733 [74.5910, 79.1313] |
+| Rule v1 (first weaker design) | 0.3971 [0.3667, 0.4275] | 0.0987 [0.0860, 0.1087] | 29.8351 [27.4629, 32.2073] | 75.1367 [73.0565, 78.2431] |
+| Rule v2 (exact then fuzzy 1:1) | 0.2788 [0.2570, 0.3006] | 0.0987 [0.0860, 0.1087] | 18.0077 [16.4616, 19.5538] | 64.5892 [60.6237, 67.9767] |
+| Logistic regression | 0.2533 [0.2330, 0.2737] | 0.0987 [0.0860, 0.1087] | 15.4606 [14.0954, 16.8257] | 61.0288 [57.6375, 64.4600] |
+| LightGBM at 0.50 | 0.0522 [0.0425, 0.0583] | 0.0987 [0.0860, 0.1087] | -4.6500 [-5.2819, -4.0024] | -89.0359 [-114.1035, -72.1201] |
+| Frozen v1 | 0.1054 [0.0931, 0.1152] | 0.0987 [0.0860, 0.1087] | 0.6713 [0.0949, 1.1866] | 6.3670 [1.3639, 13.0956] |
+
+### Where another baseline beats A2
+
+Exact reference join has higher precision on overall: 1.0000 vs A2 0.9990. Exact reference join has lower review rate on overall: 0.0000 vs A2 0.0030. Exact reference join has lower exact FDR upper bound on overall: 0.0011 vs A2 0.0022. Exact reference join has fewer auto-match false positives on overall: 0.0000 vs A2 4.0000. Exact reference join has higher precision on 1:1: 1.0000 vs A2 0.9995. Exact reference join has lower review rate on 1:1: 0.0000 vs A2 0.0022. Exact reference join has lower exact FDR upper bound on 1:1: 0.0012 vs A2 0.0017. Exact reference join has fewer auto-match false positives on 1:1: 0.0000 vs A2 2.0000. Exact reference join has higher precision on 1:N: 1.0000 vs A2 0.9959. Exact reference join has lower review rate on 1:N: 0.0000 vs A2 0.0046. Exact reference join has lower exact FDR upper bound on 1:N: 0.0161 vs A2 0.0194. Exact reference join has fewer auto-match false positives on 1:N: 0.0000 vs A2 1.0000. Exact reference join has lower review rate on N:1: 0.0000 vs A2 0.0013. Exact reference join has fewer auto-match false positives on N:1: 0.0000 vs A2 1.0000. Rule v2 (exact then fuzzy 1:1) has higher precision on 1:N: 1.0000 vs A2 0.9959. Rule v2 (exact then fuzzy 1:1) has lower review rate on 1:N: 0.0000 vs A2 0.0046. Rule v2 (exact then fuzzy 1:1) has lower exact FDR upper bound on 1:N: 0.0161 vs A2 0.0194. Rule v2 (exact then fuzzy 1:1) has fewer auto-match false positives on 1:N: 0.0000 vs A2 1.0000. Rule v2 (exact then fuzzy 1:1) has lower review rate on N:1: 0.0000 vs A2 0.0013. Rule v2 (exact then fuzzy 1:1) has fewer auto-match false positives on N:1: 0.0000 vs A2 1.0000. LightGBM at 0.50 has higher F1 on overall: 0.9761 vs A2 0.9655. LightGBM at 0.50 has higher recall on overall: 0.9651 vs A2 0.9342. LightGBM at 0.50 has higher auto-match rate on overall: 0.0507 vs A2 0.0485. LightGBM at 0.50 has lower review rate on overall: 0.0000 vs A2 0.0030. LightGBM at 0.50 has higher F1 on 1:1: 0.9985 vs A2 0.9966. LightGBM at 0.50 has higher recall on 1:1: 0.9978 vs A2 0.9938. LightGBM at 0.50 has higher auto-match rate on 1:1: 0.4187 vs A2 0.4169. LightGBM at 0.50 has lower review rate on 1:1: 0.0000 vs A2 0.0022. LightGBM at 0.50 has higher F1 on 1:N: 0.8494 vs A2 0.7160. LightGBM at 0.50 has higher recall on 1:N: 0.8014 vs A2 0.5589. LightGBM at 0.50 has higher auto-match rate on 1:N: 0.0089 vs A2 0.0056. LightGBM at 0.50 has lower review rate on 1:N: 0.0000 vs A2 0.0046. LightGBM at 0.50 has higher F1 on N:1: 0.8806 vs A2 0.8679. LightGBM at 0.50 has higher recall on N:1: 0.8208 vs A2 0.7688. LightGBM at 0.50 has higher auto-match rate on N:1: 0.0087 vs A2 0.0078. LightGBM at 0.50 has lower review rate on N:1: 0.0000 vs A2 0.0013. LightGBM at 0.50 has lower manual-workload rate overall: 0.0522 vs A2 0.0987. Frozen v1 has higher F1 on 1:N: 0.7528 vs A2 0.7160. Frozen v1 has higher recall on 1:N: 0.6189 vs A2 0.5589. Frozen v1 has higher auto-match rate on 1:N: 0.0065 vs A2 0.0056.
+
+### Rule definitions
+
+Rule v1 is the first weaker pre-redesign version and remains reported as a separate baseline. Rule v2 first autos exact, nonmissing reference-equal blocked candidates. It then applies validation-tuned amount/date/vendor checks to remaining 1:1 candidates only; all three pass routes AUTO and exactly two REVIEW. It can auto exact structural candidates, but cannot fuzzy-match 1:N/N:1, does not search subset sums, and does not produce candidates outside the blocking universe. No v3 structural upper-bound rule was built.
+
+On validation, rule v2 cost was 1,614 cost units versus exact join 3,087; non-worseness check: True. Full validation grid is saved in the JSON.

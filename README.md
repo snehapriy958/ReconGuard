@@ -772,21 +772,25 @@ The first test batches informed threshold diagnosis and remain in the existing s
 
 <!-- BEGIN GENERATED PHASE B BASELINES -->
 
-### Baseline comparison (clean test batches)
+### Baseline comparison: cost first
 
-Cost intervals are the wider 95% bootstrap intervals; full metrics, paired comparisons and assumptions are in [docs/BASELINES.md](docs/BASELINES.md).
+Costs are per 1,000 source records with wider 95% bootstrap CIs. F1 is secondary: it counts review-routed matches as misses, so raw LightGBM at 0.50 can score higher F1 while costing more. Full results, per-type metrics, paired comparisons and workload assumptions are in [docs/BASELINES.md](docs/BASELINES.md).
 
-| Dataset | System | Precision | Recall | F1 | Cost / 1,000 source records (95% CI) |
-|---|---|---:|---:|---:|---:|
-| realistic | Exact reference join | 1.0000 | 0.6679 | 0.8009 | 465.6300 [441.5462, 490.5903] |
-| realistic | Rule-based | 0.9919 | 0.6448 | 0.7816 | 530.5071 [490.1867, 568.7475] |
-| realistic | Logistic regression | 0.9970 | 0.9091 | 0.9510 | 101.6244 [90.8256, 112.4282] |
-| realistic | LightGBM at 0.50 | 0.9889 | 0.9807 | 0.9848 | 78.5460 [60.2194, 98.7545] |
-| realistic | Chosen A2 | 0.9989 | 0.9597 | 0.9789 | 44.4731 [36.8438, 52.7957] |
-| structural enriched | Exact reference join | 1.0000 | 0.6309 | 0.7737 | 488.5849 [462.5984, 515.7449] |
-| structural enriched | Rule-based | 0.9824 | 0.6215 | 0.7614 | 622.6137 [566.1976, 686.2871] |
-| structural enriched | Logistic regression | 0.9934 | 0.8334 | 0.9064 | 172.6038 [152.8218, 191.2050] |
-| structural enriched | LightGBM at 0.50 | 0.9901 | 0.9607 | 0.9752 | 94.2728 [79.4110, 111.2084] |
-| structural enriched | Chosen A2 | 0.9986 | 0.9271 | 0.9615 | 71.7378 [61.2035, 81.5809] |
+| Dataset | System | Cost / 1,000 records (wider 95% CI) | F1 (wider 95% CI) |
+|---|---|---:|---:|
+| realistic (seed 20261211) | Exact reference join | 478.8996 [456.1231, 501.6836] | 0.7944 [0.7850, 0.8041] |
+| realistic (seed 20261211) | Rule v1 (first weaker design) | 536.7778 [496.0511, 577.3072] | 0.7836 [0.7725, 0.7945] |
+| realistic (seed 20261211) | Rule v2 (exact then fuzzy 1:1) | 186.7482 [173.1365, 201.6392] | 0.9190 [0.9125, 0.9248] |
+| realistic (seed 20261211) | Logistic regression | 95.6419 [84.8945, 107.7746] | 0.9538 [0.9492, 0.9582] |
+| realistic (seed 20261211) | LightGBM at 0.50 | 68.4283 [53.5348, 84.7022] | 0.9861 [0.9835, 0.9888] |
+| realistic (seed 20261211) | Chosen A2 | 42.5951 [35.6907, 50.1873] | 0.9799 [0.9770, 0.9829] |
+| realistic (seed 20261211) | Frozen v1 | 59.6529 [51.5677, 67.9378] | 0.9755 [0.9721, 0.9786] |
+| structural enriched (seed 20261212) | Exact reference join | 506.7628 [481.5875, 531.3456] | 0.7633 [0.7516, 0.7757] |
+| structural enriched (seed 20261212) | Rule v1 (first weaker design) | 590.5815 [542.2969, 634.0680] | 0.7666 [0.7552, 0.7790] |
+| structural enriched (seed 20261212) | Rule v2 (exact then fuzzy 1:1) | 270.5104 [251.0588, 289.3869] | 0.8773 [0.8693, 0.8848] |
+| structural enriched (seed 20261212) | Logistic regression | 166.8477 [152.1325, 182.7451] | 0.9059 [0.8989, 0.9125] |
+| structural enriched (seed 20261212) | LightGBM at 0.50 | 100.5035 [82.7130, 120.4536] | 0.9761 [0.9726, 0.9797] |
+| structural enriched (seed 20261212) | Chosen A2 | 64.3696 [56.5702, 73.2575] | 0.9655 [0.9615, 0.9694] |
+| structural enriched (seed 20261212) | Frozen v1 | 90.4334 [79.1737, 101.4932] | 0.9595 [0.9552, 0.9636] |
 
 <!-- END GENERATED PHASE B BASELINES -->
