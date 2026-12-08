@@ -2,6 +2,7 @@ alembic==1.19.1
 fastapi==0.141.1
 joblib==1.5.3
 lightgbm==4.7.0
+matplotlib==3.10.7
 numpy==2.4.4
 pandas==3.0.2
 psycopg2-binary==2.9.12
