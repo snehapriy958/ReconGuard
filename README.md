@@ -700,3 +700,72 @@ The indexed structural blocker was measured on a fixed 180-day synthetic date sp
 
 See the full [density sweep report](reports/benchmarks/density_sweep.json). Regenerate this README block with `python benchmarks/render_candidate_density_readme.py`.
 <!-- END GENERATED CANDIDATE DENSITY -->
+
+<!-- BEGIN GENERATED A2 FRESH TEST -->
+
+### Realistic clean test (seed 20261209)
+
+Generated 5,000 ground-truth transactions at 3 records/day; requested structural share 0.14000, realized 0.14460 (723/5,000). Blocking produced 74,842 candidates (4,719 positive, 70,123 negative; positive rate 0.06305). Each model was evaluated once; repeat override: `False`.
+
+Overall metrics use the wider 95% interval from the 1,000-resample anchor-transaction and contiguous 14-day date band bootstraps.
+
+| Model / policy | P (95% CI) | R (95% CI) | F1 (95% CI) | ROC-AUC (95% CI) | PR-AUC (95% CI) | Brier (95% CI) | ECE (95% CI) | Cost / 1,000 source records (95% CI) | Auto FP / exact FDR upper 95% | Conflict rate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Chosen A2 n-gram (0.3333/0.9000 LOW/HIGH) | 0.99890 (0.99779–0.99978) | 0.95974 (0.95388–0.96517) | 0.97893 (0.97587–0.98179) | 0.99991 (0.99988–0.99994) | 0.99882 (0.99839–0.99917) | 0.00139 (0.00118–0.00163) | 0.00074 (0.00064–0.00112) | 44.47306 (37.04437–52.99376) | 5 / 0.00232 | 0.00129 |
+| Frozen v1 (0.5000/0.8500 LOW/HIGH) | 0.99734 (0.99577–0.99869) | 0.95423 (0.94824–0.95996) | 0.97531 (0.97207–0.97832) | 0.99977 (0.99966–0.99985) | 0.99761 (0.99690–0.99830) | 0.00407 (0.00376–0.00442) | 0.02795 (0.02713–0.02893) | 64.28288 (55.17036–74.19027) | 12 / 0.00430 | 0.00357 |
+| First-round A2 n-gram (superseded policy) (0.9971/0.9971 LOW/HIGH) | 1.00000 (1.00000–1.00000) | 0.82348 (0.81120–0.83562) | 0.90320 (0.89576–0.91045) | 0.99991 (0.99988–0.99994) | 0.99882 (0.99842–0.99919) | 0.00139 (0.00117–0.00162) | 0.00074 (0.00064–0.00109) | 247.52377 (227.31775–268.91838) | 0 / 0.00077 | 0.00000 |
+| First-round A2 MiniLM (superseded policy) (0.9973/0.9973 LOW/HIGH) | 1.00000 (1.00000–1.00000) | 0.82433 (0.81367–0.83539) | 0.90371 (0.89726–0.91031) | 0.99991 (0.99987–0.99994) | 0.99879 (0.99837–0.99914) | 0.00141 (0.00118–0.00167) | 0.00080 (0.00070–0.00116) | 246.33518 (227.90462–263.28744) | 0 / 0.00077 | 0.00000 |
+
+Per-relationship-type metrics (each with its own wider 95% bootstrap interval):
+
+| Model | Type | n / positives | Precision (95% CI) | Recall (95% CI) | F1 (95% CI) | PR-AUC (95% CI) |
+|---|---|---:|---:|---:|---:|---:|
+| Chosen A2 n-gram | 1:1 | 9,774 / 4,287 | 0.99977 (0.99928–1.00000) | 0.99417 (0.99163–0.99646) | 0.99696 (0.99567–0.99812) | 1.00000 (0.99999–1.00000) |
+| Chosen A2 n-gram | 1:N | 37,401 / 255 | 0.97761 (0.95069–1.00000) | 0.51373 (0.44947–0.57896) | 0.67352 (0.61620–0.72730) | 0.91511 (0.88767–0.93928) |
+| Chosen A2 n-gram | N:1 | 27,667 / 177 | 0.99270 (0.97419–1.00000) | 0.76836 (0.70107–0.82842) | 0.86624 (0.82311–0.90343) | 0.91533 (0.87869–0.94568) |
+| Frozen v1 | 1:1 | 9,774 / 4,287 | 0.99976 (0.99928–1.00000) | 0.98484 (0.98111–0.98836) | 0.99224 (0.99037–0.99402) | 0.99998 (0.99996–0.99999) |
+| Frozen v1 | 1:N | 37,401 / 255 | 0.93939 (0.90164–0.97143) | 0.60784 (0.54618–0.67054) | 0.73810 (0.68633–0.78745) | 0.89913 (0.86783–0.92725) |
+| Frozen v1 | N:1 | 27,667 / 177 | 0.99213 (0.97391–1.00000) | 0.71186 (0.64535–0.77474) | 0.82895 (0.78159–0.87033) | 0.87353 (0.82870–0.91213) |
+| First-round A2 n-gram (superseded policy) | 1:1 | 9,774 / 4,287 | 1.00000 (1.00000–1.00000) | 0.86984 (0.85913–0.88142) | 0.93039 (0.92423–0.93698) | 1.00000 (0.99999–1.00000) |
+| First-round A2 n-gram (superseded policy) | 1:N | 37,401 / 255 | 1.00000 (1.00000–1.00000) | 0.23137 (0.17529–0.28786) | 0.37580 (0.29829–0.44704) | 0.91511 (0.88819–0.94001) |
+| First-round A2 n-gram (superseded policy) | N:1 | 27,667 / 177 | 1.00000 (1.00000–1.00000) | 0.55367 (0.47783–0.63366) | 0.71273 (0.64667–0.77576) | 0.91533 (0.87970–0.94703) |
+| First-round A2 MiniLM (superseded policy) | 1:1 | 9,774 / 4,287 | 1.00000 (1.00000–1.00000) | 0.87054 (0.85970–0.88005) | 0.93079 (0.92456–0.93620) | 1.00000 (0.99999–1.00000) |
+| First-round A2 MiniLM (superseded policy) | 1:N | 37,401 / 255 | 1.00000 (1.00000–1.00000) | 0.23137 (0.17759–0.28839) | 0.37580 (0.30162–0.44768) | 0.91662 (0.88960–0.94056) |
+| First-round A2 MiniLM (superseded policy) | N:1 | 27,667 / 177 | 1.00000 (1.00000–1.00000) | 0.55932 (0.48634–0.63159) | 0.71739 (0.65441–0.77420) | 0.91257 (0.87579–0.94754) |
+
+The first test batches informed threshold diagnosis and remain in the existing seed-42 reports. This independently generated batch was created only after the validation choice was committed and is the clean test for this policy.
+
+
+### Structural-Enriched clean test (seed 20261210)
+
+Generated 5,000 ground-truth transactions at 3 records/day; requested structural share 0.26000, realized 0.25960 (1,298/5,000). Blocking produced 87,598 candidates (4,484 positive, 83,114 negative; positive rate 0.05119). Each model was evaluated once; repeat override: `False`.
+
+Overall metrics use the wider 95% interval from the 1,000-resample anchor-transaction and contiguous 14-day date band bootstraps.
+
+| Model / policy | P (95% CI) | R (95% CI) | F1 (95% CI) | ROC-AUC (95% CI) | PR-AUC (95% CI) | Brier (95% CI) | ECE (95% CI) | Cost / 1,000 source records (95% CI) | Auto FP / exact FDR upper 95% | Conflict rate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Chosen A2 n-gram (0.3333/0.9000 LOW/HIGH) | 0.99856 (0.99714–0.99953) | 0.92707 (0.91859–0.93469) | 0.96149 (0.95694–0.96560) | 0.99971 (0.99963–0.99979) | 0.99602 (0.99502–0.99699) | 0.00194 (0.00165–0.00225) | 0.00051 (0.00043–0.00088) | 71.73785 (61.79886–81.77524) | 6 / 0.00284 | 0.00118 |
+| Frozen v1 (0.5000/0.8500 LOW/HIGH) | 0.99663 (0.99456–0.99855) | 0.92306 (0.91381–0.93199) | 0.95843 (0.95356–0.96348) | 0.99932 (0.99903–0.99956) | 0.99348 (0.99192–0.99491) | 0.00455 (0.00402–0.00510) | 0.02779 (0.02651–0.02917) | 92.59988 (80.10234–106.27829) | 14 / 0.00527 | 0.00266 |
+| First-round A2 n-gram (superseded policy) (0.6016/0.6016 LOW/HIGH) | 0.99056 (0.98696–0.99365) | 0.95919 (0.95296–0.96520) | 0.97462 (0.97100–0.97800) | 0.99976 (0.99968–0.99982) | 0.99650 (0.99556–0.99734) | 0.00194 (0.00165–0.00225) | 0.00054 (0.00049–0.00102) | 94.37119 (78.11946–111.29699) | 41 / 0.01223 | 0.01073 |
+| First-round A2 MiniLM (superseded policy) (0.6032/0.6032 LOW/HIGH) | 0.99146 (0.98853–0.99426) | 0.95785 (0.95190–0.96410) | 0.97436 (0.97078–0.97821) | 0.99974 (0.99965–0.99980) | 0.99616 (0.99515–0.99707) | 0.00201 (0.00171–0.00233) | 0.00061 (0.00051–0.00104) | 92.20626 (75.87089–107.95365) | 37 / 0.01122 | 0.00964 |
+
+Per-relationship-type metrics (each with its own wider 95% bootstrap interval):
+
+| Model | Type | n / positives | Precision (95% CI) | Recall (95% CI) | F1 (95% CI) | PR-AUC (95% CI) |
+|---|---|---:|---:|---:|---:|---:|
+| Chosen A2 n-gram | 1:1 | 8,688 / 3,710 | 0.99919 (0.99784–1.00000) | 0.99380 (0.99101–0.99642) | 0.99649 (0.99502–0.99791) | 0.99998 (0.99995–1.00000) |
+| Chosen A2 n-gram | 1:N | 45,195 / 443 | 0.98755 (0.97233–1.00000) | 0.53725 (0.49107–0.58881) | 0.69591 (0.65548–0.73715) | 0.94374 (0.92762–0.95773) |
+| Chosen A2 n-gram | N:1 | 33,715 / 331 | 1.00000 (1.00000–1.00000) | 0.70091 (0.64922–0.74923) | 0.82416 (0.78731–0.85664) | 0.89620 (0.86691–0.92222) |
+| Frozen v1 | 1:1 | 8,688 / 3,710 | 0.99836 (0.99635–0.99973) | 0.98383 (0.97922–0.98799) | 0.99104 (0.98847–0.99322) | 0.99990 (0.99982–0.99997) |
+| Frozen v1 | 1:N | 45,195 / 443 | 0.97561 (0.95555–0.99288) | 0.63205 (0.58370–0.68124) | 0.76712 (0.72824–0.80273) | 0.92974 (0.91359–0.94635) |
+| Frozen v1 | N:1 | 33,715 / 331 | 0.99524 (0.98424–1.00000) | 0.63142 (0.57956–0.68499) | 0.77264 (0.73187–0.81239) | 0.86123 (0.82760–0.89273) |
+| First-round A2 n-gram (superseded policy) | 1:1 | 8,688 / 3,710 | 0.99758 (0.99567–0.99894) | 0.99919 (0.99811–1.00000) | 0.99838 (0.99734–0.99921) | 0.99998 (0.99995–1.00000) |
+| First-round A2 n-gram (superseded policy) | 1:N | 45,195 / 443 | 0.92077 (0.88825–0.95278) | 0.76072 (0.72071–0.80043) | 0.83313 (0.80252–0.86030) | 0.94262 (0.92649–0.95687) |
+| First-round A2 n-gram (superseded policy) | N:1 | 33,715 / 331 | 0.98846 (0.97358–1.00000) | 0.77644 (0.72929–0.82119) | 0.86971 (0.83913–0.89834) | 0.90817 (0.88217–0.93270) |
+| First-round A2 MiniLM (superseded policy) | 1:1 | 8,688 / 3,710 | 0.99785 (0.99615–0.99920) | 0.99919 (0.99811–1.00000) | 0.99852 (0.99757–0.99933) | 0.99998 (0.99994–1.00000) |
+| First-round A2 MiniLM (superseded policy) | 1:N | 45,195 / 443 | 0.92697 (0.89635–0.95431) | 0.74492 (0.70282–0.78637) | 0.82603 (0.79487–0.85648) | 0.93602 (0.91905–0.95187) |
+| First-round A2 MiniLM (superseded policy) | N:1 | 33,715 / 331 | 0.98851 (0.97444–1.00000) | 0.77946 (0.73475–0.82114) | 0.87162 (0.84193–0.89781) | 0.90475 (0.87770–0.92669) |
+
+The first test batches informed threshold diagnosis and remain in the existing seed-42 reports. This independently generated batch was created only after the validation choice was committed and is the clean test for this policy.
+
+<!-- END GENERATED A2 FRESH TEST -->

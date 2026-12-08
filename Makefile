@@ -4,7 +4,7 @@ DATA_TIMEOUT ?= 1800
 TRAIN_TIMEOUT ?= 3600
 TEST_TIMEOUT ?= 3600
 
-.PHONY: a2-prep a2-train a2-calibrate a2-test a2-report a2-throughput a2-legacy a2-all a2-ngram-prep a2-ngram-train a2-ngram-calibrate a2-ngram-test a2-ngram-all verify
+.PHONY: a2-prep a2-train a2-calibrate a2-test a2-fresh-test a2-report a2-throughput a2-legacy a2-all a2-ngram-prep a2-ngram-train a2-ngram-calibrate a2-ngram-test a2-ngram-all verify
 
 # Each split is a separate process with its own 1800-second timeout and log.
 a2-prep:
@@ -22,6 +22,11 @@ a2-calibrate:
 a2-test:
 	$(PYTHON) benchmarks/run_bounded.py --timeout-seconds $(TEST_TIMEOUT) --log logs/a2_test_realistic.log -- $(PYTHON) benchmarks/evaluate_a2_test.py --dataset realistic --seed $(SEED)
 	$(PYTHON) benchmarks/run_bounded.py --timeout-seconds $(TEST_TIMEOUT) --log logs/a2_test_structural_enriched.log -- $(PYTHON) benchmarks/evaluate_a2_test.py --dataset structural_enriched --seed $(SEED)
+
+# Reproduces the post-choice clean batches, evaluates each dataset once, and renders README evidence.
+# Use ALLOW_REPEAT=--allow-repeat only to override an existing one-shot sentinel; the override is logged.
+a2-fresh-test:
+	$(PYTHON) benchmarks/run_bounded.py --timeout-seconds 14400 --log logs/a2_fresh_test_all.log -- $(PYTHON) benchmarks/run_a2_fresh_test.py $(ALLOW_REPEAT)
 
 a2-report:
 	$(PYTHON) benchmarks/run_bounded.py --timeout-seconds 120 --log logs/a2_assemble_report.log -- $(PYTHON) benchmarks/build_model_evidence.py
