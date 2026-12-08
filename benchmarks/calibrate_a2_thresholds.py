@@ -5,6 +5,7 @@ import argparse
 import json
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import joblib
@@ -18,6 +19,7 @@ from sklearn.metrics import brier_score_loss, log_loss
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from ml.calibration import FeatureProbabilityCalibrator
+from ml.threshold_search import dense_threshold_grid, weighted_cost_surface, select_thresholds, surface_rows
 METHODS = ("none", "sigmoid", "isotonic", "v1_biased_pool_calibrator")
 N_BINS = 15
 FP_COST, FN_COST, REVIEW_COST = 10, 3, 1
@@ -55,23 +57,16 @@ def metrics(y: np.ndarray, p: np.ndarray, weights: np.ndarray | None = None) -> 
 
 
 def threshold_grid(p: np.ndarray) -> np.ndarray:
-    q = np.quantile(p, np.linspace(0, 1, 21))
-    return np.unique(np.r_[0.0, q, 1.0])
+    # Kept as a compatibility wrapper for callers; values are independent of p.
+    return dense_threshold_grid()
 
 
 def build_cost_matrix(y: np.ndarray, p: np.ndarray, grid: np.ndarray) -> tuple[list[tuple[int,int]], np.ndarray]:
-    pairs, columns = [], []
-    for li, low in enumerate(grid):
-        for hi, high in enumerate(grid):
-            if high < low:
-                continue
-            dec_high, dec_low = p >= high, p < low
-            review = ~(dec_high | dec_low)
-            row_cost = (FP_COST * (dec_high & (y == 0)) + FN_COST * (dec_low & (y == 1))
-                        + REVIEW_COST * review)
-            pairs.append((li, hi))
-            columns.append(row_cost.astype(np.float64))
-    return pairs, np.column_stack(columns)
+    # Legacy signature; return the compact cost surface and only strict LOW<HIGH pairs.
+    surface = weighted_cost_surface(y, p, grid, fp_cost=FP_COST, fn_cost=FN_COST,
+                                    review_cost=REVIEW_COST)
+    pairs = [(i, j) for i in range(len(grid)) for j in range(len(grid)) if i < j]
+    return pairs, surface
 
 
 def main() -> None:
@@ -146,22 +141,14 @@ def main() -> None:
     selected_p = calibrated[selected_method]
 
     grid = threshold_grid(selected_p)
-    pairs, cost_matrix = build_cost_matrix(y_val, selected_p, grid)
-    # Exact fixed-validation cost curve used for selection.
-    cost_curve = []
-    for k, (li, hi) in enumerate(pairs):
-        low, high = float(grid[li]), float(grid[hi])
-        high_mask, low_mask = selected_p >= high, selected_p < low
-        review_mask = ~(high_mask | low_mask)
-        fp = int(((y_val == 0) & high_mask).sum())
-        fn = int(((y_val == 1) & low_mask).sum())
-        review = int(review_mask.sum())
-        cost_curve.append({"low": low, "high": high, "false_positives": fp,
-            "false_negatives": fn, "reviews": review,
-            "total_cost": FP_COST*fp + FN_COST*fn + REVIEW_COST*review})
-    best_i = min(range(len(cost_curve)), key=lambda i: (cost_curve[i]["total_cost"],
-                      cost_curve[i]["reviews"], -cost_curve[i]["high"], cost_curve[i]["low"]))
-    best = cost_curve[best_i]
+    cost_surface = weighted_cost_surface(y_val, selected_p, grid, fp_cost=FP_COST,
+        fn_cost=FN_COST, review_cost=REVIEW_COST)
+    low_i, high_i = select_thresholds(cost_surface, grid, y_val, selected_p)
+    best = {"low":float(grid[low_i]),"high":float(grid[high_i]),
+            "total_cost":float(cost_surface[low_i,high_i])}
+    cost_curve = surface_rows(y_val, selected_p, grid,
+        len(pd.read_csv(base / "val/ledger.csv"))+len(pd.read_csv(base / "val/settlement.csv")),
+        fp_cost=FP_COST,fn_cost=FN_COST,review_cost=REVIEW_COST)
 
     members = anchor_index
     rng = np.random.default_rng(args.seed + 818)
@@ -171,17 +158,17 @@ def main() -> None:
         sample = rng.integers(0, len(unique_tx), size=len(unique_tx))
         multiplicity = np.bincount(sample, minlength=len(unique_tx))
         weights = multiplicity[members].astype(np.float64)
-        costs = cost_matrix.T @ weights
-        index = int(np.argmin(costs))
-        li, hi = pairs[index]
-        threshold_draws.append((float(grid[li]), float(grid[hi]), float(costs[index])))
+        costs = weighted_cost_surface(y_val, selected_p, grid, weights,
+            fp_cost=FP_COST,fn_cost=FN_COST,review_cost=REVIEW_COST)
+        li, hi = select_thresholds(costs, grid, y_val, selected_p, weights)
+        threshold_draws.append((float(grid[li]), float(grid[hi]), float(costs[li,hi])))
         block_mult = np.bincount(rng.integers(0, len(unique_blocks), size=len(unique_blocks)),
                                  minlength=len(unique_blocks))
         block_weights = block_mult[row_blocks].astype(np.float64)
-        block_costs = cost_matrix.T @ block_weights
-        block_index = int(np.argmin(block_costs))
-        bli, bhi = pairs[block_index]
-        block_threshold_draws.append((float(grid[bli]), float(grid[bhi]), float(block_costs[block_index])))
+        block_costs = weighted_cost_surface(y_val, selected_p, grid, block_weights,
+            fp_cost=FP_COST,fn_cost=FN_COST,review_cost=REVIEW_COST)
+        bli, bhi = select_thresholds(block_costs, grid, y_val, selected_p, block_weights)
+        block_threshold_draws.append((float(grid[bli]), float(grid[bhi]), float(block_costs[bli,bhi])))
     draws = np.asarray(threshold_draws)
     block_draws_threshold = np.asarray(block_threshold_draws)
     outcomes = {"high_confidence_match": int((selected_p >= best["high"]).sum()),
@@ -197,18 +184,24 @@ def main() -> None:
         "selected_calibration": selected_method, "v1_calibrator_note":
             "Existing v1 calibrator was fit on the biased labeled pool; evaluated here on MiniLM new validation features.",
         "costs": {"FP": FP_COST, "FN": FN_COST, "review": REVIEW_COST},
-        "threshold_grid_points": len(grid), "threshold_cost_curve": cost_curve,
+        "threshold_grid_points": len(grid), "threshold_pair_count":len(cost_curve),
+        "threshold_grid_definition":"LOW/HIGH in {0.01,...,0.99,1/3}; strict LOW < HIGH",
+        "threshold_cost_surface": cost_curve,
         "selected_thresholds": {"low": best["low"], "high": best["high"],
             "validation_cost": best["total_cost"], "outcomes": outcomes,
             "difference_from_v1": {"low_delta_vs_0.50": best["low"]-.50,
                                    "high_delta_vs_0.85": best["high"]-.85}},
         "threshold_bootstrap": {"resamples": 1000, "unit": "anchor ground-truth transaction ID",
+            "anchor_selected_pair_distribution": [{"low":float(lo),"high":float(hi),"count":int(count)}
+                for (lo,hi),count in sorted(Counter((float(x[0]),float(x[1])) for x in draws).items())],
             "low_ci95": np.quantile(draws[:,0],[.025,.975]).tolist(),
             "high_ci95": np.quantile(draws[:,1],[.025,.975]).tolist(),
             "cost_ci95": np.quantile(draws[:,2],[.025,.975]).tolist(),
             "exact_selected_pair_fraction": float(np.mean((draws[:,0] == best["low"]) &
                                                             (draws[:,1] == best["high"]))),
             "date_block_unit": "contiguous 14-day date band", "date_block_resamples": 1000,
+            "date_block_selected_pair_distribution": [{"low":float(lo),"high":float(hi),"count":int(count)}
+                for (lo,hi),count in sorted(Counter((float(x[0]),float(x[1])) for x in block_draws_threshold).items())],
             "date_block_low_ci95": np.quantile(block_draws_threshold[:,0],[.025,.975]).tolist(),
             "date_block_high_ci95": np.quantile(block_draws_threshold[:,1],[.025,.975]).tolist(),
             "date_block_cost_ci95": np.quantile(block_draws_threshold[:,2],[.025,.975]).tolist(),
