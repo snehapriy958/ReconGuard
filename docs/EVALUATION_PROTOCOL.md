@@ -1,0 +1,53 @@
+# Evaluation Protocol
+
+## Split unit and timing
+
+ReconGuard assigns each ground-truth transaction to exactly one split before
+it creates either corrupted source record. Every ledger and settlement
+variant derived from that transaction keeps the same hidden split assignment.
+Structural groups are formed only from transactions in the same split. Hidden
+ground-truth IDs and split labels are evaluation metadata; they are never
+features.
+
+The scaled generator uses deterministic 55% train, 10% calibration, 10%
+validation, and 25% test assignments (integer counts are allocated by
+shuffling that fixed-size split list with the supplied seed). The legacy
+600-transaction invocation retains its original 70% train, 15% validation,
+15% test protocol so that the original dataset remains regenerable.
+
+## Permitted use
+
+| Split | Permitted use | Prohibited use |
+| --- | --- | --- |
+| Train | Fit LightGBM model parameters and learned model state. | Calibration, threshold selection, rule-baseline parameter selection, or final performance claims. |
+| Calibration | Fit the probability calibrator after the base model is fixed. | Model fitting, threshold selection, rule-baseline parameter selection, or final performance claims. |
+| Validation | Select decision thresholds and rule-baseline parameters. | Fit the LightGBM model or calibrator; report final held-out performance. |
+| Test | Evaluate the frozen model, calibrator, thresholds, and selected baselines once for final reporting. | Any fitting, selection, tuning, or repeated evaluation used to change the system. |
+
+The legacy three-way dataset predates this protocol and cannot supply a
+dedicated calibration split. Do not present its validation-derived calibration
+as evidence from the four-split protocol.
+
+## Data and blocking reproduction
+
+Run the benchmark from the repository root with:
+
+```powershell
+.venv/Scripts/python benchmarks/data_and_blocking.py --sizes 5000,20000 --seed 42 --noise-level 1.0 --structural-share 0.99
+```
+
+The stress distribution's `structural_share` is split one-third to 1:N and
+two-thirds to N:1 source transactions; it is intentionally not a claim about
+real-world class prevalence. The default generator invocation (or `--n 600`)
+retains the legacy data-generation behavior. The scaling CLI requires an
+explicit structural share and writes the four-way split.
+
+## Reporting
+
+Every benchmark headline must include the evaluated sample size and a 95%
+bootstrap confidence interval from 1,000 resamples. Resampling units must
+respect the ground-truth transaction/group, not individual corrupted variants.
+Benchmark artifacts are written to `reports/benchmarks/*.json`; README
+benchmark tables must be generated from those artifacts rather than edited
+by hand. Record fixed seeds, data-generation parameters, package versions,
+and the exact reproduction command with each run.

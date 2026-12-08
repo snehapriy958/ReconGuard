@@ -96,9 +96,9 @@ def _make_ref_id(rng: random.Random) -> str:
     return "RZP" + "".join(rng.choices(string.digits, k=10))
 
 
-def _corrupt_vendor(rng: random.Random, vendor: str, severity: float) -> str:
+def _corrupt_vendor(rng: random.Random, vendor: str, severity: float, noise_level: float = 1.0) -> str:
     """severity in [0,1]: higher = more likely to alter the name."""
-    if rng.random() > severity:
+    if rng.random() > severity * noise_level:
         return vendor
     choice = rng.random()
     abbrevs = VENDOR_ABBREV.get(vendor, [vendor])
@@ -117,8 +117,10 @@ def _corrupt_vendor(rng: random.Random, vendor: str, severity: float) -> str:
         return "".join(s)
 
 
-def _corrupt_amount(rng: random.Random, amount: float, is_settlement: bool) -> float:
+def _corrupt_amount(rng: random.Random, amount: float, is_settlement: bool, noise_level: float = 1.0) -> float:
     if not is_settlement:
+        return round(amount, 2)
+    if noise_level < 1.0 and rng.random() > noise_level:
         return round(amount, 2)
     choice = rng.random()
     if choice < 0.55:
@@ -135,11 +137,11 @@ def _corrupt_amount(rng: random.Random, amount: float, is_settlement: bool) -> f
         return round(amount - rng.uniform(1, 25), 2)
 
 
-def _corrupt_ref(rng: random.Random, ref_id: str) -> str:
+def _corrupt_ref(rng: random.Random, ref_id: str, noise_level: float = 1.0) -> str:
     choice = rng.random()
-    if choice < 0.70:
+    if choice < 1.0 - 0.30 * noise_level:
         return ref_id
-    elif choice < 0.85:
+    elif choice < 1.0 - 0.15 * noise_level:
         return ref_id[:6]  # truncated
     else:
         return ""  # missing
@@ -153,7 +155,8 @@ def _corrupt_date(rng: random.Random, base_date: datetime, is_settlement: bool) 
     return (base_date + timedelta(days=lag_days)).date().isoformat()
 
 
-def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
+def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float = 1.0,
+             structural_share: float | None = None) -> None:
     rng = random.Random(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -162,7 +165,16 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
 
     # --- 1. Generate ground truth, assign structural type + split up front ---
     # Split proportions at the ground-truth level (leakage-safe).
-    split_choices = (["train"] * 70) + (["val"] * 15) + (["test"] * 15)
+    legacy_protocol = structural_share is None
+    if legacy_protocol:
+        split_choices = (["train"] * 70) + (["val"] * 15) + (["test"] * 15)
+    else:
+        split_choices = (["train"] * int(n_transactions * 0.55)
+                         + ["calibration"] * int(n_transactions * 0.10)
+                         + ["val"] * int(n_transactions * 0.10)
+                         + ["test"] * int(n_transactions * 0.25))
+        split_choices.extend(["train"] * (n_transactions - len(split_choices)))
+        rng.shuffle(split_choices)
 
     for i in range(n_transactions):
         txn_id = f"GT-{i:06d}"
@@ -170,19 +182,30 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
         amount = round(rng.uniform(150, 250000), 2)
         date = base_date + timedelta(days=rng.randrange(0, 180))
         ref_id = _make_ref_id(rng)
-        split = rng.choice(split_choices)
+        split = rng.choice(split_choices) if legacy_protocol else split_choices[i]
 
         structural_roll = rng.random()
-        if structural_roll < 0.78:
-            structural_type = "one_to_one"
-        elif structural_roll < 0.86:
-            structural_type = "split_settlement"      # one ledger -> many settlement lines
-        elif structural_roll < 0.94:
-            structural_type = "batched_settlement"    # many ledger -> one settlement line
-        elif structural_roll < 0.97:
-            structural_type = "ledger_only"            # pending, not yet settled -> genuine exception
+        if legacy_protocol:
+            if structural_roll < 0.78:
+                structural_type = "one_to_one"
+            elif structural_roll < 0.86:
+                structural_type = "split_settlement"
+            elif structural_roll < 0.94:
+                structural_type = "batched_settlement"
+            elif structural_roll < 0.97:
+                structural_type = "ledger_only"
+            else:
+                structural_type = "settlement_only"
         else:
-            structural_type = "settlement_only"        # unrelated bank line (reversal/fee) -> genuine exception
+            share = float(structural_share)
+            if not 0.0 <= share <= 1.0:
+                raise ValueError("structural_share must be between 0 and 1")
+            if structural_roll < share / 3.0:
+                structural_type = "split_settlement"
+            elif structural_roll < share:
+                structural_type = "batched_settlement"
+            else:
+                structural_type = "one_to_one"
 
         ground_truth.append(GroundTruthTxn(
             txn_id=txn_id, vendor=vendor, amount=amount,
@@ -212,7 +235,7 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
             ledger_id = f"LED-{gt.txn_id[3:]}"
             ledger_rows.append({
                 "ledger_id": ledger_id,
-                "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.15),
+                "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.15, noise_level=noise_level),
                 "amount": round(gt.amount, 2),
                 "txn_date": gt.date,
                 "reference_id": gt.ref_id,  # ledger side keeps clean reference
@@ -228,10 +251,10 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
         if gt.structural_type == "one_to_one":
             settlement_rows.append({
                 "settlement_id": f"STL-{gt.txn_id[3:]}-0",
-                "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.55),
-                "amount": _corrupt_amount(rng, gt.amount, is_settlement=True),
+                "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.55, noise_level=noise_level),
+                "amount": _corrupt_amount(rng, gt.amount, is_settlement=True, noise_level=noise_level),
                 "txn_date": _corrupt_date(rng, base_dt, is_settlement=True),
-                "reference_id": _corrupt_ref(rng, gt.ref_id),
+                "reference_id": _corrupt_ref(rng, gt.ref_id, noise_level=noise_level),
                 "description": rng.choice(DESC_TEMPLATES).format(ref=gt.ref_id[:6]),
                 "_gt_txn_id": gt.txn_id,
                 "_split": gt.split,
@@ -254,10 +277,10 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
                 stl_ids.append(stl_id)
                 settlement_rows.append({
                     "settlement_id": stl_id,
-                    "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.55),
-                    "amount": _corrupt_amount(rng, part_amt, is_settlement=True),
+                    "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.55, noise_level=noise_level),
+                    "amount": _corrupt_amount(rng, part_amt, is_settlement=True, noise_level=noise_level),
                     "txn_date": _corrupt_date(rng, base_dt, is_settlement=True),
-                    "reference_id": _corrupt_ref(rng, gt.ref_id),
+                    "reference_id": _corrupt_ref(rng, gt.ref_id, noise_level=noise_level),
                     "description": rng.choice(DESC_TEMPLATES).format(ref=gt.ref_id[:6]),
                     "_gt_txn_id": gt.txn_id,
                     "_split": gt.split,
@@ -316,7 +339,7 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
     def _make_ledger_row(gt: GroundTruthTxn, override_date: str) -> dict:
         return {
             "ledger_id": f"LED-{gt.txn_id[3:]}",
-            "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.15),
+            "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.15, noise_level=noise_level),
             "amount": round(gt.amount, 2),
             "txn_date": override_date,
             "reference_id": gt.ref_id,
@@ -344,10 +367,10 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
             ledger_rows.append(_make_ledger_row(gt, gt.date))
             settlement_rows.append({
                 "settlement_id": f"STL-{gt.txn_id[3:]}-0",
-                "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.55),
-                "amount": _corrupt_amount(rng, gt.amount, is_settlement=True),
+                "vendor_name": _corrupt_vendor(rng, gt.vendor, severity=0.55, noise_level=noise_level),
+                "amount": _corrupt_amount(rng, gt.amount, is_settlement=True, noise_level=noise_level),
                 "txn_date": _corrupt_date(rng, base_dt, is_settlement=True),
-                "reference_id": _corrupt_ref(rng, gt.ref_id),
+                "reference_id": _corrupt_ref(rng, gt.ref_id, noise_level=noise_level),
                 "description": rng.choice(DESC_TEMPLATES).format(ref=gt.ref_id[:6]),
                 "_gt_txn_id": gt.txn_id, "_split": gt.split,
             })
@@ -374,8 +397,8 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
         batch_id = "STL-BATCH-" + "-".join(g.txn_id[3:] for g in group)
         settlement_rows.append({
             "settlement_id": batch_id,
-            "vendor_name": _corrupt_vendor(rng, group[0].vendor, severity=0.55),
-            "amount": _corrupt_amount(rng, combined_amount, is_settlement=True),
+            "vendor_name": _corrupt_vendor(rng, group[0].vendor, severity=0.55, noise_level=noise_level),
+            "amount": _corrupt_amount(rng, combined_amount, is_settlement=True, noise_level=noise_level),
             "txn_date": _corrupt_date(rng, latest_member_date, is_settlement=True),
             # a batched settlement line legitimately carries no single clean reference
             "reference_id": "",
@@ -413,6 +436,10 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
         "n_settlement_records": len(settlement_rows),
         "structural_type_counts": pd.Series([g.structural_type for g in ground_truth]).value_counts().to_dict(),
         "split_counts": pd.Series([g.split for g in ground_truth]).value_counts().to_dict(),
+        "split_by_structural_type": {
+            split: pd.Series([g.structural_type for g in ground_truth if g.split == split]).value_counts().to_dict()
+            for split in sorted({g.split for g in ground_truth})
+        },
     }
     with open(out_dir / "_generation_summary.json", "w") as f:
         json.dump(summary, f, indent=2)
@@ -422,11 +449,23 @@ def generate(n_transactions: int, seed: int, out_dir: Path) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description="Generate ReconLens synthetic ledger/settlement data.")
-    parser.add_argument("--n", type=int, default=600, help="Number of ground-truth transactions.")
+    parser.add_argument("--n", type=int, default=None, help="Legacy alias; defaults to 600 transactions and the original three-way split.")
+    parser.add_argument("--n-transactions", type=int, default=None, help="Ground-truth transaction count; enables the four-split protocol.")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--noise-level", type=float, default=1.0, help="Corruption intensity multiplier in [0, 1].")
+    parser.add_argument("--structural-share", type=float, default=None, help="Fraction of ground truth assigned to structural 1:N and N:1 cases; enables four-split mode.")
     parser.add_argument("--out", type=str, default="../../data/raw")
     args = parser.parse_args()
-    generate(args.n, args.seed, Path(__file__).parent / args.out)
+    if args.n is not None and args.n_transactions is not None:
+        parser.error("use only one of --n or --n-transactions")
+    n = args.n_transactions if args.n_transactions is not None else (args.n if args.n is not None else 600)
+    if not 0.0 <= args.noise_level <= 1.0:
+        parser.error("--noise-level must be between 0 and 1")
+    scaled_mode = args.n_transactions is not None or args.structural_share is not None
+    share = args.structural_share if scaled_mode else None
+    if scaled_mode and share is None:
+        parser.error("--structural-share is required with --n-transactions")
+    generate(n, args.seed, Path(__file__).parent / args.out, args.noise_level, share)
 
 
 if __name__ == "__main__":
