@@ -177,7 +177,11 @@ namespace.
 
 ## Model Evaluation
 
-`GET /model/evaluation` is a read-only endpoint that serves authentic, precomputed offline evaluation results from `reports/phase4/` (including `final_held_out_test_evaluation.json`, `calibration_report.json`, `threshold_policy_selected.json`, and `lightgbm_feature_importance.json`):
+`GET /model/evaluation` is read-only. It now serves the current A2 comparison from `reports/benchmarks/baselines.json`, model/training context from `reports/benchmarks/model_large_scale.json`, and density evidence from `reports/benchmarks/density_sweep.json`. The response also retains the former Phase 4 evaluation payload as explicitly archived historical context:
+
+- **Current A2 results:** realistic and structural-enriched batches, frozen v1 comparison (labeled pool, class-imbalanced), per-type recall, cost, and wider anchor-ID/date-block bootstrap confidence intervals.
+- **Caveats:** synthetic data, measured density limit, weaker structural recall, and test-batch chronology are shown on the page.
+- **Historical Phase 4 payload:** the following figures describe the former 600-candidate model and are not the current serving artifact.
 
 - **Model Specifications:** Model architecture (`Gradient Boosted Decision Trees (LightGBM)`), bundle path (`models/reconciliation_model.pkl`), feature count (22 engineered features), top predictive features by gain, and operational threshold policy boundaries (LOW = 0.50, HIGH = 0.85).
 - **Evaluation Dataset:** Held-out test set ($N=100$ candidate groups: 77 positive, 23 negative; 83 1:1, 11 1:N, 6 N:1) strictly isolated from model training and hyperparameter tuning.

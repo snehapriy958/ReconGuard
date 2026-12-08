@@ -55,7 +55,7 @@ function makeDecision(overrides: Partial<Decision> = {}): Decision {
     model_name: "lightgbm_v1",
     model_version: "v1",
     probability: { raw: 0.9, calibrated: 0.92 },
-    thresholds: { high: 0.85, low: 0.5 },
+    thresholds: { high: 0.90, low: 1 / 3 },
     decision: "HIGH_CONFIDENCE_MATCH",
     workflow_state: "AUTO_MATCHED",
     risk_flags: [],

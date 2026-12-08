@@ -32,18 +32,18 @@ export default function ModelEvaluationPage() {
               Model Evaluation
             </h1>
             <Badge variant="info" className="gap-1 font-mono text-[11px]">
-              Held-Out Test Set
+              A2 Benchmarks + Phase 4 History
             </Badge>
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            Offline model performance, calibration curve, and threshold policy evaluation on held-out test data.
+            Current A2 policy results and uncertainty, with the small Phase 4 evaluation retained as historical context.
           </p>
         </div>
 
         {state.status === "success" && (
           <div className="flex items-center gap-2">
             <Badge variant="neutral" className="text-xs">
-              Bundle: <span className="ml-1 font-mono">{state.data.model.bundle_file}</span>
+              Historical bundle: <span className="ml-1 font-mono">{state.data.model.bundle_file}</span>
             </Badge>
           </div>
         )}
@@ -52,8 +52,85 @@ export default function ModelEvaluationPage() {
       {state.status === "loading" && <LoadingState label="Loading model evaluation metrics…" />}
       {state.status === "error" && <ErrorState error={state.error} onRetry={state.refetch} />}
 
-      {state.status === "success" && <EvaluationContent data={state.data} />}
+      {state.status === "success" && state.data.benchmark_summary && (
+        <BenchmarkSummary data={state.data.benchmark_summary} />
+      )}
+      {state.status === "success" && (
+        <>
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            The details below are the archived Phase 4 evaluation of the previous artifact and its small labeled pool. The current A2 results are summarized above from the benchmark JSONs.
+          </div>
+          <EvaluationContent data={state.data} />
+        </>
+      )}
     </main>
+  );
+}
+
+function BenchmarkSummary({ data }: { data: NonNullable<import("@/lib/api-types").ModelEvaluationResponse["benchmark_summary"]> }) {
+  const names: Record<string, string> = { realistic: "Realistic", structural_enriched: "Structural enriched" };
+  return (
+    <section className="space-y-5" aria-label="Current A2 benchmark results">
+      <Card className="border-blue-200 bg-blue-50/30">
+        <CardHeader>
+          <CardTitle className="text-base">Current A2 policy: cost and held-out comparison</CardTitle>
+          <CardDescription>
+            A2 uses LOW={data.a2_thresholds.low.toFixed(3)} and HIGH={data.a2_thresholds.high.toFixed(2)}. Each interval is the wider 95% CI from {data.bootstrap_resamples.toLocaleString()} anchor-ID and date-block bootstrap resamples.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {Object.entries(data.datasets).map(([key, dataset]) => (
+            <div key={key} className="space-y-2">
+              <h3 className="text-sm font-semibold text-slate-900">
+                {names[key] ?? key} · seed {dataset.seed} · {dataset.candidate_groups.toLocaleString()} candidate groups · {dataset.source_records.toLocaleString()} source records
+              </h3>
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b bg-slate-50 text-slate-600">
+                    <tr>
+                      <th className="px-3 py-2">System</th><th className="px-3 py-2 text-right">Cost / 1,000 records (95% CI)</th>
+                      <th className="px-3 py-2 text-right">Precision</th><th className="px-3 py-2 text-right">Recall</th>
+                      <th className="px-3 py-2 text-right">F1</th><th className="px-3 py-2 text-right">Auto FP / review rate</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {([["Chosen A2", dataset.chosen_a2], [data.historical_v1_label, dataset.frozen_v1]] as const).map(([label, system]) => (
+                      <tr key={label}>
+                        <th className="px-3 py-2 font-medium text-slate-800">{label}</th>
+                        <td className="px-3 py-2 text-right font-mono">{system.cost_per_1000_source_records.toFixed(2)} ({system.cost_ci95[0].toFixed(2)}–{system.cost_ci95[1].toFixed(2)})</td>
+                        <td className="px-3 py-2 text-right font-mono">{system.precision.toFixed(4)} ({system.ci95.precision.headline_wider[0].toFixed(4)}–{system.ci95.precision.headline_wider[1].toFixed(4)})</td>
+                        <td className="px-3 py-2 text-right font-mono">{system.recall.toFixed(4)} ({system.ci95.recall.headline_wider[0].toFixed(4)}–{system.ci95.recall.headline_wider[1].toFixed(4)})</td>
+                        <td className="px-3 py-2 text-right font-mono">{system.f1.toFixed(4)} ({system.ci95.f1.headline_wider[0].toFixed(4)}–{system.ci95.f1.headline_wider[1].toFixed(4)})</td>
+                        <td className="px-3 py-2 text-right font-mono">{system.false_positives_auto} / {(system.review_rate * 100).toFixed(2)}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-slate-600">
+                A2 auto-match precision {dataset.chosen_a2.auto_match_precision.toFixed(4)}; one-sided 95% false-discovery upper bound { (dataset.chosen_a2.auto_match_fdr_upper_95_one_sided_clopper_pearson * 100).toFixed(2)}%.
+              </p>
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b bg-slate-50 text-slate-600"><tr><th className="px-3 py-2">Relationship type</th><th className="px-3 py-2 text-right">A2 positives</th><th className="px-3 py-2 text-right">A2 recall (wider 95% CI)</th><th className="px-3 py-2 text-right">v1 recall (wider 95% CI)</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {Object.entries(dataset.chosen_a2.per_relationship_type).map(([rel, item]) => {
+                      const prior = dataset.frozen_v1.per_relationship_type[rel];
+                      return <tr key={rel}><th className="px-3 py-2 font-medium">{rel.replaceAll("_", " ")}</th><td className="px-3 py-2 text-right">{item.positives}</td><td className="px-3 py-2 text-right font-mono">{item.recall.toFixed(4)} ({item.recall_ci95[0].toFixed(4)}–{item.recall_ci95[1].toFixed(4)})</td><td className="px-3 py-2 text-right font-mono">{prior.recall.toFixed(4)} ({prior.recall_ci95[0].toFixed(4)}–{prior.recall_ci95[1].toFixed(4)})</td></tr>;
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-slate-500">Source: {data.report}; model training context: {data.a2_report}. {data.test_protocol}</p>
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
+            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-900">Limits and interpretation</h3>
+            <ul className="list-disc space-y-1 pl-5 text-xs text-amber-950">{data.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}</ul>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 

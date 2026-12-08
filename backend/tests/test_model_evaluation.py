@@ -106,3 +106,19 @@ def test_f_response_schema_is_deterministic():
     res1 = client.get("/model/evaluation")
     res2 = client.get("/model/evaluation")
     assert res1.json() == res2.json()
+
+
+def test_g_current_a2_benchmarks_include_cis_and_required_caveats():
+    response = client.get("/model/evaluation")
+    assert response.status_code == 200
+    summary = response.json()["benchmark_summary"]
+    assert summary["report"] == "reports/benchmarks/baselines.json"
+    assert summary["historical_v1_label"] == "v1 (labeled pool, class-imbalanced)"
+    assert summary["a2_thresholds"] == {"low": 1 / 3, "high": 0.90}
+    realistic = summary["datasets"]["realistic"]
+    assert realistic["seed"] == 20261211
+    assert realistic["chosen_a2"]["ci95"]["recall"]["headline_wider"]
+    assert realistic["frozen_v1"]["cost_ci95"]
+    assert realistic["chosen_a2"]["per_relationship_type"]["one_to_many"]["recall_ci95"]
+    assert any("Synthetic data only" in item for item in summary["caveats"])
+    assert any("50 per record" in item for item in summary["caveats"])

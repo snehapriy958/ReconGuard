@@ -8,7 +8,7 @@ describe("ConfidenceCard", () => {
       <ConfidenceCard
         probability={{ raw: 0.99, calibrated: 0.71 }}
         decision="NEEDS_REVIEW"
-        thresholds={{ high: 0.85, low: 0.5 }}
+        thresholds={{ high: 0.90, low: 1 / 3 }}
       />
     );
     expect(screen.getByText("71%")).toBeInTheDocument();
@@ -19,7 +19,7 @@ describe("ConfidenceCard", () => {
       <ConfidenceCard
         probability={{ raw: 0.99, calibrated: 0.71 }}
         decision="NEEDS_REVIEW"
-        thresholds={{ high: 0.85, low: 0.5 }}
+        thresholds={{ high: 0.90, low: 1 / 3 }}
       />
     );
     expect(screen.getByText("71%")).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe("ConfidenceCard", () => {
       <ConfidenceCard
         probability={{ raw: 0.5, calibrated: 0.5 }}
         decision="LIKELY_NO_MATCH"
-        thresholds={{ high: 0.85, low: 0.5 }}
+        thresholds={{ high: 0.90, low: 1 / 3 }}
       />
     );
     expect(screen.queryByText(/STRUCTURAL_MATCH|ONE_TO_MANY|KNOWN_LOW/)).not.toBeInTheDocument();
@@ -47,7 +47,7 @@ describe("ConfidenceCard", () => {
       <ConfidenceCard
         probability={{ raw: 0.5, calibrated: 0.5 }}
         decision="LIKELY_NO_MATCH"
-        thresholds={{ high: 0.85, low: 0.5 }}
+        thresholds={{ high: 0.90, low: 1 / 3 }}
       />
     );
     expect(screen.getByText(/never modifies it/)).toBeInTheDocument();

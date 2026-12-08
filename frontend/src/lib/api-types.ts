@@ -323,6 +323,50 @@ export interface ModelEvaluationResponse {
   routing_policy_results?: RoutingPolicyResults;
   calibration: CalibrationInfo;
   notes: string[];
+  benchmark_summary?: {
+    report: string;
+    a2_report: string;
+    historical_v1_label: string;
+    test_protocol: string;
+    bootstrap_resamples: number;
+    headline_ci: string;
+    a2_thresholds: { low: number; high: number };
+    caveats: string[];
+    datasets: Record<string, {
+      seed: number;
+      candidate_groups: number;
+      source_records: number;
+      positives: number;
+      positive_rate: number;
+      chosen_a2: BenchmarkSystemSummary;
+      frozen_v1: BenchmarkSystemSummary;
+    }>;
+  };
+}
+
+export interface BenchmarkSystemSummary {
+  n_candidates: number;
+  positives: number;
+  negatives: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  ci95: Record<string, { headline_wider: number[] }>;
+  cost_per_1000_source_records: number;
+  cost_ci95: number[];
+  auto_match_precision: number;
+  false_positives_auto: number;
+  auto_match_fdr_upper_95_one_sided_clopper_pearson: number;
+  review_rate: number;
+  policy_outcomes: { HIGH: number; REVIEW: number; NO_MATCH: number };
+  per_relationship_type: Record<string, {
+    n_candidates: number;
+    positives: number;
+    recall: number;
+    recall_ci95: number[];
+    precision: number;
+    f1: number;
+  }>;
 }
 
 // ---------------- demo datasets ----------------

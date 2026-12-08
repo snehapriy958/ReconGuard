@@ -17,8 +17,8 @@ const mockEvaluationData: ModelEvaluationResponse = {
     features_count: 22,
     bundle_file: "models/reconciliation_model.pkl",
     threshold_policy: {
-      low_threshold: 0.5,
-      high_threshold: 0.85,
+      low_threshold: 1 / 3,
+      high_threshold: 0.90,
       fp_cost: 100,
       fn_cost: 10,
       review_cost: 1,
@@ -89,7 +89,7 @@ const mockEvaluationData: ModelEvaluationResponse = {
   },
   notes: [
     "Held-out test split of 100 candidate groups evaluated under deterministic ground truth.",
-    "Zero false positive rate achieved at default 0.85 auto-match threshold.",
+    "Archived Phase 4 threshold result; current A2 policy is reported from the benchmark JSON.",
   ],
 };
 
@@ -115,7 +115,7 @@ describe("ModelEvaluationPage", () => {
     render(<ModelEvaluationPage />);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Model Evaluation" })).toBeInTheDocument();
-    expect(screen.getByText("Held-Out Test Set")).toBeInTheDocument();
+    expect(screen.getByText("A2 Benchmarks + Phase 4 History")).toBeInTheDocument();
     expect(screen.getByText("models/reconciliation_model.pkl")).toBeInTheDocument();
   });
 
@@ -228,5 +228,64 @@ describe("ModelEvaluationPage", () => {
 
     const uploadLink = screen.getByRole("link", { name: /Upload New CSV Batch/i });
     expect(uploadLink).toHaveAttribute("href", "/upload");
+  });
+
+  it("13. Shows A2 baseline results, intervals, and caveats when supplied", async () => {
+    vi.mocked(getModelEvaluation).mockResolvedValue({
+      ...mockEvaluationData,
+      benchmark_summary: {
+        report: "reports/benchmarks/baselines.json",
+        a2_report: "reports/benchmarks/model_large_scale.json",
+        historical_v1_label: "v1 (labeled pool, class-imbalanced)",
+        test_protocol: "B2 independent test batches",
+        bootstrap_resamples: 1000,
+        headline_ci: "wider 95% CI",
+        a2_thresholds: { low: 1 / 3, high: 0.90 },
+        caveats: ["Synthetic data only", "Candidate load limit and low structural recall"],
+        datasets: {
+          realistic: {
+            seed: 20261211,
+            candidate_groups: 1000,
+            source_records: 200,
+            positives: 60,
+            positive_rate: 0.06,
+            chosen_a2: {
+              n_candidates: 1000, positives: 60, negatives: 940,
+              precision: 0.99, recall: 0.8, f1: 0.88,
+              ci95: { precision: { headline_wider: [0.96, 1] }, recall: { headline_wider: [0.7, 0.9] }, f1: { headline_wider: [0.82, 0.93] } },
+              cost_per_1000_source_records: 42.6, cost_ci95: [35.7, 50.2],
+              auto_match_precision: 0.99, false_positives_auto: 1,
+              auto_match_fdr_upper_95_one_sided_clopper_pearson: 0.04,
+              review_rate: 0.03, policy_outcomes: { HIGH: 49, REVIEW: 30, NO_MATCH: 921 },
+              per_relationship_type: {
+                one_to_one: { n_candidates: 500, positives: 50, recall: 0.98, recall_ci95: [0.94, 1], precision: 0.99, f1: 0.98 },
+                one_to_many: { n_candidates: 250, positives: 6, recall: 0.5, recall_ci95: [0.2, 0.8], precision: 0.9, f1: 0.64 },
+                many_to_one: { n_candidates: 250, positives: 4, recall: 0.5, recall_ci95: [0.1, 0.9], precision: 0.9, f1: 0.64 },
+              },
+            },
+            frozen_v1: {
+              n_candidates: 1000, positives: 60, negatives: 940,
+              precision: 0.98, recall: 0.75, f1: 0.85,
+              ci95: { precision: { headline_wider: [0.95, 1] }, recall: { headline_wider: [0.65, 0.85] }, f1: { headline_wider: [0.8, 0.9] } },
+              cost_per_1000_source_records: 59.7, cost_ci95: [51.6, 67.9],
+              auto_match_precision: 0.98, false_positives_auto: 2,
+              auto_match_fdr_upper_95_one_sided_clopper_pearson: 0.06,
+              review_rate: 0.04, policy_outcomes: { HIGH: 48, REVIEW: 40, NO_MATCH: 912 },
+              per_relationship_type: {
+                one_to_one: { n_candidates: 500, positives: 50, recall: 0.96, recall_ci95: [0.9, 1], precision: 0.98, f1: 0.97 },
+                one_to_many: { n_candidates: 250, positives: 6, recall: 0.4, recall_ci95: [0.1, 0.7], precision: 0.8, f1: 0.53 },
+                many_to_one: { n_candidates: 250, positives: 4, recall: 0.5, recall_ci95: [0.1, 0.9], precision: 0.8, f1: 0.62 },
+              },
+            },
+          },
+        },
+      },
+    });
+    render(<ModelEvaluationPage />);
+    expect(await screen.findByText("Current A2 policy: cost and held-out comparison")).toBeInTheDocument();
+    expect(screen.getByText(/Synthetic data only/)).toBeInTheDocument();
+    expect(screen.getByText(/v1 \(labeled pool, class-imbalanced\)/)).toBeInTheDocument();
+    expect(screen.getByText(/42\.60/)).toBeInTheDocument();
+    expect(screen.getByText(/0\.5000 \(0\.2000–0\.8000\)/)).toBeInTheDocument();
   });
 });

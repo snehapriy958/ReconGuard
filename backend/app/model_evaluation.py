@@ -1,6 +1,7 @@
 """Model evaluation service for ReconGuard.
 
-Reads static, precomputed held-out evaluation reports from reports/phase4/.
+Reads static, precomputed held-out evaluation reports and current benchmark
+reports. This service remains strictly read-only.
 This service is strictly READ-ONLY:
 - Does NOT trigger training
 - Does NOT execute inference or modify model artifacts
@@ -13,6 +14,8 @@ from typing import Any, Optional
 from fastapi import HTTPException
 
 REPORTS_DIR = Path(__file__).resolve().parent.parent.parent / "reports" / "phase4"
+BENCHMARKS_DIR = REPORTS_DIR.parent / "benchmarks"
+ROOT_DIR = REPORTS_DIR.parent.parent
 
 
 def _load_json(file_path: Path) -> Optional[Any]:
@@ -43,6 +46,7 @@ def get_model_evaluation_data() -> dict[str, Any]:
 
     calib_eval = _load_json(REPORTS_DIR / "calibration_report.json") or {}
     policy_eval = _load_json(REPORTS_DIR / "threshold_policy_selected.json") or {}
+    current_policy_config = _load_json(ROOT_DIR / "configs" / "threshold_policy.json") or {}
     importance_eval = _load_json(REPORTS_DIR / "lightgbm_feature_importance.json") or []
     label_assembly = _load_json(REPORTS_DIR / "unified_label_assembly_report.json") or {}
 
@@ -71,7 +75,7 @@ def get_model_evaluation_data() -> dict[str, Any]:
 
     dataset_info = label_assembly.get("test", {})
 
-    return {
+    response = {
         "model": {
             "name": "LightGBM Classifier (Calibrated)",
             "model_type": "lightgbm",
@@ -79,8 +83,8 @@ def get_model_evaluation_data() -> dict[str, Any]:
             "features_count": len(importance_eval) if isinstance(importance_eval, list) else 22,
             "bundle_file": "models/reconlens_phase4_final.joblib",
             "threshold_policy": {
-                "low_threshold": selected_policy.get("low", 0.5),
-                "high_threshold": selected_policy.get("high", 0.85),
+                "low_threshold": selected_policy.get("low", current_policy_config.get("low_threshold")),
+                "high_threshold": selected_policy.get("high", current_policy_config.get("high_threshold")),
                 "fp_cost": cost_assumptions.get("FP_COST", 10),
                 "fn_cost": cost_assumptions.get("FN_COST", 3),
                 "review_cost": cost_assumptions.get("REVIEW_COST", 1),
@@ -135,3 +139,60 @@ def get_model_evaluation_data() -> dict[str, Any]:
             "Comparison: Phase 4 unified test set (100 rows) is not directly comparable to Phase 3 pairwise-only test set (83 rows) due to the addition of complex multi-record groups."
         ],
     }
+    baseline = _load_json(BENCHMARKS_DIR / "baselines.json") or {}
+    large_scale = _load_json(BENCHMARKS_DIR / "model_large_scale.json") or {}
+    density = _load_json(BENCHMARKS_DIR / "density_sweep.json") or {}
+    if not baseline or not large_scale or not density:
+        raise HTTPException(status_code=404, detail="Current A2 benchmark reports are missing from reports/benchmarks/")
+
+    def system_summary(dataset_key: str, system_key: str) -> dict[str, Any]:
+        result = baseline["datasets"][dataset_key]["systems"][system_key]
+        overall = result["overall"]
+        policy = result["policy"]
+        metrics = {key: overall[key] for key in ("n_candidates", "positives", "negatives", "precision", "recall", "f1", "ci95")}
+        metrics["cost_per_1000_source_records"] = overall["cost_per_1000_source_records"]
+        metrics["cost_ci95"] = overall["ci95"]["cost_per_1000_source_records"]["headline_wider"]
+        metrics["auto_match_precision"] = overall["auto_match_precision"]
+        metrics["false_positives_auto"] = overall["false_positives_auto"]
+        metrics["auto_match_fdr_upper_95_one_sided_clopper_pearson"] = overall[
+            "auto_match_fdr_upper_95_one_sided_clopper_pearson"]
+        metrics["review_rate"] = overall["review_rate"]
+        metrics["policy_outcomes"] = policy["outcomes"]
+        metrics["per_relationship_type"] = {
+            rel: {"n_candidates": item["n_candidates"], "positives": item["positives"],
+                  "recall": item["recall"], "recall_ci95": item["ci95"]["recall"]["headline_wider"],
+                  "precision": item["precision"], "f1": item["f1"]}
+            for rel, item in result["by_relationship_type"].items()
+        }
+        return metrics
+
+    datasets = {}
+    a2_policy = baseline["datasets"]["realistic"]["systems"]["chosen_a2"]["config"]
+    for dataset_key in ("realistic", "structural_enriched"):
+        current = baseline["datasets"][dataset_key]
+        datasets[dataset_key] = {
+            "seed": current["seed"], "candidate_groups": current["candidate_groups"],
+            "source_records": current["source_records"], "positives": current["positives"],
+            "positive_rate": current["positive_rate"],
+            "chosen_a2": system_summary(dataset_key, "chosen_a2"),
+            "frozen_v1": system_summary(dataset_key, "frozen_v1"),
+        }
+    crossing = density.get("interpolated_candidate_load_crossings", {}).get("50", {})
+    response["benchmark_summary"] = {
+        "report": "reports/benchmarks/baselines.json",
+        "a2_report": "reports/benchmarks/model_large_scale.json",
+        "historical_v1_label": large_scale.get("historical_v1_label", "v1 (labeled pool, class-imbalanced)"),
+        "test_protocol": baseline.get("test_batch_statement", ""),
+        "bootstrap_resamples": baseline.get("methodology", {}).get("bootstrap_resamples", 1000),
+        "headline_ci": baseline.get("methodology", {}).get("headline_ci", "wider 95% interval"),
+        "a2_thresholds": {"low": a2_policy["low"], "high": a2_policy["high"]},
+        "datasets": datasets,
+        "caveats": [
+            "Synthetic data only; results do not establish performance on real customer distributions.",
+            f"On this host, candidate load stays under 50 per record up to about {crossing.get('records_per_window')} records per 4-day window (interpolated density sweep).",
+            "Structural recall is lower than 1:1 recall; inspect the per-type intervals before enabling unattended structural matching.",
+            "The displayed frozen v1 is labeled pool, class-imbalanced; its comparison is not a like-for-like training prior.",
+            "The first A2 test batches informed threshold diagnosis. Current baseline comparison values use the later B2 test batches listed above.",
+        ],
+    }
+    return response
