@@ -36,6 +36,13 @@ Run the benchmark from the repository root with:
 .venv/Scripts/python benchmarks/data_and_blocking.py --sizes 5000,20000 --seed 42 --noise-level 1.0 --structural-share 0.99
 ```
 
+For constant-density date scaling, use `--records-per-day 3` (and omit
+`--structural-share` to use the realistic default of 0.14), for example:
+
+```powershell
+.venv/Scripts/python benchmarks/data_and_blocking.py --sizes 1000,2000,4000,8000 --seed 42 --records-per-day 3
+```
+
 The stress distribution's `structural_share` is split one-third to 1:N and
 two-thirds to N:1 source transactions; it is intentionally not a claim about
 real-world class prevalence. The default generator invocation (or `--n 600`)

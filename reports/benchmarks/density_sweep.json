@@ -1,0 +1,159 @@
+{
+  "seed": 42,
+  "span_days": 180,
+  "structural_share": 0.14,
+  "timeout_seconds_per_density": 180,
+  "candidate_caps_or_drops": false,
+  "target_window_volume_to_n_transactions_rule": "target \u00d7 45; each side has approximately one source record per transaction across 180 days",
+  "results": [
+    {
+      "n": 2250,
+      "generation": {
+        "n_ground_truth_txns": 2250,
+        "n_ledger_records": 2250,
+        "n_settlement_records": 2311,
+        "structural_type_counts": {
+          "one_to_one": 1961,
+          "batched_settlement": 189,
+          "split_settlement": 100
+        },
+        "split_counts": {
+          "train": 1238,
+          "test": 562,
+          "calibration": 225,
+          "val": 225
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 197,
+            "batched_settlement": 17,
+            "split_settlement": 11
+          },
+          "test": {
+            "one_to_one": 491,
+            "batched_settlement": 45,
+            "split_settlement": 26
+          },
+          "train": {
+            "one_to_one": 1074,
+            "batched_settlement": 110,
+            "split_settlement": 54
+          },
+          "val": {
+            "one_to_one": 199,
+            "batched_settlement": 17,
+            "split_settlement": 9
+          }
+        }
+      },
+      "records": {
+        "ledger": 2250,
+        "settlement": 2311
+      },
+      "four_day_window_source_records": {
+        "many_to_one": {
+          "targets": 2311,
+          "mean": 63.2601,
+          "p50": 63.0,
+          "p95": 80.5,
+          "max": 91
+        },
+        "one_to_many": {
+          "targets": 2250,
+          "mean": 64.9751,
+          "p50": 66.0,
+          "p95": 82.0,
+          "max": 89
+        }
+      },
+      "v2_candidates": 1497071,
+      "candidates_per_record": {
+        "candidate_count": 1497071,
+        "max_candidates_per_record": 7799,
+        "mean_candidates_per_record_including_zero": 1279.640649,
+        "mean_candidates_per_record_ci95": [
+          1261.988736,
+          1299.952521
+        ],
+        "mean_candidates_per_record_n": 4561,
+        "mean_candidates_per_record_bootstrap_resamples": 1000,
+        "records_with_at_least_one_candidate": 4561
+      },
+      "v2_runtime_seconds": 97.902236,
+      "peak_working_set_mb": 744.664,
+      "above_50_candidates_per_record": true,
+      "above_200_candidates_per_record": true,
+      "target_four_day_records": 50
+    },
+    {
+      "target_four_day_records": 100,
+      "n": 4500,
+      "timed_out": true,
+      "timeout_seconds": 180,
+      "partial_metadata": {
+        "n": 4500,
+        "generation": {
+          "n_ground_truth_txns": 4500,
+          "n_ledger_records": 4500,
+          "n_settlement_records": 4592,
+          "structural_type_counts": {
+            "one_to_one": 3896,
+            "batched_settlement": 400,
+            "split_settlement": 204
+          },
+          "split_counts": {
+            "train": 2475,
+            "test": 1125,
+            "calibration": 450,
+            "val": 450
+          },
+          "split_by_structural_type": {
+            "calibration": {
+              "one_to_one": 383,
+              "batched_settlement": 43,
+              "split_settlement": 24
+            },
+            "test": {
+              "one_to_one": 971,
+              "batched_settlement": 96,
+              "split_settlement": 58
+            },
+            "train": {
+              "one_to_one": 2140,
+              "batched_settlement": 227,
+              "split_settlement": 108
+            },
+            "val": {
+              "one_to_one": 402,
+              "batched_settlement": 34,
+              "split_settlement": 14
+            }
+          }
+        },
+        "records": {
+          "ledger": 4500,
+          "settlement": 4592
+        },
+        "four_day_window_source_records": {
+          "many_to_one": {
+            "targets": 4592,
+            "mean": 124.5599,
+            "p50": 126.0,
+            "p95": 145.0,
+            "max": 164
+          },
+          "one_to_many": {
+            "targets": 4500,
+            "mean": 127.1064,
+            "p50": 128.0,
+            "p95": 148.0,
+            "max": 174
+          }
+        }
+      },
+      "last_stage_marker": "V2_STARTED",
+      "log": "C:\\Developers\\Sneha\\Projects\\ReconGuard\\logs\\density_sweep_target100_seed42.log"
+    }
+  ],
+  "stopped_at_timeout": 100
+}

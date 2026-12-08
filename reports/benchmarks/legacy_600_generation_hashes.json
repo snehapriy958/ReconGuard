@@ -1,0 +1,43 @@
+{
+  "transactions": 600,
+  "seed": 42,
+  "all_files_byte_identical": true,
+  "files": [
+    {
+      "file": "_generation_summary.json",
+      "expected_sha256": "aa5bd9d1f6099c32ae8b2f884e9d8839bfedc1b9323154c1dfd30bf2f02122f2",
+      "regenerated_sha256": "aa5bd9d1f6099c32ae8b2f884e9d8839bfedc1b9323154c1dfd30bf2f02122f2",
+      "byte_identical": true
+    },
+    {
+      "file": "_hidden_ledger_truth.csv",
+      "expected_sha256": "5edbf3b4c92c7557fb17bfe4fea9eb601a6e2160e09d689e58182fe1865d703d",
+      "regenerated_sha256": "5edbf3b4c92c7557fb17bfe4fea9eb601a6e2160e09d689e58182fe1865d703d",
+      "byte_identical": true
+    },
+    {
+      "file": "_hidden_match_map.json",
+      "expected_sha256": "26ef46f69deb5431606c998015dd6f775aa86e24d5b83959a532b825ab871c2e",
+      "regenerated_sha256": "26ef46f69deb5431606c998015dd6f775aa86e24d5b83959a532b825ab871c2e",
+      "byte_identical": true
+    },
+    {
+      "file": "_hidden_settlement_truth.csv",
+      "expected_sha256": "670402406b319db5030cf466c85c78acc9a94cddcc2399949f34f494bc32f73f",
+      "regenerated_sha256": "670402406b319db5030cf466c85c78acc9a94cddcc2399949f34f494bc32f73f",
+      "byte_identical": true
+    },
+    {
+      "file": "ledger.csv",
+      "expected_sha256": "a144dc274cfb8b7413fab3031b26eb81ac2347e09a1cf925762c33cebfae7cd0",
+      "regenerated_sha256": "a144dc274cfb8b7413fab3031b26eb81ac2347e09a1cf925762c33cebfae7cd0",
+      "byte_identical": true
+    },
+    {
+      "file": "settlement.csv",
+      "expected_sha256": "c6b57fb9ea870817b769008612dd74fc2d331cf627cd2fad40d8b7fdc6abe306",
+      "regenerated_sha256": "c6b57fb9ea870817b769008612dd74fc2d331cf627cd2fad40d8b7fdc6abe306",
+      "byte_identical": true
+    }
+  ]
+}

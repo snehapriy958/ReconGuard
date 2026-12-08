@@ -155,17 +155,29 @@ def _corrupt_date(rng: random.Random, base_date: datetime, is_settlement: bool) 
     return (base_date + timedelta(days=lag_days)).date().isoformat()
 
 
+def _write_csv(df: pd.DataFrame, path: Path) -> None:
+    # Explicit newline handling keeps legacy generated artifacts byte-stable
+    # across Windows and Unix hosts.
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        df.to_csv(handle, index=False, lineterminator="\n")
+
+
 def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float = 1.0,
-             structural_share: float | None = None) -> None:
+             structural_share: float | None = None, records_per_day: int | None = None) -> None:
     rng = random.Random(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     ground_truth: list[GroundTruthTxn] = []
     base_date = datetime(2026, 1, 1)
+    if records_per_day is not None and records_per_day <= 0:
+        raise ValueError("records_per_day must be a positive integer")
+    date_span_days = 180 if records_per_day is None else max(1, (n_transactions + records_per_day - 1) // records_per_day)
 
     # --- 1. Generate ground truth, assign structural type + split up front ---
     # Split proportions at the ground-truth level (leakage-safe).
-    legacy_protocol = structural_share is None
+    legacy_protocol = structural_share is None and records_per_day is None
+    if not legacy_protocol and structural_share is None:
+        structural_share = 0.14
     if legacy_protocol:
         split_choices = (["train"] * 70) + (["val"] * 15) + (["test"] * 15)
     else:
@@ -180,7 +192,7 @@ def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float =
         txn_id = f"GT-{i:06d}"
         vendor = rng.choice(VENDORS)
         amount = round(rng.uniform(150, 250000), 2)
-        date = base_date + timedelta(days=rng.randrange(0, 180))
+        date = base_date + timedelta(days=rng.randrange(0, date_span_days))
         ref_id = _make_ref_id(rng)
         split = rng.choice(split_choices) if legacy_protocol else split_choices[i]
 
@@ -420,13 +432,13 @@ def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float =
     public_cols_ledger = [c for c in ledger_df.columns if not c.startswith("_")]
     public_cols_settlement = [c for c in settlement_df.columns if not c.startswith("_")]
 
-    ledger_df[public_cols_ledger].to_csv(out_dir / "ledger.csv", index=False)
-    settlement_df[public_cols_settlement].to_csv(out_dir / "settlement.csv", index=False)
+    _write_csv(ledger_df[public_cols_ledger], out_dir / "ledger.csv")
+    _write_csv(settlement_df[public_cols_settlement], out_dir / "settlement.csv")
 
     # Hidden files: for evaluation ONLY, never fed to feature extraction or model.
-    ledger_df[["ledger_id", "_gt_txn_id", "_split"]].to_csv(out_dir / "_hidden_ledger_truth.csv", index=False)
-    settlement_df[["settlement_id", "_gt_txn_id", "_split"]].to_csv(out_dir / "_hidden_settlement_truth.csv", index=False)
-    with open(out_dir / "_hidden_match_map.json", "w") as f:
+    _write_csv(ledger_df[["ledger_id", "_gt_txn_id", "_split"]], out_dir / "_hidden_ledger_truth.csv")
+    _write_csv(settlement_df[["settlement_id", "_gt_txn_id", "_split"]], out_dir / "_hidden_settlement_truth.csv")
+    with open(out_dir / "_hidden_match_map.json", "w", encoding="utf-8", newline="") as f:
         json.dump(match_map, f, indent=2)
 
     # Summary for sanity-checking the generator itself.
@@ -436,12 +448,13 @@ def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float =
         "n_settlement_records": len(settlement_rows),
         "structural_type_counts": pd.Series([g.structural_type for g in ground_truth]).value_counts().to_dict(),
         "split_counts": pd.Series([g.split for g in ground_truth]).value_counts().to_dict(),
-        "split_by_structural_type": {
+    }
+    if not legacy_protocol:
+        summary["split_by_structural_type"] = {
             split: pd.Series([g.structural_type for g in ground_truth if g.split == split]).value_counts().to_dict()
             for split in sorted({g.split for g in ground_truth})
-        },
-    }
-    with open(out_dir / "_generation_summary.json", "w") as f:
+        }
+    with open(out_dir / "_generation_summary.json", "w", encoding="utf-8", newline="") as f:
         json.dump(summary, f, indent=2)
 
     print(json.dumps(summary, indent=2))
@@ -454,6 +467,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--noise-level", type=float, default=1.0, help="Corruption intensity multiplier in [0, 1].")
     parser.add_argument("--structural-share", type=float, default=None, help="Fraction of ground truth assigned to structural 1:N and N:1 cases; enables four-split mode.")
+    parser.add_argument("--records-per-day", type=int, default=None, help="Scale the date span to keep ground-truth transactions per day approximately constant; enables four-split mode.")
     parser.add_argument("--out", type=str, default="../../data/raw")
     args = parser.parse_args()
     if args.n is not None and args.n_transactions is not None:
@@ -461,11 +475,11 @@ def main():
     n = args.n_transactions if args.n_transactions is not None else (args.n if args.n is not None else 600)
     if not 0.0 <= args.noise_level <= 1.0:
         parser.error("--noise-level must be between 0 and 1")
-    scaled_mode = args.n_transactions is not None or args.structural_share is not None
-    share = args.structural_share if scaled_mode else None
-    if scaled_mode and share is None:
-        parser.error("--structural-share is required with --n-transactions")
-    generate(n, args.seed, Path(__file__).parent / args.out, args.noise_level, share)
+    scaled_mode = args.n_transactions is not None or args.structural_share is not None or args.records_per_day is not None
+    share = (args.structural_share if args.structural_share is not None else 0.14) if scaled_mode else None
+    if args.records_per_day is not None and args.records_per_day <= 0:
+        parser.error("--records-per-day must be a positive integer")
+    generate(n, args.seed, Path(__file__).parent / args.out, args.noise_level, share, args.records_per_day)
 
 
 if __name__ == "__main__":

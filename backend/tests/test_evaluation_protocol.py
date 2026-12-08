@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 from pathlib import Path
 
 from ml.candidate_generation.blocking_v2 import generate_structural_candidates
@@ -22,6 +23,7 @@ def _candidate_group_set(candidates):
     return {(tuple(sorted(c.ledger_ids)), tuple(sorted(c.settlement_ids))) for c in candidates}
 
 
+@pytest.mark.slow
 def test_indexed_v2_matches_reference_on_600_1000_and_2000(tmp_path):
     root = Path(__file__).resolve().parents[2]
     original = root / 'data' / 'raw'

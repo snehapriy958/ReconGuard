@@ -125,6 +125,7 @@ def test_f_metadata_matches_actual_record_counts():
 
 # ---------------- Execution & Pipeline Integration Tests ----------------
 
+@pytest.mark.slow
 def test_g_process_clean_settlement_scenario(client, db):
     res = client.post("/demo-datasets/clean-settlement/process")
     assert res.status_code == 200
