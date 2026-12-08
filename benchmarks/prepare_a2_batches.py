@@ -88,7 +88,7 @@ def worker(args: argparse.Namespace) -> dict:
     from ml.features import embeddings, group_extractor
     from ml.features.group_extractor import build_all_candidate_groups, extract_group_features
 
-    data_dir = Path(args.data_dir)
+    data_dir = Path(args.data_dir).resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
     generate(args.size, args.seed, data_dir, 1.0, args.share, args.records_per_day,
              independent_split=args.split, id_offset=args.id_offset)

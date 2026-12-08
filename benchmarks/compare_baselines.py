@@ -21,6 +21,7 @@ from sklearn.preprocessing import StandardScaler
 ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT))
 from ml.features.normalize import normalize_vendor
 from ml.features.reference import is_missing_reference, normalize_reference
+from workload_ci import bootstrap_workloads
 
 N_BOOT=1000; FP_COST=10; FN_COST=3; REVIEW_COST=1
 LOW_A2=1/3; HIGH_A2=.90; V1_HIGH=.85; V1_LOW=.50
@@ -122,25 +123,6 @@ def workload_bootstrap(highs,reviews,ys,frames,anchor_idx,block_idx,n_anchor,n_b
                 draws[s].append(len(pending-resolved)/max(records,1))
         out[name]={s:safe_ci(draws[s]) for s in SYSTEM_ORDER}
     return out
-
-def workload_incidence(frame, highs, reviews, y, anchor_idx, block_idx):
-    """Build a compact candidate-to-record incidence map for vectorized bootstrap workloads."""
-    record_ids=[]
-    candidate_ids=[]
-    lookup={}
-    for i,row in enumerate(frame.itertuples()):
-        ids=set(str(row.ledger_public_id).split('|')) | set(str(row.settlement_public_id).split('|'))
-        for record_id in ids:
-            j=lookup.setdefault(record_id,len(lookup))
-            record_ids.append(j); candidate_ids.append(i)
-    return np.asarray(record_ids,dtype=np.int32),np.asarray(candidate_ids,dtype=np.int32),len(lookup)
-
-def workload_draw(included, high, review, y, rec_idx, cand_idx, record_count):
-    resolved=np.zeros(record_count,dtype=bool); pending=np.zeros(record_count,dtype=bool)
-    cand_high=high & included; cand_pending=(review | ((y==1)&~high&~review)) & included
-    np.logical_or.at(resolved,rec_idx,cand_high[cand_idx])
-    np.logical_or.at(pending,rec_idx,cand_pending[cand_idx])
-    return int(np.count_nonzero(pending & ~resolved))
 
 def paired_bootstrap(y,a2_high,a2_review,base_high,base_review,anchor_idx,block_idx,n_anchor,n_block,records,seed):
     result={}; rng=np.random.default_rng(seed)
@@ -346,34 +328,40 @@ def main():
             if name=='chosen_a2': continue
             base_high,base_review=highs[name],reviews[name]
             paired[name]=paired_bootstrap(y,a2_high,a2_review,base_high,base_review,anchor_idx,blocks,n_anchor,n_block,records,seed+100+offset)
-        # Paired unique-record workload differences and reductions against rule/exact baselines.
-        workload_comparison={}
+        # Workload bootstrap samples both candidate anchors and the corresponding
+        # source-record population, with shared multiplicities across systems.
         point_wl={s:outputs[s]['policy']['manual_workload']['rate'] for s in SYSTEM_ORDER}
-        rec_idx,cand_idx,incidence_record_count=workload_incidence(test,highs,reviews,y,anchor_idx,blocks)
-        for baseline in ('rule_based','exact_reference_join'):
+        ledger_truth=pd.read_csv(ngroot/'_hidden_ledger_truth.csv').set_index('ledger_id')['_gt_txn_id'].astype(str).to_dict()
+        settlement_truth=pd.read_csv(ngroot/'_hidden_settlement_truth.csv').set_index('settlement_id')['_gt_txn_id'].astype(str).to_dict()
+        source_ids=list(ledger.ledger_id.astype(str))+list(settlement.settlement_id.astype(str))
+        record_gt=[[x for x in (ledger_truth.get(r,'') if r in ledger_truth else settlement_truth.get(r,'')).split('|') if x] for r in source_ids]
+        if any(not row for row in record_gt): raise RuntimeError('source record lacks ground-truth cluster membership')
+        record_dates=list(pd.to_datetime(ledger.txn_date))+list(pd.to_datetime(settlement.txn_date))
+        min_record_date=min(record_dates)
+        record_date_blocks=[str((date-min_record_date).days//14) for date in record_dates]
+        candidate_date_blocks=[str(int((date-min_record_date).days//14)) for date in dates]
+        workload_result=bootstrap_workloads(test,{s:(highs[s],reviews[s]) for s in SYSTEM_ORDER},y,
+          source_ids,record_gt,test.anchor_transaction_id.astype(str).tolist(),record_date_blocks,
+          candidate_date_blocks,point_wl,resamples=N_BOOT,seed=seed+900)
+        for s in SYSTEM_ORDER:
+            outputs[s]['policy']['manual_workload']['ci95']=workload_result['system_rate_ci95'][s]
+        workload_comparison={}
+        for baseline in SYSTEM_ORDER:
+            if baseline=='chosen_a2': continue
             point_abs=point_wl[baseline]-point_wl['chosen_a2']; denom=point_wl[baseline]
-            # Paired bootstrap reductions use vectorized record incidence to avoid Python set scans.
-            rng=np.random.default_rng(seed+600+len(baseline)); anchor_diff=[]; block_diff=[]
-            # Recreate each paired replicate as deterministic paired collection in a dedicated compact pass.
-            for unit_name,n_units,index,dest in (('anchor',n_anchor,anchor_idx,anchor_diff),('block',n_block,blocks,block_diff)):
-                rr=np.random.default_rng(seed+700+len(baseline)+(0 if unit_name=='anchor' else 1000))
-                for _ in range(N_BOOT):
-                    mult=np.bincount(rr.integers(0,n_units,size=n_units),minlength=n_units); inc=mult[index]>0
-                    base_count=workload_draw(inc,highs[baseline],reviews[baseline],y,rec_idx,cand_idx,incidence_record_count)
-                    a2_count=workload_draw(inc,highs['chosen_a2'],reviews['chosen_a2'],y,rec_idx,cand_idx,incidence_record_count)
-                    dest.append((base_count-a2_count)/max(records,1))
-            aci=safe_ci(anchor_diff); bci=safe_ci(block_diff); wide=[min(aci[0],bci[0]),max(aci[1],bci[1])]
-            reduction_draws=[]
-            # Relative reduction is computed per bootstrap replicate with a zero-denominator guard.
-            for d in (anchor_diff+block_diff):
-                if point_wl[baseline]>0: reduction_draws.append(d/point_wl[baseline])
+            absolute=workload_result['baseline_minus_a2_absolute_reduction_ci95'][baseline]
+            relative=workload_result['baseline_minus_a2_relative_reduction_ci95'][baseline]
+            anchor=absolute['anchor_transaction']['interval']; block=absolute['14_day_block']['interval']
+            wide=[min(anchor[0],block[0]),max(anchor[1],block[1])]
             workload_comparison[baseline]={'baseline_manual_workload_rate':point_wl[baseline],
-              'chosen_a2_manual_workload_rate':point_wl['chosen_a2'],'absolute_reduction':point_abs,
-              'absolute_reduction_ci95':{'anchor_transaction':aci,'14_day_block':bci,'headline_wider':wide},
-              'relative_reduction_vs_baseline':point_abs/denom if denom else None,
-              'relative_reduction_ci95_from_paired_absolute_draws':safe_ci(reduction_draws) if reduction_draws else None,
+              'chosen_a2_manual_workload_rate':point_wl['chosen_a2'],'absolute_reduction_pp':point_abs*100,
+              'absolute_reduction_rate':point_abs,'absolute_reduction_ci95':{
+                'anchor_transaction':anchor,'14_day_block':block,'headline_wider':wide},
+              'relative_reduction_fraction':point_abs/denom if denom else None,
+              'relative_reduction_percent':100*point_abs/denom if denom else None,
+              'relative_reduction_ci95':relative,
               'not_significant_if_absolute_ci_includes_zero':bool(wide[0]<=0<=wide[1]),
-              'assumption':'Baseline and A2 use same candidate batch; workload includes review records plus missed-positive no-match records, de-duplicated by source ID after high precedence.'}
+              'assumption':'Baseline and A2 use the same candidate batch. Each bootstrap draws a shared set of anchor IDs or 14-day bands, includes only source records in those sampled units, deduplicates records after HIGH > REVIEW > NO_MATCH precedence, and divides by the source-record count in that same draw.'}
         # Clean test threshold sensitivity is descriptive and never feeds policy selection.
         sensitivity={'uses_test_labels_descriptively_only':True,'selection_split':'validation','high_sweep_low_fixed':LOW_A2,
           'low_sweep_high_fixed':HIGH_A2,'costs':[]}
@@ -392,6 +380,7 @@ def main():
             'calibration_candidates':len(cal),'calibration_positives':int(cal.label.sum()),'feature_count':len(feature_cols),
             'class_weight':None,'random_state':42,'solver':'lbfgs','max_iter':2000},
           'systems':outputs,'paired_differences_a2_minus_baseline':paired,
+          'manual_workload_bootstrap':workload_result,
           'manual_workload_comparison':workload_comparison,'threshold_sensitivity':sensitivity,
           'chosen_a2_fp_rows_by_type':{t:[r for r in outputs['chosen_a2']['chosen_a2_auto_false_positive_rows'] if r['relationship_type']==t] for t in TYPES}}
     out=ROOT/'reports/benchmarks/baselines.json'; out.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
