@@ -5,6 +5,7 @@
   "datasets": {
     "realistic": {
       "validation_n": 45914,
+      "source_records": 6060,
       "positives": 2828,
       "negatives": 43086,
       "selected_thresholds": {
@@ -17,7 +18,8 @@
         "cost_per_1000_candidates": 34.69529990852464,
         "auto_match_rate": 0.050028313804068476,
         "review_rate": 0.0,
-        "auto_match_precision": 1.0
+        "auto_match_precision": 1.0,
+        "cost_per_1000_source_records": 262.8712871287129
       },
       "selected_grid_count": 23,
       "searched_pair_count": 276,
@@ -112,7 +114,8 @@
             "cost_per_1000_candidates": 34.69529990852464,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.0,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 262.8712871287129
           },
           {
             "high": 0.9996519379255585,
@@ -123,7 +126,8 @@
             "cost_per_1000_candidates": 68.36694690072746,
             "auto_match_rate": 0.01635666681186566,
             "review_rate": 0.03367164699220281,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 517.986798679868
           },
           {
             "high": 1.0,
@@ -134,7 +138,8 @@
             "cost_per_1000_candidates": 84.7236137125931,
             "auto_match_rate": 0.0,
             "review_rate": 0.050028313804068476,
-            "auto_match_precision": 0.0
+            "auto_match_precision": 0.0,
+            "cost_per_1000_source_records": 641.914191419142
           }
         ],
         "vary_low": [
@@ -147,7 +152,8 @@
             "cost_per_1000_candidates": 949.9716861959315,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.9499716861959315,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 7197.524752475248
           },
           {
             "low": 2.0150692906603305e-05,
@@ -158,7 +164,8 @@
             "cost_per_1000_candidates": 949.9716861959315,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.9499716861959315,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 7197.524752475248
           },
           {
             "low": 2.418275182696875e-05,
@@ -169,7 +176,8 @@
             "cost_per_1000_candidates": 947.8154811168706,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.9478154811168706,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 7181.188118811881
           },
           {
             "low": 2.459242568790433e-05,
@@ -180,7 +188,8 @@
             "cost_per_1000_candidates": 877.030970945681,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.877030970945681,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 6644.884488448845
           },
           {
             "low": 2.5312449765273582e-05,
@@ -191,7 +200,8 @@
             "cost_per_1000_candidates": 808.2284270592847,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.8082284270592848,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 6123.597359735973
           },
           {
             "low": 2.574126105960985e-05,
@@ -202,7 +212,8 @@
             "cost_per_1000_candidates": 753.2125277693078,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.7532125277693078,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 5706.765676567657
           },
           {
             "low": 2.7314767705502525e-05,
@@ -213,7 +224,8 @@
             "cost_per_1000_candidates": 700.3963932569587,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.7003963932569587,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 5306.600660066007
           },
           {
             "low": 2.8865519028250892e-05,
@@ -224,7 +236,8 @@
             "cost_per_1000_candidates": 650.6512174935749,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.6506512174935749,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 4929.702970297029
           },
           {
             "low": 3.167909737606301e-05,
@@ -235,7 +248,8 @@
             "cost_per_1000_candidates": 600.9496014287581,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.6009496014287581,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 4553.135313531353
           },
           {
             "low": 3.2955062690743254e-05,
@@ -246,7 +260,8 @@
             "cost_per_1000_candidates": 550.1589928997691,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.5501589928997691,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 4168.316831683168
           },
           {
             "low": 3.8979211046792185e-05,
@@ -257,7 +272,8 @@
             "cost_per_1000_candidates": 500.13067909570066,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.5001306790957006,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 3789.273927392739
           },
           {
             "low": 4.551261140956325e-05,
@@ -268,7 +284,8 @@
             "cost_per_1000_candidates": 450.03702574378184,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.45003702574378185,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 3409.7359735973596
           },
           {
             "low": 5.446594251432659e-05,
@@ -279,7 +296,8 @@
             "cost_per_1000_candidates": 399.9651522411465,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.3999651522411465,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 3030.3630363036305
           },
           {
             "low": 6.421234078707563e-05,
@@ -290,7 +308,8 @@
             "cost_per_1000_candidates": 349.9803981356449,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.3499803981356449,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 2651.6501650165014
           },
           {
             "low": 7.730869773193745e-05,
@@ -301,7 +320,8 @@
             "cost_per_1000_candidates": 299.99564403014335,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.29999564403014334,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 2272.937293729373
           },
           {
             "low": 9.447575748199994e-05,
@@ -312,7 +332,8 @@
             "cost_per_1000_candidates": 249.96733022607484,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.24996733022607484,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 1893.8943894389438
           },
           {
             "low": 0.0001207365086386346,
@@ -323,7 +344,8 @@
             "cost_per_1000_candidates": 199.98257612057324,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.19998257612057324,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 1515.1815181518152
           },
           {
             "low": 0.00017210067409049873,
@@ -334,7 +356,8 @@
             "cost_per_1000_candidates": 149.97604216578821,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.14997604216578822,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 1136.3036303630363
           },
           {
             "low": 0.00035974315005647824,
@@ -345,7 +368,8 @@
             "cost_per_1000_candidates": 99.96950821100319,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.09996950821100319,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 757.4257425742575
           },
           {
             "low": 0.0018932736272148714,
@@ -356,7 +380,8 @@
             "cost_per_1000_candidates": 49.984754105501594,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.04998475410550159,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 378.71287128712873
           },
           {
             "low": 0.9973324901216208,
@@ -367,7 +392,8 @@
             "cost_per_1000_candidates": 34.69529990852464,
             "auto_match_rate": 0.050028313804068476,
             "review_rate": 0.0,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 262.8712871287129
           },
           {
             "low": 0.9996519379255585,
@@ -388,7 +414,8 @@
           "cost_per_1000_candidates": 34.69529990852464,
           "auto_match_rate": 0.050028313804068476,
           "review_rate": 0.0,
-          "auto_match_precision": 1.0
+          "auto_match_precision": 1.0,
+          "cost_per_1000_source_records": 262.8712871287129
         },
         "high=0.9,low=0.3333333333333333": {
           "fp": 0,
@@ -398,7 +425,8 @@
           "cost_per_1000_candidates": 5.22716382802631,
           "auto_match_rate": 0.059088731105980744,
           "review_rate": 0.002090865531210524,
-          "auto_match_precision": 1.0
+          "auto_match_precision": 1.0,
+          "cost_per_1000_source_records": 39.603960396039604
         },
         "high=0.85,low=0.5": {
           "fp": 3,
@@ -408,7 +436,8 @@
           "cost_per_1000_candidates": 5.728100361545498,
           "auto_match_rate": 0.05948076839308272,
           "review_rate": 0.001023652916321819,
-          "auto_match_precision": 0.9989015012815818
+          "auto_match_precision": 0.9989015012815818,
+          "cost_per_1000_source_records": 43.399339933993396
         }
       },
       "equal_minimum_cost_pairs": 1,
@@ -1012,6 +1041,7 @@
     },
     "structural_enriched": {
       "validation_n": 51531,
+      "source_records": 6084,
       "positives": 2665,
       "negatives": 48866,
       "selected_thresholds": {
@@ -1024,7 +1054,8 @@
         "cost_per_1000_candidates": 11.682288331295725,
         "auto_match_rate": 0.050008732607556616,
         "review_rate": 0.0,
-        "auto_match_precision": 0.9899107489328677
+        "auto_match_precision": 0.9899107489328677,
+        "cost_per_1000_source_records": 98.94806048652202
       },
       "selected_grid_count": 23,
       "searched_pair_count": 276,
@@ -1119,7 +1150,8 @@
             "cost_per_1000_candidates": 11.682288331295725,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.0,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 98.94806048652202
           },
           {
             "high": 0.9995991181304111,
@@ -1130,7 +1162,8 @@
             "cost_per_1000_candidates": 56.62610855601483,
             "auto_match_rate": 1.940579457025868e-05,
             "review_rate": 0.04998932681298636,
-            "auto_match_precision": 1.0
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 479.61867192636424
           },
           {
             "high": 1.0,
@@ -1141,7 +1174,8 @@
             "cost_per_1000_candidates": 56.64551435058508,
             "auto_match_rate": 0.0,
             "review_rate": 0.050008732607556616,
-            "auto_match_precision": 0.0
+            "auto_match_precision": 0.0,
+            "cost_per_1000_source_records": 479.78303747534517
           }
         ],
         "vary_low": [
@@ -1154,7 +1188,8 @@
             "cost_per_1000_candidates": 955.0367739807107,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.9499912673924433,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 8089.086127547666
           },
           {
             "low": 1.6175339646942773e-05,
@@ -1165,7 +1200,8 @@
             "cost_per_1000_candidates": 955.0367739807107,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.9499912673924433,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 8089.086127547666
           },
           {
             "low": 2.1607010737879554e-05,
@@ -1176,7 +1212,8 @@
             "cost_per_1000_candidates": 918.2239816809299,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.9131784750926627,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 7777.2846811308345
           },
           {
             "low": 2.1617263707067145e-05,
@@ -1187,7 +1224,8 @@
             "cost_per_1000_candidates": 858.2794822534009,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.8532339756651336,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 7269.559500328731
           },
           {
             "low": 2.2607298469485342e-05,
@@ -1198,7 +1236,8 @@
             "cost_per_1000_candidates": 806.0584890648348,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.8010129824765675,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 6827.251808021038
           },
           {
             "low": 2.3208706119928278e-05,
@@ -1209,7 +1248,8 @@
             "cost_per_1000_candidates": 756.9230172129397,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.7518775106246726,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 6411.078238001315
           },
           {
             "low": 2.3417770112911538e-05,
@@ -1220,7 +1260,8 @@
             "cost_per_1000_candidates": 737.2067299295569,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.7321612233412897,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 6244.082840236686
           },
           {
             "low": 2.3938479549162953e-05,
@@ -1231,7 +1272,8 @@
             "cost_per_1000_candidates": 655.1008131027925,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.6500553065145253,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 5548.652202498356
           },
           {
             "low": 2.4808439342152733e-05,
@@ -1242,7 +1284,8 @@
             "cost_per_1000_candidates": 605.4413847975005,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.6003958782092332,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 5128.040762656147
           },
           {
             "low": 2.6678463641125585e-05,
@@ -1253,7 +1296,8 @@
             "cost_per_1000_candidates": 558.6928256777474,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.5536473190894802,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 4732.084155161078
           },
           {
             "low": 3.4320702944754797e-05,
@@ -1264,7 +1308,8 @@
             "cost_per_1000_candidates": 505.09402107469293,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.5000485144864256,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 4278.10650887574
           },
           {
             "low": 4.6690944472313484e-05,
@@ -1275,7 +1320,8 @@
             "cost_per_1000_candidates": 455.04647687799576,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.4500009702897285,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 3854.2077580539117
           },
           {
             "low": 5.313820748120804e-05,
@@ -1286,7 +1332,8 @@
             "cost_per_1000_candidates": 405.13477324329045,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.4000892666550232,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 3431.4595660749505
           },
           {
             "low": 6.043715739686079e-05,
@@ -1297,7 +1344,8 @@
             "cost_per_1000_candidates": 355.0290116628825,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.3499835050746153,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 3007.0677186061803
           },
           {
             "low": 7.177802386804396e-05,
@@ -1308,7 +1356,8 @@
             "cost_per_1000_candidates": 305.1173080281772,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.30007180143990997,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 2584.319526627219
           },
           {
             "low": 8.942575275962164e-05,
@@ -1319,7 +1368,8 @@
             "cost_per_1000_candidates": 255.06976383148006,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.2500242572432128,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 2160.4207758053913
           },
           {
             "low": 0.00011577195727362959,
@@ -1330,7 +1380,8 @@
             "cost_per_1000_candidates": 205.0416254293532,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.19999611884108595,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 1736.6863905325445
           },
           {
             "low": 0.00018140911747087601,
@@ -1341,7 +1392,8 @@
             "cost_per_1000_candidates": 155.05229861636684,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.15000679202809958,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 1313.2807363576594
           },
           {
             "low": 0.0004971132157699351,
@@ -1352,7 +1404,8 @@
             "cost_per_1000_candidates": 105.04356600881023,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.09999805942054298,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 889.7107166337936
           },
           {
             "low": 0.003356652404657363,
@@ -1363,7 +1416,8 @@
             "cost_per_1000_candidates": 55.17067396324543,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.050008732607556616,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 467.2912557527942
           },
           {
             "low": 0.6032122696753837,
@@ -1374,7 +1428,8 @@
             "cost_per_1000_candidates": 11.682288331295725,
             "auto_match_rate": 0.050008732607556616,
             "review_rate": 0.0,
-            "auto_match_precision": 0.9899107489328677
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 98.94806048652202
           },
           {
             "low": 0.9995991181304111,
@@ -1395,7 +1450,8 @@
           "cost_per_1000_candidates": 11.682288331295725,
           "auto_match_rate": 0.050008732607556616,
           "review_rate": 0.0,
-          "auto_match_precision": 0.9899107489328677
+          "auto_match_precision": 0.9899107489328677,
+          "cost_per_1000_source_records": 98.94806048652202
         },
         "high=0.9,low=0.3333333333333333": {
           "fp": 3,
@@ -1405,7 +1461,8 @@
           "cost_per_1000_candidates": 8.577361200054336,
           "auto_match_rate": 0.048145776328811785,
           "review_rate": 0.0033377966660844928,
-          "auto_match_precision": 0.9987908101571947
+          "auto_match_precision": 0.9987908101571947,
+          "cost_per_1000_source_records": 72.64957264957265
         },
         "high=0.85,low=0.5": {
           "fp": 5,
@@ -1415,7 +1472,8 @@
           "cost_per_1000_candidates": 8.732607556616406,
           "auto_match_rate": 0.04872795016591954,
           "review_rate": 0.00176592730589354,
-          "auto_match_precision": 0.9980087614496217
+          "auto_match_precision": 0.9980087614496217,
+          "cost_per_1000_source_records": 73.96449704142012
         }
       },
       "equal_minimum_cost_pairs": 1,

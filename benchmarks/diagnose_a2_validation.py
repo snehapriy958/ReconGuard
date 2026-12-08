@@ -49,6 +49,12 @@ def main():
         base, bundle, train, val, p = load(ds)
         y = val.label.to_numpy(np.int8)
         grid = threshold_grid(p)
+        source_records = (len(pd.read_csv(base / "val/ledger.csv")) +
+                          len(pd.read_csv(base / "val/settlement.csv")))
+        def with_record_cost(row):
+            if "total_cost" in row:
+                row["cost_per_1000_source_records"] = row["total_cost"] * 1000 / source_records
+            return row
         candidates = []
         for lo in grid:
             for hi in grid[grid >= lo]:
@@ -80,18 +86,18 @@ def main():
                             "settlement_ids": str(val.iloc[i].settlement_public_id)})
         high_curve = []
         for hi in grid:
-            high_curve.append({"high": float(hi), **cost(y, p, best["low"], hi)} if hi >= best["low"] else
+            high_curve.append(with_record_cost({"high": float(hi), **cost(y, p, best["low"], hi)}) if hi >= best["low"] else
                               {"high": float(hi), "invalid_below_selected_low": True})
         low_curve = []
         for lo in grid:
-            low_curve.append({"low": float(lo), **cost(y, p, lo, best["high"])} if lo <= best["high"] else
+            low_curve.append(with_record_cost({"low": float(lo), **cost(y, p, lo, best["high"])}) if lo <= best["high"] else
                              {"low": float(lo), "invalid_above_selected_high": True})
-        fixed = {f"high={hi},low={lo}": cost(y, p, lo, hi)
+        fixed = {f"high={hi},low={lo}": with_record_cost(cost(y, p, lo, hi))
                  for hi, lo in ((best["high"], best["low"]), (.90, 1/3), (.85, .50))}
         minimum = best["total_cost"]
         plateau = [x for x in candidates if x["total_cost"] == minimum]
-        result["datasets"][ds] = {"validation_n": len(y), "positives": int(y.sum()), "negatives": int(len(y)-y.sum()),
-            "selected_thresholds": {"low": best["low"], "high": best["high"], **{k:v for k,v in best.items() if k not in ("low","high")}},
+        result["datasets"][ds] = {"validation_n": len(y), "source_records": source_records, "positives": int(y.sum()), "negatives": int(len(y)-y.sum()),
+            "selected_thresholds": {"low": best["low"], "high": best["high"], **with_record_cost({k:v for k,v in best.items() if k not in ("low","high")})},
             "selected_grid_count": int(len(grid)), "searched_pair_count": len(candidates),
             "cost_curve_at_selected_other_threshold": {"vary_high": high_curve, "vary_low": low_curve},
             "fixed_threshold_costs": fixed, "equal_minimum_cost_pairs": len(plateau),
