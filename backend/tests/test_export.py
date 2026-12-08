@@ -41,6 +41,14 @@ from backend.app.export import (
 from backend.app.pipeline import process_batch
 
 
+@pytest.fixture(autouse=True)
+def clear_global_app_overrides():
+    """Prevent global app overrides from leaking a closed SQLite session."""
+    app.dependency_overrides.clear()
+    yield
+    app.dependency_overrides.clear()
+
+
 @pytest.fixture()
 def db():
     from backend.app.models import batch, source_record, decision, evidence, review, exception, audit  # noqa

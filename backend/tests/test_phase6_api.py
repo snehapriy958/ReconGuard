@@ -8,6 +8,14 @@ from backend.app.db import Base, engine, SessionLocal
 from backend.app.pipeline import process_batch
 
 
+@pytest.fixture(autouse=True)
+def clear_global_app_overrides():
+    from backend.app.api.main import app
+    app.dependency_overrides.clear()
+    yield
+    app.dependency_overrides.clear()
+
+
 @pytest.fixture()
 def db():
     from backend.app.models import batch, source_record, decision, evidence, review, exception, audit  # noqa

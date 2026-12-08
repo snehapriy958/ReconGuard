@@ -33,6 +33,14 @@ from backend.app.models.source_record import SourceRecord
 from backend.app.models.decision import ReconciliationDecision
 
 
+@pytest.fixture(autouse=True)
+def clear_global_app_overrides():
+    """FastAPI dependency overrides are process-global; isolate each test."""
+    app.dependency_overrides.clear()
+    yield
+    app.dependency_overrides.clear()
+
+
 @pytest.fixture()
 def db():
     from backend.app.models import batch, source_record, decision, evidence, review, exception, audit  # noqa

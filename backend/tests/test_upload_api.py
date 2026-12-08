@@ -13,6 +13,13 @@ from backend.app.models.decision import ReconciliationDecision
 from backend.app.csv_validator import validate_and_parse_csv
 
 
+@pytest.fixture(autouse=True)
+def clear_global_app_overrides():
+    app.dependency_overrides.clear()
+    yield
+    app.dependency_overrides.clear()
+
+
 @pytest.fixture()
 def db():
     from backend.app.models import batch, source_record, decision, evidence, review, exception, audit  # noqa
