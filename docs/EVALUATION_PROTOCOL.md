@@ -15,6 +15,19 @@ shuffling that fixed-size split list with the supplied seed). The legacy
 600-transaction invocation retains its original 70% train, 15% validation,
 15% test protocol so that the original dataset remains regenerable.
 
+For the A2 large-scale experiment, each split is generated as its own dataset
+and process using `--independent-split`, a seed derived from the root seed and
+split name, and a disjoint `--id-offset`. Its ledger, settlement, ground truth,
+blocking, labels, and features are scoped to that split, so every blocked
+candidate is labeled within its batch without cross-split candidate omission.
+Do not combine these records before blocking.
+
+The A2 feature artifacts record their embedding backend. The runtime refuses
+to load an artifact with backend metadata when the loaded embedding backend
+does not match. Set `RECONGUARD_EMBEDDING_BACKEND` to the required backend;
+`sentence-transformers/all-MiniLM-L6-v2` was verified from the local cache in
+offline mode for this experiment.
+
 ## Permitted use
 
 | Split | Permitted use | Prohibited use |

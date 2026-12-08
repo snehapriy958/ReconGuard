@@ -163,7 +163,8 @@ def _write_csv(df: pd.DataFrame, path: Path) -> None:
 
 
 def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float = 1.0,
-             structural_share: float | None = None, records_per_day: int | None = None) -> None:
+             structural_share: float | None = None, records_per_day: int | None = None,
+             independent_split: str | None = None, id_offset: int = 0) -> None:
     rng = random.Random(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -175,7 +176,12 @@ def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float =
 
     # --- 1. Generate ground truth, assign structural type + split up front ---
     # Split proportions at the ground-truth level (leakage-safe).
-    legacy_protocol = structural_share is None and records_per_day is None
+    valid_splits = {"train", "calibration", "val", "test"}
+    if independent_split is not None and independent_split not in valid_splits:
+        raise ValueError(f"independent_split must be one of {sorted(valid_splits)}")
+    if id_offset < 0:
+        raise ValueError("id_offset must be non-negative")
+    legacy_protocol = structural_share is None and records_per_day is None and independent_split is None
     if not legacy_protocol and structural_share is None:
         structural_share = 0.14
     if legacy_protocol:
@@ -189,12 +195,13 @@ def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float =
         rng.shuffle(split_choices)
 
     for i in range(n_transactions):
-        txn_id = f"GT-{i:06d}"
+        txn_id = f"GT-{i + id_offset:06d}"
         vendor = rng.choice(VENDORS)
         amount = round(rng.uniform(150, 250000), 2)
         date = base_date + timedelta(days=rng.randrange(0, date_span_days))
         ref_id = _make_ref_id(rng)
-        split = rng.choice(split_choices) if legacy_protocol else split_choices[i]
+        split = (independent_split if independent_split is not None else
+                 rng.choice(split_choices) if legacy_protocol else split_choices[i])
 
         structural_roll = rng.random()
         if legacy_protocol:
@@ -468,6 +475,10 @@ def main():
     parser.add_argument("--noise-level", type=float, default=1.0, help="Corruption intensity multiplier in [0, 1].")
     parser.add_argument("--structural-share", type=float, default=None, help="Fraction of ground truth assigned to structural 1:N and N:1 cases; enables four-split mode.")
     parser.add_argument("--records-per-day", type=int, default=None, help="Scale the date span to keep ground-truth transactions per day approximately constant; enables four-split mode.")
+    parser.add_argument("--independent-split", choices=("train", "calibration", "val", "test"),
+                        help="Generate a standalone batch belonging only to this split.")
+    parser.add_argument("--id-offset", type=int, default=0,
+                        help="Offset ground-truth IDs for disjoint standalone split batches.")
     parser.add_argument("--out", type=str, default="../../data/raw")
     args = parser.parse_args()
     if args.n is not None and args.n_transactions is not None:
@@ -475,11 +486,13 @@ def main():
     n = args.n_transactions if args.n_transactions is not None else (args.n if args.n is not None else 600)
     if not 0.0 <= args.noise_level <= 1.0:
         parser.error("--noise-level must be between 0 and 1")
-    scaled_mode = args.n_transactions is not None or args.structural_share is not None or args.records_per_day is not None
+    scaled_mode = (args.n_transactions is not None or args.structural_share is not None
+                   or args.records_per_day is not None or args.independent_split is not None)
     share = (args.structural_share if args.structural_share is not None else 0.14) if scaled_mode else None
     if args.records_per_day is not None and args.records_per_day <= 0:
         parser.error("--records-per-day must be a positive integer")
-    generate(n, args.seed, Path(__file__).parent / args.out, args.noise_level, share, args.records_per_day)
+    generate(n, args.seed, Path(__file__).parent / args.out, args.noise_level, share,
+             args.records_per_day, args.independent_split, args.id_offset)
 
 
 if __name__ == "__main__":

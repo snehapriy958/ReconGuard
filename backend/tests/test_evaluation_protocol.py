@@ -19,6 +19,29 @@ def test_ground_truth_transaction_never_crosses_splits(tmp_path):
     assert not assignments['_gt_txn_id'].duplicated().any()
 
 
+def test_independent_split_batches_have_disjoint_transaction_and_record_ids(tmp_path):
+    split_sizes = {"train": 40, "calibration": 20, "val": 20, "test": 30}
+    offset = 0
+    seen_gt, seen_ledger, seen_settlement = set(), set(), set()
+    for split, size in split_sizes.items():
+        out = tmp_path / split
+        generate(size, 100 + len(split), out, noise_level=1.0, structural_share=0.24,
+                 records_per_day=3, independent_split=split, id_offset=offset)
+        offset += size
+        gt_l = pd.read_csv(out / "_hidden_ledger_truth.csv")
+        gt_s = pd.read_csv(out / "_hidden_settlement_truth.csv")
+        assert set(gt_l["_split"]) == {split}
+        assert set(gt_s["_split"]) == {split}
+        txn_ids = set(gt_l["_gt_txn_id"]) | set(gt_s["_gt_txn_id"].str.split("|", regex=False).explode())
+        ledger_ids, settlement_ids = set(gt_l["ledger_id"]), set(gt_s["settlement_id"])
+        assert not (seen_gt & txn_ids)
+        assert not (seen_ledger & ledger_ids)
+        assert not (seen_settlement & settlement_ids)
+        seen_gt.update(txn_ids)
+        seen_ledger.update(ledger_ids)
+        seen_settlement.update(settlement_ids)
+
+
 def _candidate_group_set(candidates):
     return {(tuple(sorted(c.ledger_ids)), tuple(sorted(c.settlement_ids))) for c in candidates}
 

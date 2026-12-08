@@ -1,0 +1,31 @@
+{
+  "root_seed": 42,
+  "trial_data_source": "reports\\benchmarks\\a2_independent_batches.json",
+  "selection_target": "at least 300 blocked positive candidate groups in each structural relationship type",
+  "trials": [
+    {
+      "structural_share": 0.24,
+      "test_positive_groups_by_type": {
+        "one_to_one": 3813,
+        "one_to_many": 417,
+        "many_to_one": 299
+      },
+      "test_candidates": 87508,
+      "candidate_positive_rate": 0.051755268089774646,
+      "meets_target": false
+    },
+    {
+      "structural_share": 0.26,
+      "test_positive_groups_by_type": {
+        "one_to_one": 3715,
+        "one_to_many": 453,
+        "many_to_one": 328
+      },
+      "test_candidates": 86813,
+      "candidate_positive_rate": 0.0517894785343209,
+      "meets_target": true
+    }
+  ],
+  "selected_share": 0.26,
+  "status": "selected"
+}

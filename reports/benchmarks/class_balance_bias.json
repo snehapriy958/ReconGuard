@@ -1,0 +1,135 @@
+{
+  "source_report": "reports/benchmarks/a2_readiness_realistic_20000.json",
+  "seed": 42,
+  "records_per_day": 3,
+  "structural_share": 0.14,
+  "splits": {
+    "train": {
+      "blocked_labeled_candidates": 49501,
+      "positives": 10352,
+      "negatives": 39149,
+      "positive_rate": 0.20912708834164967,
+      "relationship_type_counts": {
+        "one_to_one": {
+          "candidate_groups": 15897,
+          "positive": 9406,
+          "negative": 6491,
+          "positive_fraction": 0.59168397
+        },
+        "one_to_many": {
+          "candidate_groups": 18442,
+          "positive": 543,
+          "negative": 17899,
+          "positive_fraction": 0.02944366
+        },
+        "many_to_one": {
+          "candidate_groups": 15162,
+          "positive": 403,
+          "negative": 14759,
+          "positive_fraction": 0.02657961
+        }
+      }
+    },
+    "calibration": {
+      "blocked_labeled_candidates": 2308,
+      "positives": 1902,
+      "negatives": 406,
+      "positive_rate": 0.8240901213171578,
+      "relationship_type_counts": {
+        "one_to_one": {
+          "candidate_groups": 1927,
+          "positive": 1733,
+          "negative": 194,
+          "positive_fraction": 0.89932538
+        },
+        "one_to_many": {
+          "candidate_groups": 235,
+          "positive": 105,
+          "negative": 130,
+          "positive_fraction": 0.44680851
+        },
+        "many_to_one": {
+          "candidate_groups": 146,
+          "positive": 64,
+          "negative": 82,
+          "positive_fraction": 0.43835616
+        }
+      }
+    },
+    "val": {
+      "blocked_labeled_candidates": 2309,
+      "positives": 1885,
+      "negatives": 424,
+      "positive_rate": 0.8163707232568211,
+      "relationship_type_counts": {
+        "one_to_one": {
+          "candidate_groups": 1948,
+          "positive": 1727,
+          "negative": 221,
+          "positive_fraction": 0.88655031
+        },
+        "one_to_many": {
+          "candidate_groups": 190,
+          "positive": 86,
+          "negative": 104,
+          "positive_fraction": 0.45263158
+        },
+        "many_to_one": {
+          "candidate_groups": 171,
+          "positive": 72,
+          "negative": 99,
+          "positive_fraction": 0.42105263
+        }
+      }
+    },
+    "test": {
+      "blocked_labeled_candidates": 8683,
+      "positives": 4722,
+      "negatives": 3961,
+      "positive_rate": 0.5438212599332028,
+      "relationship_type_counts": {
+        "one_to_one": {
+          "candidate_groups": 5658,
+          "positive": 4296,
+          "negative": 1362,
+          "positive_fraction": 0.7592789
+        },
+        "one_to_many": {
+          "candidate_groups": 1656,
+          "positive": 245,
+          "negative": 1411,
+          "positive_fraction": 0.14794686
+        },
+        "many_to_one": {
+          "candidate_groups": 1369,
+          "positive": 181,
+          "negative": 1188,
+          "positive_fraction": 0.13221329
+        }
+      }
+    }
+  },
+  "cross_split_candidates_by_type": {
+    "one_to_one": {
+      "positive": 0,
+      "negative": 13327,
+      "candidate_count": 13327
+    },
+    "one_to_many": {
+      "positive": 0,
+      "negative": 126251,
+      "candidate_count": 126251
+    },
+    "many_to_one": {
+      "positive": 0,
+      "negative": 102687,
+      "candidate_count": 102687
+    }
+  },
+  "cross_split_candidate_count": 242265,
+  "all_blocked_candidates": 305066,
+  "all_blocked_positives": 18861,
+  "all_blocked_negatives": 286205,
+  "all_blocked_positive_rate": 0.06182596552877082,
+  "model_scoring": "not performed; pooled-negative v1 measurement explicitly omitted"
+}
