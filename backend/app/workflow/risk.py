@@ -80,11 +80,16 @@ def risk_explanation(flag: str, relationship_type: str,
     candidate (same fixed explanation for a given flag, by design: these are
     known, measured, structural facts, not per-case guesses).
     """
+    # This explanation reads the generated benchmark JSON. Resolve it only
+    # when requested; eagerly building the full mapping made every candidate
+    # pay for a disk read even when its flag was unrelated.
+    if flag == "KNOWN_LOW_GENERALIZATION":
+        return _known_low_generalization_explanation(relationship_type)
+
     explanations = {
         "STRUCTURAL_MATCH": "This is a structural (multi-record) reconciliation, not a simple one-to-one match.",
         "ONE_TO_MANY_RELATIONSHIP": "One ledger record reconciles against multiple settlement records.",
         "MANY_TO_ONE_RELATIONSHIP": "Multiple ledger records reconcile against one settlement record.",
-        "KNOWN_LOW_GENERALIZATION": _known_low_generalization_explanation(relationship_type),
         "HIGH_COMPETITION": (f"This record has at least {high_competition_threshold:g} competing candidates "
                              "(the threshold is fitted at the 95th percentile of the TRAIN batch)."),
         "WEAK_REFERENCE_EVIDENCE": "No exact or partial reference-ID match was found; the decision relies on amount, date, and vendor evidence alone.",

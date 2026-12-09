@@ -100,7 +100,8 @@ def get_high_competition_threshold() -> float:
     return float(risk_policy.get("high_competition_threshold", 5))
 
 
-def score_candidate_features(feature_df: pd.DataFrame, bundle: dict | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+def score_candidate_features(feature_df: pd.DataFrame, bundle: dict | None = None,
+                             stage_timings: dict[str, float] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
     """Run the production A2 feature-column ordering and scoring path."""
     bundle = bundle or _load_model_bundle()
     feature_cols = bundle["feature_cols"]
@@ -109,9 +110,15 @@ def score_candidate_features(feature_df: pd.DataFrame, bundle: dict | None = Non
         if col not in frame.columns:
             frame[col] = 0
     x = frame[feature_cols].to_numpy(dtype=float)
+    start = time.perf_counter()
     raw_probability = bundle["model"].predict_proba(x)[:, 1]
     calibrated_probability = bundle["calibrator"].predict_proba(x)[:, 1]
+    if stage_timings is not None:
+        stage_timings["model_scoring"] = stage_timings.get("model_scoring", 0.0) + time.perf_counter() - start
+    start = time.perf_counter()
     contributions = bundle["model"].booster_.predict(x, pred_contrib=True)
+    if stage_timings is not None:
+        stage_timings["evidence_shap"] = stage_timings.get("evidence_shap", 0.0) + time.perf_counter() - start
     policy = bundle["threshold_policy"]
     return raw_probability, calibrated_probability, contributions, policy
 
@@ -146,11 +153,20 @@ def _sanitize_records(records: list[dict]) -> list[dict]:
     return clean
 
 
-def process_batch(db: Session, ledger_records: list[dict], settlement_records: list[dict]) -> Batch:
+def process_batch(db: Session, ledger_records: list[dict], settlement_records: list[dict],
+                  stage_timings: dict[str, float] | None = None) -> Batch:
     """ledger_records / settlement_records: lists of dicts matching the
     public CSV schema (ledger_id/vendor_name/amount/txn_date/reference_id/
     description, and settlement_id/... respectively).
     """
+    def db_write(method, *args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return method(*args, **kwargs)
+        finally:
+            if stage_timings is not None:
+                stage_timings["db_writes"] = stage_timings.get("db_writes", 0.0) + time.perf_counter() - start
+
     ledger_records = _sanitize_records(ledger_records)
     settlement_records = _sanitize_records(settlement_records)
     batch_hash = compute_batch_hash(ledger_records, settlement_records)
@@ -167,20 +183,20 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
         n_ledger_records=len(ledger_records), n_settlement_records=len(settlement_records),
     )
     db.add(batch)
-    db.flush()
+    db_write(db.flush)
     record_event(db, "BATCH", batch.id, "BATCH_CREATED", actor_type="SYSTEM",
                  previous_state=None, new_state="CREATED",
                  payload={"n_ledger": len(ledger_records), "n_settlement": len(settlement_records)})
-    db.commit()
+    db_write(db.commit)
 
     t0 = time.time()
 
     try:
         batch.status = transition_batch(batch.status, "PROCESSING")
-        db.flush()
+        db_write(db.flush)
         record_event(db, "BATCH", batch.id, "PROCESSING_STARTED", actor_type="SYSTEM",
                      previous_state="CREATED", new_state="PROCESSING")
-        db.commit()
+        db_write(db.commit)
 
         for r in ledger_records:
             db.add(SourceRecord(id=r["ledger_id"], batch_id=batch.id, record_type="LEDGER",
@@ -188,23 +204,33 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
         for r in settlement_records:
             db.add(SourceRecord(id=r["settlement_id"], batch_id=batch.id, record_type="SETTLEMENT",
                                  public_id=r["settlement_id"], raw_data=r))
-        db.commit()
+        db_write(db.commit)
 
         ledger_df = pd.DataFrame(ledger_records)
         settlement_df = pd.DataFrame(settlement_records)
         ledger_idx = ledger_df.set_index("ledger_id")
         settlement_idx = settlement_df.set_index("settlement_id")
 
+        start = time.perf_counter()
         v1_pairs = blocking_v1(ledger_df, settlement_df)
+        if stage_timings is not None:
+            stage_timings["blocking_v1"] = stage_timings.get("blocking_v1", 0.0) + time.perf_counter() - start
+        start = time.perf_counter()
         v2_structural = generate_structural_candidates(ledger_df, settlement_df)
+        if stage_timings is not None:
+            stage_timings["blocking_v2"] = stage_timings.get("blocking_v2", 0.0) + time.perf_counter() - start
         groups = build_all_candidate_groups(v1_pairs, v2_structural)
 
         has_description = "description" in ledger_df.columns and "description" in settlement_df.columns
+        start = time.perf_counter()
         feature_df, _ = extract_group_features(groups, ledger_idx, settlement_idx, has_description)
+        if stage_timings is not None:
+            stage_timings["feature_extraction"] = stage_timings.get("feature_extraction", 0.0) + time.perf_counter() - start
 
         bundle = _load_model_bundle()
         feature_cols = bundle["feature_cols"]
-        raw_proba, calibrated_proba, contrib_matrix, policy = score_candidate_features(feature_df, bundle)
+        raw_proba, calibrated_proba, contrib_matrix, policy = score_candidate_features(
+            feature_df, bundle, stage_timings=stage_timings)
         high_t, low_t = policy["high_threshold"], policy["low_threshold"]
         competition_t = float((bundle.get("risk_policy") or {}).get("high_competition_threshold", 5))
 
@@ -217,11 +243,11 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
         batch = db.merge(batch)  # batch may now be detached from the rolled-back session; reattach it
         batch.status = transition_batch(batch.status, "FAILED")
         batch.failure_reason = f"{type(e).__name__}: {e}"
-        db.flush()
+        db_write(db.flush)
         record_event(db, "BATCH", batch.id, "PROCESSING_FAILED", actor_type="SYSTEM",
                      previous_state="PROCESSING", new_state="FAILED",
                      payload={"stage": "candidate_generation_or_inference", "error": batch.failure_reason})
-        db.commit()
+        db_write(db.commit)
         return batch
 
     counts = {"HIGH_CONFIDENCE_MATCH": 0, "NEEDS_REVIEW": 0, "LIKELY_NO_MATCH": 0,
@@ -249,7 +275,7 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
                 risk_flags=risk_flags,
             )
             db.add(decision)
-            db.flush()
+            db_write(db.flush)
 
             record_event(db, "DECISION", decision.id, "MODEL_EVALUATED", actor_type="MODEL",
                          actor_id=f"{decision.model_name}:{decision.model_version}",
@@ -258,6 +284,7 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
                                    "decision": decision_label, "relationship_type": group.relationship_type_candidate,
                                    "risk_flags": risk_flags})
 
+            evidence_started = time.perf_counter()
             contrib = contrib_matrix[i][:-1]
             ranked = sorted(zip(feature_cols, contrib), key=lambda x: abs(x[1]), reverse=True)[:5]
             for fname, c in ranked:
@@ -266,6 +293,8 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
                     evidence_direction=_evidence_direction(fname, c),
                     evidence_strength=_evidence_strength(c), contribution=float(c),
                 ))
+            if stage_timings is not None:
+                stage_timings["evidence_shap"] = stage_timings.get("evidence_shap", 0.0) + time.perf_counter() - evidence_started
 
             if decision_label == "HIGH_CONFIDENCE_MATCH":
                 decision.workflow_state = transition(decision.workflow_state, "AUTO_MATCHED")
@@ -315,13 +344,13 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
                 outcome=decision_label,
             )
 
-            db.commit()
+            db_write(db.commit)
 
         except (InvalidTransitionError, Exception) as e:
             db.rollback()
             record_event(db, "BATCH", batch.id, "CANDIDATE_PROCESSING_FAILED", actor_type="SYSTEM",
                          payload={"candidate_index": i, "error": f"{type(e).__name__}: {e}"})
-            db.commit()
+            db_write(db.commit)
             counts["failed_candidates"] += 1
 
     financial_summary = accumulator.compute_summary()
@@ -344,9 +373,9 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
     }
     import datetime as _dt
     batch.completed_at = _dt.datetime.now(_dt.timezone.utc)
-    db.flush()
+    db_write(db.flush)
     record_event(db, "BATCH", batch.id, "BATCH_COMPLETED", actor_type="SYSTEM",
                  previous_state="PROCESSING", new_state="COMPLETED", payload=batch.summary)
-    db.commit()
+    db_write(db.commit)
 
     return batch

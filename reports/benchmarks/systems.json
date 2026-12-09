@@ -1,0 +1,3827 @@
+{
+  "schema_version": 1,
+  "scope": "Warm-process_batch; synthetic generated batches; n-gram serving backend; SQLite in-memory persistence.",
+  "seed": 42,
+  "records_per_day": 3,
+  "structural_share": 0.14,
+  "repeat_count_requested": 5,
+  "per_worker_timeout_seconds": 1800,
+  "optimization": {
+    "change": "Compute the benchmark-backed KNOWN_LOW_GENERALIZATION explanation only when that flag is requested.",
+    "scope": "One implementation iteration; model, thresholds, policy and decisions unchanged.",
+    "decision_hashes_match_before_at_1000": true
+  },
+  "runs": {
+    "1000": {
+      "before_baseline": {
+        "dataset": {
+          "n_ground_truth_transactions": 1000,
+          "ledger_records": 1000,
+          "settlement_records": 1023,
+          "structural_type_counts": {
+            "one_to_one": 873,
+            "batched_settlement": 82,
+            "split_settlement": 45
+          }
+        },
+        "per_repeat": [
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 99.97881099997903,
+            "validation_seconds": 0.037427400005981326,
+            "end_to_end_seconds": 100.01623839998501,
+            "records_per_second": 20.226715505032463,
+            "stage_seconds": {
+              "db_writes": 7.94653379986994,
+              "blocking_v1": 1.501192199997604,
+              "blocking_v2": 0.22037759999511763,
+              "feature_extraction": 30.23670450001373,
+              "model_scoring": 0.05576489999657497,
+              "evidence_shap": 3.4867827986599877
+            },
+            "unattributed_process_seconds": 56.53145520144608,
+            "peak_working_set_mb": 331.8359375,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 100.10189709998667,
+            "validation_seconds": 0.03548280001268722,
+            "end_to_end_seconds": 100.13737989999936,
+            "records_per_second": 20.202246174407975,
+            "stage_seconds": {
+              "db_writes": 8.135501497687073,
+              "blocking_v1": 1.4901776000042446,
+              "blocking_v2": 0.20503549999557436,
+              "feature_extraction": 29.360652300005313,
+              "model_scoring": 0.05532859999220818,
+              "evidence_shap": 3.617630598775577
+            },
+            "unattributed_process_seconds": 57.23757100352668,
+            "peak_working_set_mb": 331.30078125,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 121.78893139999127,
+            "validation_seconds": 0.05652909999480471,
+            "end_to_end_seconds": 121.84546049998607,
+            "records_per_second": 16.602998517127613,
+            "stage_seconds": {
+              "db_writes": 10.51001029528561,
+              "blocking_v1": 1.5510109000024386,
+              "blocking_v2": 0.21904509997693822,
+              "feature_extraction": 30.028389000013703,
+              "model_scoring": 0.06092660001013428,
+              "evidence_shap": 4.617091000662185
+            },
+            "unattributed_process_seconds": 74.80245850404026,
+            "peak_working_set_mb": 333.73046875,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 145.59623949998058,
+            "validation_seconds": 0.045397100009722635,
+            "end_to_end_seconds": 145.6416365999903,
+            "records_per_second": 13.890258632263507,
+            "stage_seconds": {
+              "db_writes": 11.950915600697044,
+              "blocking_v1": 1.8699389999965206,
+              "blocking_v2": 0.3033223999955226,
+              "feature_extraction": 41.7321527999884,
+              "model_scoring": 0.11398720002034679,
+              "evidence_shap": 5.153688596881693
+            },
+            "unattributed_process_seconds": 84.47223390240106,
+            "peak_working_set_mb": 338.38671875,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 127.89361969998572,
+            "validation_seconds": 0.046081699983915314,
+            "end_to_end_seconds": 127.93970139996964,
+            "records_per_second": 15.812136325655674,
+            "stage_seconds": {
+              "db_writes": 9.924360602453817,
+              "blocking_v1": 2.1362367999972776,
+              "blocking_v2": 0.38742730001104064,
+              "feature_extraction": 42.44424780001282,
+              "model_scoring": 0.10486560000572354,
+              "evidence_shap": 4.384281100414228
+            },
+            "unattributed_process_seconds": 68.51220049709082,
+            "peak_working_set_mb": 335.66015625,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          }
+        ],
+        "summary": {
+          "process_batch_seconds": {
+            "p50": 121.78893139999127,
+            "p95": 142.0557155399816,
+            "min": 99.97881099997903,
+            "max": 145.59623949998058,
+            "repeat_n": 5
+          },
+          "end_to_end_seconds": {
+            "p50": 121.84546049998607,
+            "p95": 142.10124955998617,
+            "min": 100.01623839998501,
+            "max": 145.6416365999903,
+            "repeat_n": 5
+          },
+          "records_per_second": {
+            "p50": 16.602998517127613,
+            "p95": 20.221821638907564,
+            "min": 13.890258632263507,
+            "max": 20.226715505032463,
+            "repeat_n": 5
+          },
+          "peak_working_set_mb": {
+            "p50": 333.73046875,
+            "p95": 337.84140625,
+            "min": 331.30078125,
+            "max": 338.38671875,
+            "repeat_n": 5
+          },
+          "stage_seconds": {
+            "blocking_v1": {
+              "p50": 1.5510109000024386,
+              "p95": 2.0829772399971263,
+              "min": 1.4901776000042446,
+              "max": 2.1362367999972776,
+              "repeat_n": 5
+            },
+            "blocking_v2": {
+              "p50": 0.22037759999511763,
+              "p95": 0.37060632000793703,
+              "min": 0.20503549999557436,
+              "max": 0.38742730001104064,
+              "repeat_n": 5
+            },
+            "db_writes": {
+              "p50": 9.924360602453817,
+              "p95": 11.662734539614757,
+              "min": 7.94653379986994,
+              "max": 11.950915600697044,
+              "repeat_n": 5
+            },
+            "evidence_shap": {
+              "p50": 4.384281100414228,
+              "p95": 5.046369077637792,
+              "min": 3.4867827986599877,
+              "max": 5.153688596881693,
+              "repeat_n": 5
+            },
+            "feature_extraction": {
+              "p50": 30.23670450001373,
+              "p95": 42.30182880000793,
+              "min": 29.360652300005313,
+              "max": 42.44424780001282,
+              "repeat_n": 5
+            },
+            "model_scoring": {
+              "p50": 0.06092660001013428,
+              "p95": 0.11216288001742214,
+              "min": 0.05532859999220818,
+              "max": 0.11398720002034679,
+              "repeat_n": 5
+            },
+            "validation": {
+              "p50": 0.045397100009722635,
+              "p95": 0.05443961999262683,
+              "min": 0.03548280001268722,
+              "max": 0.05652909999480471,
+              "repeat_n": 5
+            },
+            "unattributed_process_seconds": {
+              "p50": 68.51220049709082,
+              "p95": 82.5382788227289,
+              "min": 56.53145520144608,
+              "max": 84.47223390240106,
+              "repeat_n": 5
+            }
+          },
+          "candidate_groups": 16947,
+          "decision_counts": {
+            "high": 925,
+            "review": 32,
+            "exception": 15990
+          },
+          "same_decisions_across_repeats": true
+        },
+        "logs": [
+          "logs/systems_before_1000_rep1.log",
+          "logs/systems_before_1000_rep2.log",
+          "logs/systems_before_1000_rep3.log",
+          "logs/systems_before_1000_rep4.log",
+          "logs/systems_before_1000_rep5.log"
+        ]
+      },
+      "after_optimization": {
+        "dataset": {
+          "n_ground_truth_transactions": 1000,
+          "ledger_records": 1000,
+          "settlement_records": 1023,
+          "structural_type_counts": {
+            "one_to_one": 873,
+            "batched_settlement": 82,
+            "split_settlement": 45
+          }
+        },
+        "per_repeat": [
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 112.60810490002041,
+            "validation_seconds": 0.050890699989395216,
+            "end_to_end_seconds": 112.6589956000098,
+            "records_per_second": 17.95684391846135,
+            "stage_seconds": {
+              "db_writes": 10.44377469952451,
+              "blocking_v1": 1.8458886000153143,
+              "blocking_v2": 0.3082894000108354,
+              "feature_extraction": 43.86565189997782,
+              "model_scoring": 0.09670309998909943,
+              "evidence_shap": 5.005180298991036
+            },
+            "unattributed_process_seconds": 51.04261690151179,
+            "peak_working_set_mb": 330.00390625,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 114.39772179999272,
+            "validation_seconds": 0.05110199999762699,
+            "end_to_end_seconds": 114.44882379999035,
+            "records_per_second": 17.676022634670105,
+            "stage_seconds": {
+              "db_writes": 10.963757501769578,
+              "blocking_v1": 1.9226745999767445,
+              "blocking_v2": 0.3256948000052944,
+              "feature_extraction": 41.80979290002142,
+              "model_scoring": 0.09789689999888651,
+              "evidence_shap": 5.204040800221264
+            },
+            "unattributed_process_seconds": 54.073864297999535,
+            "peak_working_set_mb": 329.765625,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 114.0680356999801,
+            "validation_seconds": 0.048947200004477054,
+            "end_to_end_seconds": 114.11698289998458,
+            "records_per_second": 17.727422760317943,
+            "stage_seconds": {
+              "db_writes": 10.80282879792503,
+              "blocking_v1": 2.284171299979789,
+              "blocking_v2": 0.4172279000049457,
+              "feature_extraction": 42.325711000012234,
+              "model_scoring": 0.10032699999283068,
+              "evidence_shap": 4.964643199346028
+            },
+            "unattributed_process_seconds": 53.17312650271924,
+            "peak_working_set_mb": 330.640625,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 117.07358600001317,
+            "validation_seconds": 0.04809249998652376,
+            "end_to_end_seconds": 117.12167849999969,
+            "records_per_second": 17.272634971671835,
+            "stage_seconds": {
+              "db_writes": 11.372037698805798,
+              "blocking_v1": 1.8709985000023153,
+              "blocking_v2": 0.33440570000675507,
+              "feature_extraction": 42.2309103999869,
+              "model_scoring": 0.102576900011627,
+              "evidence_shap": 5.116576499800431
+            },
+            "unattributed_process_seconds": 56.04608030139934,
+            "peak_working_set_mb": 326.37890625,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          },
+          {
+            "source_records": {
+              "ledger": 1000,
+              "settlement": 1023
+            },
+            "candidate_groups": 16947,
+            "decision_counts": {
+              "high": 925,
+              "review": 32,
+              "exception": 15990
+            },
+            "process_batch_seconds": 92.64232900002389,
+            "validation_seconds": 0.04474939999636263,
+            "end_to_end_seconds": 92.68707840002025,
+            "records_per_second": 21.826127599675836,
+            "stage_seconds": {
+              "db_writes": 9.327824299049098,
+              "blocking_v1": 1.5093628000176977,
+              "blocking_v2": 0.2682059000071604,
+              "feature_extraction": 32.233250299992505,
+              "model_scoring": 0.06333140001515858,
+              "evidence_shap": 4.242018101387657
+            },
+            "unattributed_process_seconds": 44.998336199554615,
+            "peak_working_set_mb": 328.3984375,
+            "decision_sha256": "622b04ee4b24122f567f8f990e16cde72f995d5b9579998764aa99b2e0ddf802"
+          }
+        ],
+        "summary": {
+          "process_batch_seconds": {
+            "p50": 114.0680356999801,
+            "p95": 116.53841316000907,
+            "min": 92.64232900002389,
+            "max": 117.07358600001317,
+            "repeat_n": 5
+          },
+          "end_to_end_seconds": {
+            "p50": 114.11698289998458,
+            "p95": 116.58710755999782,
+            "min": 92.68707840002025,
+            "max": 117.12167849999969,
+            "repeat_n": 5
+          },
+          "records_per_second": {
+            "p50": 17.727422760317943,
+            "p95": 21.052270863432938,
+            "min": 17.272634971671835,
+            "max": 21.826127599675836,
+            "repeat_n": 5
+          },
+          "peak_working_set_mb": {
+            "p50": 329.765625,
+            "p95": 330.51328125,
+            "min": 326.37890625,
+            "max": 330.640625,
+            "repeat_n": 5
+          },
+          "stage_seconds": {
+            "blocking_v1": {
+              "p50": 1.8709985000023153,
+              "p95": 2.21187195997918,
+              "min": 1.5093628000176977,
+              "max": 2.284171299979789,
+              "repeat_n": 5
+            },
+            "blocking_v2": {
+              "p50": 0.3256948000052944,
+              "p95": 0.40066346000530756,
+              "min": 0.2682059000071604,
+              "max": 0.4172279000049457,
+              "repeat_n": 5
+            },
+            "db_writes": {
+              "p50": 10.80282879792503,
+              "p95": 11.290381659398554,
+              "min": 9.327824299049098,
+              "max": 11.372037698805798,
+              "repeat_n": 5
+            },
+            "evidence_shap": {
+              "p50": 5.005180298991036,
+              "p95": 5.186547940137098,
+              "min": 4.242018101387657,
+              "max": 5.204040800221264,
+              "repeat_n": 5
+            },
+            "feature_extraction": {
+              "p50": 42.2309103999869,
+              "p95": 43.5576637199847,
+              "min": 32.233250299992505,
+              "max": 43.86565189997782,
+              "repeat_n": 5
+            },
+            "model_scoring": {
+              "p50": 0.09789689999888651,
+              "p95": 0.10212692000786774,
+              "min": 0.06333140001515858,
+              "max": 0.102576900011627,
+              "repeat_n": 5
+            },
+            "validation": {
+              "p50": 0.048947200004477054,
+              "p95": 0.05105973999598064,
+              "min": 0.04474939999636263,
+              "max": 0.05110199999762699,
+              "repeat_n": 5
+            },
+            "unattributed_process_seconds": {
+              "p50": 53.17312650271924,
+              "p95": 55.651637100719384,
+              "min": 44.998336199554615,
+              "max": 56.04608030139934,
+              "repeat_n": 5
+            }
+          },
+          "candidate_groups": 16947,
+          "decision_counts": {
+            "high": 925,
+            "review": 32,
+            "exception": 15990
+          },
+          "same_decisions_across_repeats": true
+        },
+        "logs": [
+          "logs/systems_after_1000_rep1.log",
+          "logs/systems_after_1000_rep2.log",
+          "logs/systems_after_1000_rep3.log",
+          "logs/systems_after_1000_rep4.log",
+          "logs/systems_after_1000_rep5.log"
+        ]
+      }
+    },
+    "5000": {
+      "after_optimization": {
+        "dataset": {
+          "n_ground_truth_transactions": 5000,
+          "ledger_records": 5000,
+          "settlement_records": 5055,
+          "structural_type_counts": {
+            "one_to_one": 4307,
+            "batched_settlement": 470,
+            "split_settlement": 223
+          }
+        },
+        "per_repeat": [
+          {
+            "source_records": {
+              "ledger": 5000,
+              "settlement": 5055
+            },
+            "candidate_groups": 76365,
+            "decision_counts": {
+              "high": 4538,
+              "review": 173,
+              "exception": 71654
+            },
+            "process_batch_seconds": 502.27247149997856,
+            "validation_seconds": 0.15448379999725148,
+            "end_to_end_seconds": 502.4269552999758,
+            "records_per_second": 20.012859369769732,
+            "stage_seconds": {
+              "db_writes": 65.5258675928053,
+              "blocking_v1": 7.804567699990002,
+              "blocking_v2": 1.251471900002798,
+              "feature_extraction": 131.03246039999067,
+              "model_scoring": 0.1875006000045687,
+              "evidence_shap": 23.09875820434536
+            },
+            "unattributed_process_seconds": 273.37184510283987,
+            "peak_working_set_mb": 738.46875,
+            "decision_sha256": "8300d1e6b3a2098b6aeb1b03fb53f0c105632ce99c48b1400b826f6c89c2e1d5"
+          },
+          {
+            "source_records": {
+              "ledger": 5000,
+              "settlement": 5055
+            },
+            "candidate_groups": 76365,
+            "decision_counts": {
+              "high": 4538,
+              "review": 173,
+              "exception": 71654
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 4728,
+                "review": 144,
+                "exception": 128,
+                "total": 5000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 4707,
+                "review": 253,
+                "exception": 95,
+                "total": 5055,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 462.79517399999895,
+            "validation_seconds": 0.1533423000073526,
+            "end_to_end_seconds": 462.9485163000063,
+            "records_per_second": 21.7194777517853,
+            "stage_seconds": {
+              "db_writes": 55.633341803302756,
+              "blocking_v1": 7.442307399993297,
+              "blocking_v2": 1.1403389000042807,
+              "feature_extraction": 134.16894249999314,
+              "model_scoring": 0.27218569998512976,
+              "evidence_shap": 22.53833049852983
+            },
+            "unattributed_process_seconds": 241.59972719819052,
+            "peak_working_set_mb": 742.76953125,
+            "decision_sha256": "8300d1e6b3a2098b6aeb1b03fb53f0c105632ce99c48b1400b826f6c89c2e1d5"
+          },
+          {
+            "source_records": {
+              "ledger": 5000,
+              "settlement": 5055
+            },
+            "candidate_groups": 76365,
+            "decision_counts": {
+              "high": 4538,
+              "review": 173,
+              "exception": 71654
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 4728,
+                "review": 144,
+                "exception": 128,
+                "total": 5000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 4707,
+                "review": 253,
+                "exception": 95,
+                "total": 5055,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 512.2327676000132,
+            "validation_seconds": 0.17937190001248382,
+            "end_to_end_seconds": 512.4121395000257,
+            "records_per_second": 19.622876245303114,
+            "stage_seconds": {
+              "db_writes": 55.10916639567586,
+              "blocking_v1": 11.21918210000149,
+              "blocking_v2": 1.5650327999901492,
+              "feature_extraction": 187.37000439999974,
+              "model_scoring": 0.341814700019313,
+              "evidence_shap": 21.35731099997065
+            },
+            "unattributed_process_seconds": 235.27025620435597,
+            "peak_working_set_mb": 836.59765625,
+            "decision_sha256": "8300d1e6b3a2098b6aeb1b03fb53f0c105632ce99c48b1400b826f6c89c2e1d5"
+          },
+          {
+            "source_records": {
+              "ledger": 5000,
+              "settlement": 5055
+            },
+            "candidate_groups": 76365,
+            "decision_counts": {
+              "high": 4538,
+              "review": 173,
+              "exception": 71654
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 4728,
+                "review": 144,
+                "exception": 128,
+                "total": 5000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 4707,
+                "review": 253,
+                "exception": 95,
+                "total": 5055,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 517.4241344000038,
+            "validation_seconds": 0.22811329999240115,
+            "end_to_end_seconds": 517.6522476999962,
+            "records_per_second": 19.424237110291354,
+            "stage_seconds": {
+              "db_writes": 54.47614020030596,
+              "blocking_v1": 9.818262100016,
+              "blocking_v2": 1.5736852000118233,
+              "feature_extraction": 196.78589040000224,
+              "model_scoring": 0.339273299992783,
+              "evidence_shap": 21.128322299657157
+            },
+            "unattributed_process_seconds": 233.30256090001785,
+            "peak_working_set_mb": 834.3828125,
+            "decision_sha256": "8300d1e6b3a2098b6aeb1b03fb53f0c105632ce99c48b1400b826f6c89c2e1d5"
+          },
+          {
+            "source_records": {
+              "ledger": 5000,
+              "settlement": 5055
+            },
+            "candidate_groups": 76365,
+            "decision_counts": {
+              "high": 4538,
+              "review": 173,
+              "exception": 71654
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 4728,
+                "review": 144,
+                "exception": 128,
+                "total": 5000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 4707,
+                "review": 253,
+                "exception": 95,
+                "total": 5055,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 515.9425576000067,
+            "validation_seconds": 0.2164133999904152,
+            "end_to_end_seconds": 516.1589709999971,
+            "records_per_second": 19.480432511944187,
+            "stage_seconds": {
+              "db_writes": 55.496042797283735,
+              "blocking_v1": 9.8540692999959,
+              "blocking_v2": 1.5250399000069592,
+              "feature_extraction": 185.37442050001118,
+              "model_scoring": 0.34205649999785237,
+              "evidence_shap": 21.36028800054919
+            },
+            "unattributed_process_seconds": 241.99064060216187,
+            "peak_working_set_mb": 837.5546875,
+            "decision_sha256": "8300d1e6b3a2098b6aeb1b03fb53f0c105632ce99c48b1400b826f6c89c2e1d5"
+          }
+        ],
+        "summary": {
+          "process_batch_seconds": {
+            "p50": 512.2327676000132,
+            "p95": 517.1278190400044,
+            "min": 462.79517399999895,
+            "max": 517.4241344000038,
+            "repeat_n": 5
+          },
+          "end_to_end_seconds": {
+            "p50": 512.4121395000257,
+            "p95": 517.3535923599964,
+            "min": 462.9485163000063,
+            "max": 517.6522476999962,
+            "repeat_n": 5
+          },
+          "records_per_second": {
+            "p50": 19.622876245303114,
+            "p95": 21.378154075382184,
+            "min": 19.424237110291354,
+            "max": 21.7194777517853,
+            "repeat_n": 5
+          },
+          "peak_working_set_mb": {
+            "p50": 834.3828125,
+            "p95": 837.36328125,
+            "min": 738.46875,
+            "max": 837.5546875,
+            "repeat_n": 5
+          },
+          "stage_seconds": {
+            "blocking_v1": {
+              "p50": 9.818262100016,
+              "p95": 10.946159540000371,
+              "min": 7.442307399993297,
+              "max": 11.21918210000149,
+              "repeat_n": 5
+            },
+            "blocking_v2": {
+              "p50": 1.5250399000069592,
+              "p95": 1.5719547200074886,
+              "min": 1.1403389000042807,
+              "max": 1.5736852000118233,
+              "repeat_n": 5
+            },
+            "db_writes": {
+              "p50": 55.496042797283735,
+              "p95": 63.54736243490479,
+              "min": 54.47614020030596,
+              "max": 65.5258675928053,
+              "repeat_n": 5
+            },
+            "evidence_shap": {
+              "p50": 21.36028800054919,
+              "p95": 22.986672663182254,
+              "min": 21.128322299657157,
+              "max": 23.09875820434536,
+              "repeat_n": 5
+            },
+            "feature_extraction": {
+              "p50": 185.37442050001118,
+              "p95": 194.90271320000176,
+              "min": 131.03246039999067,
+              "max": 196.78589040000224,
+              "repeat_n": 5
+            },
+            "model_scoring": {
+              "p50": 0.339273299992783,
+              "p95": 0.3420081400021445,
+              "min": 0.1875006000045687,
+              "max": 0.34205649999785237,
+              "repeat_n": 5
+            },
+            "validation": {
+              "p50": 0.17937190001248382,
+              "p95": 0.22577331999200395,
+              "min": 0.1533423000073526,
+              "max": 0.22811329999240115,
+              "repeat_n": 5
+            },
+            "unattributed_process_seconds": {
+              "p50": 241.59972719819052,
+              "p95": 267.0956042027043,
+              "min": 233.30256090001785,
+              "max": 273.37184510283987,
+              "repeat_n": 5
+            }
+          },
+          "candidate_groups": 76365,
+          "decision_counts": {
+            "high": 4538,
+            "review": 173,
+            "exception": 71654
+          },
+          "same_decisions_across_repeats": true
+        },
+        "logs": [
+          "logs/systems_after_5000_rep1.log",
+          "logs/systems_after_5000_rep2.log",
+          "logs/systems_after_5000_rep3.log",
+          "logs/systems_after_5000_rep4.log",
+          "logs/systems_after_5000_rep5.log"
+        ]
+      }
+    },
+    "10000": {
+      "after_optimization": {
+        "dataset": {
+          "n_ground_truth_transactions": 10000,
+          "ledger_records": 10000,
+          "settlement_records": 10127,
+          "structural_type_counts": {
+            "one_to_one": 8564,
+            "batched_settlement": 971,
+            "split_settlement": 465
+          }
+        },
+        "per_repeat": [
+          {
+            "source_records": {
+              "ledger": 10000,
+              "settlement": 10127
+            },
+            "candidate_groups": 155841,
+            "decision_counts": {
+              "high": 9046,
+              "review": 333,
+              "exception": 146462
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 9440,
+                "review": 255,
+                "exception": 305,
+                "total": 10000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 9411,
+                "review": 463,
+                "exception": 253,
+                "total": 10127,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 891.51896820002,
+            "validation_seconds": 0.46376169999712147,
+            "end_to_end_seconds": 891.9827299000171,
+            "records_per_second": 22.564338215669316,
+            "stage_seconds": {
+              "db_writes": 114.1514435975696,
+              "blocking_v1": 21.193403499986744,
+              "blocking_v2": 3.1783651000005193,
+              "feature_extraction": 316.70612009998877,
+              "model_scoring": 0.5486220000020694,
+              "evidence_shap": 35.0413127054635
+            },
+            "unattributed_process_seconds": 400.69970119700884,
+            "peak_working_set_mb": 1306.85546875,
+            "decision_sha256": "0d74b1e912337439d900e4b3e64fadc4ab6c878eb623b968f6667994bae35b64"
+          },
+          {
+            "source_records": {
+              "ledger": 10000,
+              "settlement": 10127
+            },
+            "candidate_groups": 155841,
+            "decision_counts": {
+              "high": 9046,
+              "review": 333,
+              "exception": 146462
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 9440,
+                "review": 255,
+                "exception": 305,
+                "total": 10000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 9411,
+                "review": 463,
+                "exception": 253,
+                "total": 10127,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 877.4852007000009,
+            "validation_seconds": 0.28186509999795817,
+            "end_to_end_seconds": 877.7670657999988,
+            "records_per_second": 22.929773494812327,
+            "stage_seconds": {
+              "db_writes": 118.79683249967638,
+              "blocking_v1": 14.74790529999882,
+              "blocking_v2": 2.559433499991428,
+              "feature_extraction": 287.79151019998244,
+              "model_scoring": 0.5467943999974523,
+              "evidence_shap": 36.4262311028433
+            },
+            "unattributed_process_seconds": 416.61649369751103,
+            "peak_working_set_mb": 1308.75390625,
+            "decision_sha256": "0d74b1e912337439d900e4b3e64fadc4ab6c878eb623b968f6667994bae35b64"
+          },
+          {
+            "source_records": {
+              "ledger": 10000,
+              "settlement": 10127
+            },
+            "candidate_groups": 155841,
+            "decision_counts": {
+              "high": 9046,
+              "review": 333,
+              "exception": 146462
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 9440,
+                "review": 255,
+                "exception": 305,
+                "total": 10000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 9411,
+                "review": 463,
+                "exception": 253,
+                "total": 10127,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 842.1280688999977,
+            "validation_seconds": 0.2965535999974236,
+            "end_to_end_seconds": 842.4246224999952,
+            "records_per_second": 23.891751810708875,
+            "stage_seconds": {
+              "db_writes": 113.7060777056613,
+              "blocking_v1": 17.03037089999998,
+              "blocking_v2": 2.6567756999866106,
+              "feature_extraction": 289.679608299979,
+              "model_scoring": 0.5374666999850888,
+              "evidence_shap": 34.667392203758936
+            },
+            "unattributed_process_seconds": 383.8503773906268,
+            "peak_working_set_mb": 1304.01171875,
+            "decision_sha256": "0d74b1e912337439d900e4b3e64fadc4ab6c878eb623b968f6667994bae35b64"
+          },
+          {
+            "source_records": {
+              "ledger": 10000,
+              "settlement": 10127
+            },
+            "candidate_groups": 155841,
+            "decision_counts": {
+              "high": 9046,
+              "review": 333,
+              "exception": 146462
+            },
+            "record_conservation": {
+              "ledger": {
+                "matched": 9440,
+                "review": 255,
+                "exception": 305,
+                "total": 10000,
+                "holds": true
+              },
+              "settlement": {
+                "matched": 9411,
+                "review": 463,
+                "exception": 253,
+                "total": 10127,
+                "holds": true
+              }
+            },
+            "process_batch_seconds": 1092.9813173000002,
+            "validation_seconds": 0.30278319999342784,
+            "end_to_end_seconds": 1093.2841004999937,
+            "records_per_second": 18.40967045143644,
+            "stage_seconds": {
+              "db_writes": 146.28233180224197,
+              "blocking_v1": 15.638353800022742,
+              "blocking_v2": 2.4095790999999736,
+              "feature_extraction": 353.11456079999334,
+              "model_scoring": 0.38306809999630786,
+              "evidence_shap": 44.02181470327196
+            },
+            "unattributed_process_seconds": 531.1316089944739,
+            "peak_working_set_mb": 1348.95703125,
+            "decision_sha256": "0d74b1e912337439d900e4b3e64fadc4ab6c878eb623b968f6667994bae35b64"
+          }
+        ],
+        "summary": {
+          "process_batch_seconds": {
+            "p50": 884.5020844500104,
+            "p95": 1062.761964935003,
+            "min": 842.1280688999977,
+            "max": 1092.9813173000002,
+            "repeat_n": 4
+          },
+          "end_to_end_seconds": {
+            "p50": 884.874897850008,
+            "p95": 1063.0888949099972,
+            "min": 842.4246224999952,
+            "max": 1093.2841004999937,
+            "repeat_n": 4
+          },
+          "records_per_second": {
+            "p50": 22.747055855240824,
+            "p95": 23.74745506332439,
+            "min": 18.40967045143644,
+            "max": 23.891751810708875,
+            "repeat_n": 4
+          },
+          "peak_working_set_mb": {
+            "p50": 1307.8046875,
+            "p95": 1342.9265625,
+            "min": 1304.01171875,
+            "max": 1348.95703125,
+            "repeat_n": 4
+          },
+          "stage_seconds": {
+            "blocking_v1": {
+              "p50": 16.33436235001136,
+              "p95": 20.568948609988727,
+              "min": 14.74790529999882,
+              "max": 21.193403499986744,
+              "repeat_n": 4
+            },
+            "blocking_v2": {
+              "p50": 2.6081045999890193,
+              "p95": 3.100126689998433,
+              "min": 2.4095790999999736,
+              "max": 3.1783651000005193,
+              "repeat_n": 4
+            },
+            "db_writes": {
+              "p50": 116.47413804862299,
+              "p95": 142.15950690685713,
+              "min": 113.7060777056613,
+              "max": 146.28233180224197,
+              "repeat_n": 4
+            },
+            "evidence_shap": {
+              "p50": 35.7337719041534,
+              "p95": 42.88247716320765,
+              "min": 34.667392203758936,
+              "max": 44.02181470327196,
+              "repeat_n": 4
+            },
+            "feature_extraction": {
+              "p50": 303.1928641999839,
+              "p95": 347.65329469499267,
+              "min": 287.79151019998244,
+              "max": 353.11456079999334,
+              "repeat_n": 4
+            },
+            "model_scoring": {
+              "p50": 0.5421305499912705,
+              "p95": 0.5483478600013768,
+              "min": 0.38306809999630786,
+              "max": 0.5486220000020694,
+              "repeat_n": 4
+            },
+            "validation": {
+              "p50": 0.2996683999954257,
+              "p95": 0.43961492499656735,
+              "min": 0.28186509999795817,
+              "max": 0.46376169999712147,
+              "repeat_n": 4
+            },
+            "unattributed_process_seconds": {
+              "p50": 408.65809744725993,
+              "p95": 513.9543416999295,
+              "min": 383.8503773906268,
+              "max": 531.1316089944739,
+              "repeat_n": 4
+            }
+          },
+          "candidate_groups": 155841,
+          "decision_counts": {
+            "high": 9046,
+            "review": 333,
+            "exception": 146462
+          },
+          "same_decisions_across_repeats": true
+        },
+        "logs": [
+          "logs/systems_after_10000_rep1.log",
+          "logs/systems_after_10000_rep2.log",
+          "logs/systems_after_10000_rep3.log",
+          "logs/systems_after_10000_rep4.log"
+        ]
+      }
+    }
+  },
+  "incomplete_runs": [
+    {
+      "mode": "after",
+      "size": 5000,
+      "repeat": 2,
+      "timed_out": true,
+      "timeout_seconds": 900,
+      "log": "logs\\systems_after_5000_rep2.log"
+    },
+    {
+      "mode": "after",
+      "size": 10000,
+      "repeat": 5,
+      "operator_interrupted": true,
+      "reason": "Worker exceeded its configured per-repeat bound without the parent recording timeout; stopped to avoid leaving a long process unbounded.",
+      "configured_timeout_seconds": 1800,
+      "observed_elapsed_seconds_at_recording": 2064.9579656124115,
+      "worker_log": "logs\\systems_after_10000_rep5.log",
+      "later_sizes_not_started": [
+        20000
+      ]
+    }
+  ],
+  "conservation_invariant": {
+    "held": 100,
+    "out_of": 100,
+    "all_held": true,
+    "transactions_range": [
+      12,
+      100
+    ],
+    "structural_share_range": [
+      0.05,
+      0.5
+    ],
+    "batches": [
+      {
+        "batch_index": 0,
+        "transactions": 12,
+        "structural_share": 0.05,
+        "ledger_records": 12,
+        "settlement_records": 12,
+        "record_counts": {
+          "ledger": {
+            "matched": 12,
+            "review": 0,
+            "exception": 0,
+            "total": 12,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 12,
+            "review": 0,
+            "exception": 0,
+            "total": 12,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 1,
+        "transactions": 49,
+        "structural_share": 0.22000000000000003,
+        "ledger_records": 49,
+        "settlement_records": 54,
+        "record_counts": {
+          "ledger": {
+            "matched": 46,
+            "review": 3,
+            "exception": 0,
+            "total": 49,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 47,
+            "review": 7,
+            "exception": 0,
+            "total": 54,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 2,
+        "transactions": 86,
+        "structural_share": 0.39,
+        "ledger_records": 86,
+        "settlement_records": 102,
+        "record_counts": {
+          "ledger": {
+            "matched": 71,
+            "review": 7,
+            "exception": 8,
+            "total": 86,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 79,
+            "review": 17,
+            "exception": 6,
+            "total": 102,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 3,
+        "transactions": 34,
+        "structural_share": 0.1,
+        "ledger_records": 34,
+        "settlement_records": 37,
+        "record_counts": {
+          "ledger": {
+            "matched": 34,
+            "review": 0,
+            "exception": 0,
+            "total": 34,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 37,
+            "review": 0,
+            "exception": 0,
+            "total": 37,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 4,
+        "transactions": 71,
+        "structural_share": 0.27,
+        "ledger_records": 71,
+        "settlement_records": 70,
+        "record_counts": {
+          "ledger": {
+            "matched": 67,
+            "review": 0,
+            "exception": 4,
+            "total": 71,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 64,
+            "review": 0,
+            "exception": 6,
+            "total": 70,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 5,
+        "transactions": 19,
+        "structural_share": 0.44,
+        "ledger_records": 19,
+        "settlement_records": 27,
+        "record_counts": {
+          "ledger": {
+            "matched": 17,
+            "review": 2,
+            "exception": 0,
+            "total": 19,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 22,
+            "review": 5,
+            "exception": 0,
+            "total": 27,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 6,
+        "transactions": 56,
+        "structural_share": 0.15000000000000002,
+        "ledger_records": 56,
+        "settlement_records": 59,
+        "record_counts": {
+          "ledger": {
+            "matched": 54,
+            "review": 0,
+            "exception": 2,
+            "total": 56,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 58,
+            "review": 0,
+            "exception": 1,
+            "total": 59,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 7,
+        "transactions": 93,
+        "structural_share": 0.32,
+        "ledger_records": 93,
+        "settlement_records": 97,
+        "record_counts": {
+          "ledger": {
+            "matched": 88,
+            "review": 1,
+            "exception": 4,
+            "total": 93,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 87,
+            "review": 3,
+            "exception": 7,
+            "total": 97,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 8,
+        "transactions": 41,
+        "structural_share": 0.49,
+        "ledger_records": 41,
+        "settlement_records": 49,
+        "record_counts": {
+          "ledger": {
+            "matched": 36,
+            "review": 4,
+            "exception": 1,
+            "total": 41,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 36,
+            "review": 11,
+            "exception": 2,
+            "total": 49,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 9,
+        "transactions": 78,
+        "structural_share": 0.2,
+        "ledger_records": 78,
+        "settlement_records": 86,
+        "record_counts": {
+          "ledger": {
+            "matched": 73,
+            "review": 5,
+            "exception": 0,
+            "total": 78,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 76,
+            "review": 9,
+            "exception": 1,
+            "total": 86,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 10,
+        "transactions": 26,
+        "structural_share": 0.37,
+        "ledger_records": 26,
+        "settlement_records": 26,
+        "record_counts": {
+          "ledger": {
+            "matched": 26,
+            "review": 0,
+            "exception": 0,
+            "total": 26,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 26,
+            "review": 0,
+            "exception": 0,
+            "total": 26,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 11,
+        "transactions": 63,
+        "structural_share": 0.08,
+        "ledger_records": 63,
+        "settlement_records": 64,
+        "record_counts": {
+          "ledger": {
+            "matched": 63,
+            "review": 0,
+            "exception": 0,
+            "total": 63,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 64,
+            "review": 0,
+            "exception": 0,
+            "total": 64,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 12,
+        "transactions": 100,
+        "structural_share": 0.25,
+        "ledger_records": 100,
+        "settlement_records": 109,
+        "record_counts": {
+          "ledger": {
+            "matched": 94,
+            "review": 3,
+            "exception": 3,
+            "total": 100,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 96,
+            "review": 9,
+            "exception": 4,
+            "total": 109,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 13,
+        "transactions": 48,
+        "structural_share": 0.42,
+        "ledger_records": 48,
+        "settlement_records": 60,
+        "record_counts": {
+          "ledger": {
+            "matched": 40,
+            "review": 6,
+            "exception": 2,
+            "total": 48,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 44,
+            "review": 15,
+            "exception": 1,
+            "total": 60,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 14,
+        "transactions": 85,
+        "structural_share": 0.13,
+        "ledger_records": 85,
+        "settlement_records": 88,
+        "record_counts": {
+          "ledger": {
+            "matched": 77,
+            "review": 1,
+            "exception": 7,
+            "total": 85,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 81,
+            "review": 2,
+            "exception": 5,
+            "total": 88,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 15,
+        "transactions": 33,
+        "structural_share": 0.3,
+        "ledger_records": 33,
+        "settlement_records": 33,
+        "record_counts": {
+          "ledger": {
+            "matched": 32,
+            "review": 1,
+            "exception": 0,
+            "total": 33,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 31,
+            "review": 2,
+            "exception": 0,
+            "total": 33,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 16,
+        "transactions": 70,
+        "structural_share": 0.47,
+        "ledger_records": 70,
+        "settlement_records": 83,
+        "record_counts": {
+          "ledger": {
+            "matched": 64,
+            "review": 2,
+            "exception": 4,
+            "total": 70,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 68,
+            "review": 5,
+            "exception": 10,
+            "total": 83,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 17,
+        "transactions": 18,
+        "structural_share": 0.18,
+        "ledger_records": 18,
+        "settlement_records": 19,
+        "record_counts": {
+          "ledger": {
+            "matched": 18,
+            "review": 0,
+            "exception": 0,
+            "total": 18,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 19,
+            "review": 0,
+            "exception": 0,
+            "total": 19,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 18,
+        "transactions": 55,
+        "structural_share": 0.35,
+        "ledger_records": 55,
+        "settlement_records": 61,
+        "record_counts": {
+          "ledger": {
+            "matched": 49,
+            "review": 1,
+            "exception": 5,
+            "total": 55,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 54,
+            "review": 3,
+            "exception": 4,
+            "total": 61,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 19,
+        "transactions": 92,
+        "structural_share": 0.060000000000000005,
+        "ledger_records": 92,
+        "settlement_records": 96,
+        "record_counts": {
+          "ledger": {
+            "matched": 90,
+            "review": 2,
+            "exception": 0,
+            "total": 92,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 93,
+            "review": 3,
+            "exception": 0,
+            "total": 96,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 20,
+        "transactions": 40,
+        "structural_share": 0.22999999999999998,
+        "ledger_records": 40,
+        "settlement_records": 45,
+        "record_counts": {
+          "ledger": {
+            "matched": 39,
+            "review": 1,
+            "exception": 0,
+            "total": 40,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 44,
+            "review": 1,
+            "exception": 0,
+            "total": 45,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 21,
+        "transactions": 77,
+        "structural_share": 0.39999999999999997,
+        "ledger_records": 77,
+        "settlement_records": 96,
+        "record_counts": {
+          "ledger": {
+            "matched": 68,
+            "review": 6,
+            "exception": 3,
+            "total": 77,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 73,
+            "review": 15,
+            "exception": 8,
+            "total": 96,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 22,
+        "transactions": 25,
+        "structural_share": 0.11,
+        "ledger_records": 25,
+        "settlement_records": 25,
+        "record_counts": {
+          "ledger": {
+            "matched": 25,
+            "review": 0,
+            "exception": 0,
+            "total": 25,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 25,
+            "review": 0,
+            "exception": 0,
+            "total": 25,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 23,
+        "transactions": 62,
+        "structural_share": 0.28,
+        "ledger_records": 62,
+        "settlement_records": 69,
+        "record_counts": {
+          "ledger": {
+            "matched": 59,
+            "review": 2,
+            "exception": 1,
+            "total": 62,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 65,
+            "review": 1,
+            "exception": 3,
+            "total": 69,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 24,
+        "transactions": 99,
+        "structural_share": 0.45,
+        "ledger_records": 99,
+        "settlement_records": 104,
+        "record_counts": {
+          "ledger": {
+            "matched": 91,
+            "review": 2,
+            "exception": 6,
+            "total": 99,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 95,
+            "review": 4,
+            "exception": 5,
+            "total": 104,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 25,
+        "transactions": 47,
+        "structural_share": 0.16,
+        "ledger_records": 47,
+        "settlement_records": 54,
+        "record_counts": {
+          "ledger": {
+            "matched": 46,
+            "review": 1,
+            "exception": 0,
+            "total": 47,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 51,
+            "review": 3,
+            "exception": 0,
+            "total": 54,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 26,
+        "transactions": 84,
+        "structural_share": 0.33,
+        "ledger_records": 84,
+        "settlement_records": 94,
+        "record_counts": {
+          "ledger": {
+            "matched": 75,
+            "review": 6,
+            "exception": 3,
+            "total": 84,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 80,
+            "review": 13,
+            "exception": 1,
+            "total": 94,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 27,
+        "transactions": 32,
+        "structural_share": 0.5,
+        "ledger_records": 32,
+        "settlement_records": 41,
+        "record_counts": {
+          "ledger": {
+            "matched": 29,
+            "review": 3,
+            "exception": 0,
+            "total": 32,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 32,
+            "review": 7,
+            "exception": 2,
+            "total": 41,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 28,
+        "transactions": 69,
+        "structural_share": 0.21000000000000002,
+        "ledger_records": 69,
+        "settlement_records": 73,
+        "record_counts": {
+          "ledger": {
+            "matched": 63,
+            "review": 3,
+            "exception": 3,
+            "total": 69,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 65,
+            "review": 4,
+            "exception": 4,
+            "total": 73,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 29,
+        "transactions": 17,
+        "structural_share": 0.38,
+        "ledger_records": 17,
+        "settlement_records": 21,
+        "record_counts": {
+          "ledger": {
+            "matched": 16,
+            "review": 1,
+            "exception": 0,
+            "total": 17,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 19,
+            "review": 2,
+            "exception": 0,
+            "total": 21,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 30,
+        "transactions": 54,
+        "structural_share": 0.09,
+        "ledger_records": 54,
+        "settlement_records": 55,
+        "record_counts": {
+          "ledger": {
+            "matched": 53,
+            "review": 1,
+            "exception": 0,
+            "total": 54,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 54,
+            "review": 1,
+            "exception": 0,
+            "total": 55,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 31,
+        "transactions": 91,
+        "structural_share": 0.26,
+        "ledger_records": 91,
+        "settlement_records": 95,
+        "record_counts": {
+          "ledger": {
+            "matched": 85,
+            "review": 1,
+            "exception": 5,
+            "total": 91,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 89,
+            "review": 2,
+            "exception": 4,
+            "total": 95,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 32,
+        "transactions": 39,
+        "structural_share": 0.43,
+        "ledger_records": 39,
+        "settlement_records": 44,
+        "record_counts": {
+          "ledger": {
+            "matched": 32,
+            "review": 5,
+            "exception": 2,
+            "total": 39,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 33,
+            "review": 10,
+            "exception": 1,
+            "total": 44,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 33,
+        "transactions": 76,
+        "structural_share": 0.14,
+        "ledger_records": 76,
+        "settlement_records": 78,
+        "record_counts": {
+          "ledger": {
+            "matched": 75,
+            "review": 1,
+            "exception": 0,
+            "total": 76,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 76,
+            "review": 2,
+            "exception": 0,
+            "total": 78,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 34,
+        "transactions": 24,
+        "structural_share": 0.31,
+        "ledger_records": 24,
+        "settlement_records": 31,
+        "record_counts": {
+          "ledger": {
+            "matched": 23,
+            "review": 1,
+            "exception": 0,
+            "total": 24,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 28,
+            "review": 3,
+            "exception": 0,
+            "total": 31,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 35,
+        "transactions": 61,
+        "structural_share": 0.48,
+        "ledger_records": 61,
+        "settlement_records": 69,
+        "record_counts": {
+          "ledger": {
+            "matched": 54,
+            "review": 0,
+            "exception": 7,
+            "total": 61,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 63,
+            "review": 0,
+            "exception": 6,
+            "total": 69,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 36,
+        "transactions": 98,
+        "structural_share": 0.19,
+        "ledger_records": 98,
+        "settlement_records": 109,
+        "record_counts": {
+          "ledger": {
+            "matched": 91,
+            "review": 3,
+            "exception": 4,
+            "total": 98,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 96,
+            "review": 7,
+            "exception": 6,
+            "total": 109,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 37,
+        "transactions": 46,
+        "structural_share": 0.36,
+        "ledger_records": 46,
+        "settlement_records": 54,
+        "record_counts": {
+          "ledger": {
+            "matched": 42,
+            "review": 3,
+            "exception": 1,
+            "total": 46,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 43,
+            "review": 8,
+            "exception": 3,
+            "total": 54,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 38,
+        "transactions": 83,
+        "structural_share": 0.07,
+        "ledger_records": 83,
+        "settlement_records": 83,
+        "record_counts": {
+          "ledger": {
+            "matched": 83,
+            "review": 0,
+            "exception": 0,
+            "total": 83,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 83,
+            "review": 0,
+            "exception": 0,
+            "total": 83,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 39,
+        "transactions": 31,
+        "structural_share": 0.24,
+        "ledger_records": 31,
+        "settlement_records": 31,
+        "record_counts": {
+          "ledger": {
+            "matched": 28,
+            "review": 1,
+            "exception": 2,
+            "total": 31,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 27,
+            "review": 3,
+            "exception": 1,
+            "total": 31,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 40,
+        "transactions": 68,
+        "structural_share": 0.41,
+        "ledger_records": 68,
+        "settlement_records": 69,
+        "record_counts": {
+          "ledger": {
+            "matched": 62,
+            "review": 4,
+            "exception": 2,
+            "total": 68,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 62,
+            "review": 6,
+            "exception": 1,
+            "total": 69,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 41,
+        "transactions": 16,
+        "structural_share": 0.12000000000000001,
+        "ledger_records": 16,
+        "settlement_records": 18,
+        "record_counts": {
+          "ledger": {
+            "matched": 16,
+            "review": 0,
+            "exception": 0,
+            "total": 16,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 18,
+            "review": 0,
+            "exception": 0,
+            "total": 18,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 42,
+        "transactions": 53,
+        "structural_share": 0.29,
+        "ledger_records": 53,
+        "settlement_records": 58,
+        "record_counts": {
+          "ledger": {
+            "matched": 50,
+            "review": 3,
+            "exception": 0,
+            "total": 53,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 55,
+            "review": 3,
+            "exception": 0,
+            "total": 58,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 43,
+        "transactions": 90,
+        "structural_share": 0.45999999999999996,
+        "ledger_records": 90,
+        "settlement_records": 103,
+        "record_counts": {
+          "ledger": {
+            "matched": 77,
+            "review": 4,
+            "exception": 9,
+            "total": 90,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 83,
+            "review": 11,
+            "exception": 9,
+            "total": 103,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 44,
+        "transactions": 38,
+        "structural_share": 0.16999999999999998,
+        "ledger_records": 38,
+        "settlement_records": 38,
+        "record_counts": {
+          "ledger": {
+            "matched": 36,
+            "review": 2,
+            "exception": 0,
+            "total": 38,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 34,
+            "review": 4,
+            "exception": 0,
+            "total": 38,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 45,
+        "transactions": 75,
+        "structural_share": 0.33999999999999997,
+        "ledger_records": 75,
+        "settlement_records": 76,
+        "record_counts": {
+          "ledger": {
+            "matched": 71,
+            "review": 0,
+            "exception": 4,
+            "total": 75,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 74,
+            "review": 0,
+            "exception": 2,
+            "total": 76,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 46,
+        "transactions": 23,
+        "structural_share": 0.05,
+        "ledger_records": 23,
+        "settlement_records": 25,
+        "record_counts": {
+          "ledger": {
+            "matched": 22,
+            "review": 0,
+            "exception": 1,
+            "total": 23,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 22,
+            "review": 0,
+            "exception": 3,
+            "total": 25,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 47,
+        "transactions": 60,
+        "structural_share": 0.22000000000000003,
+        "ledger_records": 60,
+        "settlement_records": 66,
+        "record_counts": {
+          "ledger": {
+            "matched": 57,
+            "review": 1,
+            "exception": 2,
+            "total": 60,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 62,
+            "review": 3,
+            "exception": 1,
+            "total": 66,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 48,
+        "transactions": 97,
+        "structural_share": 0.39,
+        "ledger_records": 97,
+        "settlement_records": 111,
+        "record_counts": {
+          "ledger": {
+            "matched": 86,
+            "review": 1,
+            "exception": 10,
+            "total": 97,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 94,
+            "review": 3,
+            "exception": 14,
+            "total": 111,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 49,
+        "transactions": 45,
+        "structural_share": 0.1,
+        "ledger_records": 45,
+        "settlement_records": 49,
+        "record_counts": {
+          "ledger": {
+            "matched": 43,
+            "review": 2,
+            "exception": 0,
+            "total": 45,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 45,
+            "review": 4,
+            "exception": 0,
+            "total": 49,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 50,
+        "transactions": 82,
+        "structural_share": 0.27,
+        "ledger_records": 82,
+        "settlement_records": 85,
+        "record_counts": {
+          "ledger": {
+            "matched": 80,
+            "review": 2,
+            "exception": 0,
+            "total": 82,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 84,
+            "review": 1,
+            "exception": 0,
+            "total": 85,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 51,
+        "transactions": 30,
+        "structural_share": 0.44,
+        "ledger_records": 30,
+        "settlement_records": 33,
+        "record_counts": {
+          "ledger": {
+            "matched": 27,
+            "review": 2,
+            "exception": 1,
+            "total": 30,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 27,
+            "review": 3,
+            "exception": 3,
+            "total": 33,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 52,
+        "transactions": 67,
+        "structural_share": 0.15000000000000002,
+        "ledger_records": 67,
+        "settlement_records": 72,
+        "record_counts": {
+          "ledger": {
+            "matched": 65,
+            "review": 1,
+            "exception": 1,
+            "total": 67,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 68,
+            "review": 4,
+            "exception": 0,
+            "total": 72,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 53,
+        "transactions": 15,
+        "structural_share": 0.32,
+        "ledger_records": 15,
+        "settlement_records": 15,
+        "record_counts": {
+          "ledger": {
+            "matched": 15,
+            "review": 0,
+            "exception": 0,
+            "total": 15,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 15,
+            "review": 0,
+            "exception": 0,
+            "total": 15,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 54,
+        "transactions": 52,
+        "structural_share": 0.49,
+        "ledger_records": 52,
+        "settlement_records": 57,
+        "record_counts": {
+          "ledger": {
+            "matched": 44,
+            "review": 4,
+            "exception": 4,
+            "total": 52,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 48,
+            "review": 7,
+            "exception": 2,
+            "total": 57,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 55,
+        "transactions": 89,
+        "structural_share": 0.2,
+        "ledger_records": 89,
+        "settlement_records": 94,
+        "record_counts": {
+          "ledger": {
+            "matched": 87,
+            "review": 2,
+            "exception": 0,
+            "total": 89,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 90,
+            "review": 4,
+            "exception": 0,
+            "total": 94,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 56,
+        "transactions": 37,
+        "structural_share": 0.37,
+        "ledger_records": 37,
+        "settlement_records": 46,
+        "record_counts": {
+          "ledger": {
+            "matched": 34,
+            "review": 1,
+            "exception": 2,
+            "total": 37,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 37,
+            "review": 4,
+            "exception": 5,
+            "total": 46,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 57,
+        "transactions": 74,
+        "structural_share": 0.08,
+        "ledger_records": 74,
+        "settlement_records": 76,
+        "record_counts": {
+          "ledger": {
+            "matched": 72,
+            "review": 1,
+            "exception": 1,
+            "total": 74,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 74,
+            "review": 1,
+            "exception": 1,
+            "total": 76,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 58,
+        "transactions": 22,
+        "structural_share": 0.25,
+        "ledger_records": 22,
+        "settlement_records": 24,
+        "record_counts": {
+          "ledger": {
+            "matched": 21,
+            "review": 1,
+            "exception": 0,
+            "total": 22,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 21,
+            "review": 3,
+            "exception": 0,
+            "total": 24,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 59,
+        "transactions": 59,
+        "structural_share": 0.42,
+        "ledger_records": 59,
+        "settlement_records": 61,
+        "record_counts": {
+          "ledger": {
+            "matched": 53,
+            "review": 2,
+            "exception": 4,
+            "total": 59,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 49,
+            "review": 6,
+            "exception": 6,
+            "total": 61,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 60,
+        "transactions": 96,
+        "structural_share": 0.13,
+        "ledger_records": 96,
+        "settlement_records": 105,
+        "record_counts": {
+          "ledger": {
+            "matched": 91,
+            "review": 3,
+            "exception": 2,
+            "total": 96,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 92,
+            "review": 7,
+            "exception": 6,
+            "total": 105,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 61,
+        "transactions": 44,
+        "structural_share": 0.3,
+        "ledger_records": 44,
+        "settlement_records": 43,
+        "record_counts": {
+          "ledger": {
+            "matched": 41,
+            "review": 0,
+            "exception": 3,
+            "total": 44,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 40,
+            "review": 0,
+            "exception": 3,
+            "total": 43,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 62,
+        "transactions": 81,
+        "structural_share": 0.47,
+        "ledger_records": 81,
+        "settlement_records": 103,
+        "record_counts": {
+          "ledger": {
+            "matched": 59,
+            "review": 11,
+            "exception": 11,
+            "total": 81,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 69,
+            "review": 16,
+            "exception": 18,
+            "total": 103,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 63,
+        "transactions": 29,
+        "structural_share": 0.18,
+        "ledger_records": 29,
+        "settlement_records": 29,
+        "record_counts": {
+          "ledger": {
+            "matched": 29,
+            "review": 0,
+            "exception": 0,
+            "total": 29,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 29,
+            "review": 0,
+            "exception": 0,
+            "total": 29,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 64,
+        "transactions": 66,
+        "structural_share": 0.35,
+        "ledger_records": 66,
+        "settlement_records": 76,
+        "record_counts": {
+          "ledger": {
+            "matched": 63,
+            "review": 1,
+            "exception": 2,
+            "total": 66,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 72,
+            "review": 3,
+            "exception": 1,
+            "total": 76,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 65,
+        "transactions": 14,
+        "structural_share": 0.060000000000000005,
+        "ledger_records": 14,
+        "settlement_records": 15,
+        "record_counts": {
+          "ledger": {
+            "matched": 14,
+            "review": 0,
+            "exception": 0,
+            "total": 14,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 15,
+            "review": 0,
+            "exception": 0,
+            "total": 15,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 66,
+        "transactions": 51,
+        "structural_share": 0.22999999999999998,
+        "ledger_records": 51,
+        "settlement_records": 57,
+        "record_counts": {
+          "ledger": {
+            "matched": 49,
+            "review": 1,
+            "exception": 1,
+            "total": 51,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 51,
+            "review": 3,
+            "exception": 3,
+            "total": 57,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 67,
+        "transactions": 88,
+        "structural_share": 0.39999999999999997,
+        "ledger_records": 88,
+        "settlement_records": 92,
+        "record_counts": {
+          "ledger": {
+            "matched": 82,
+            "review": 4,
+            "exception": 2,
+            "total": 88,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 77,
+            "review": 9,
+            "exception": 6,
+            "total": 92,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 68,
+        "transactions": 36,
+        "structural_share": 0.11,
+        "ledger_records": 36,
+        "settlement_records": 40,
+        "record_counts": {
+          "ledger": {
+            "matched": 35,
+            "review": 1,
+            "exception": 0,
+            "total": 36,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 37,
+            "review": 3,
+            "exception": 0,
+            "total": 40,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 69,
+        "transactions": 73,
+        "structural_share": 0.28,
+        "ledger_records": 73,
+        "settlement_records": 84,
+        "record_counts": {
+          "ledger": {
+            "matched": 68,
+            "review": 2,
+            "exception": 3,
+            "total": 73,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 78,
+            "review": 3,
+            "exception": 3,
+            "total": 84,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 70,
+        "transactions": 21,
+        "structural_share": 0.45,
+        "ledger_records": 21,
+        "settlement_records": 26,
+        "record_counts": {
+          "ledger": {
+            "matched": 19,
+            "review": 2,
+            "exception": 0,
+            "total": 21,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 20,
+            "review": 6,
+            "exception": 0,
+            "total": 26,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 71,
+        "transactions": 58,
+        "structural_share": 0.16,
+        "ledger_records": 58,
+        "settlement_records": 59,
+        "record_counts": {
+          "ledger": {
+            "matched": 58,
+            "review": 0,
+            "exception": 0,
+            "total": 58,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 59,
+            "review": 0,
+            "exception": 0,
+            "total": 59,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 72,
+        "transactions": 95,
+        "structural_share": 0.33,
+        "ledger_records": 95,
+        "settlement_records": 102,
+        "record_counts": {
+          "ledger": {
+            "matched": 90,
+            "review": 1,
+            "exception": 4,
+            "total": 95,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 93,
+            "review": 2,
+            "exception": 7,
+            "total": 102,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 73,
+        "transactions": 43,
+        "structural_share": 0.5,
+        "ledger_records": 43,
+        "settlement_records": 55,
+        "record_counts": {
+          "ledger": {
+            "matched": 34,
+            "review": 5,
+            "exception": 4,
+            "total": 43,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 38,
+            "review": 11,
+            "exception": 6,
+            "total": 55,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 74,
+        "transactions": 80,
+        "structural_share": 0.21000000000000002,
+        "ledger_records": 80,
+        "settlement_records": 80,
+        "record_counts": {
+          "ledger": {
+            "matched": 80,
+            "review": 0,
+            "exception": 0,
+            "total": 80,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 80,
+            "review": 0,
+            "exception": 0,
+            "total": 80,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 75,
+        "transactions": 28,
+        "structural_share": 0.38,
+        "ledger_records": 28,
+        "settlement_records": 36,
+        "record_counts": {
+          "ledger": {
+            "matched": 24,
+            "review": 4,
+            "exception": 0,
+            "total": 28,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 27,
+            "review": 9,
+            "exception": 0,
+            "total": 36,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 76,
+        "transactions": 65,
+        "structural_share": 0.09,
+        "ledger_records": 65,
+        "settlement_records": 68,
+        "record_counts": {
+          "ledger": {
+            "matched": 63,
+            "review": 0,
+            "exception": 2,
+            "total": 65,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 63,
+            "review": 0,
+            "exception": 5,
+            "total": 68,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 77,
+        "transactions": 13,
+        "structural_share": 0.26,
+        "ledger_records": 13,
+        "settlement_records": 16,
+        "record_counts": {
+          "ledger": {
+            "matched": 12,
+            "review": 1,
+            "exception": 0,
+            "total": 13,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 14,
+            "review": 2,
+            "exception": 0,
+            "total": 16,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 78,
+        "transactions": 50,
+        "structural_share": 0.43,
+        "ledger_records": 50,
+        "settlement_records": 66,
+        "record_counts": {
+          "ledger": {
+            "matched": 41,
+            "review": 4,
+            "exception": 5,
+            "total": 50,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 47,
+            "review": 11,
+            "exception": 8,
+            "total": 66,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 79,
+        "transactions": 87,
+        "structural_share": 0.14,
+        "ledger_records": 87,
+        "settlement_records": 90,
+        "record_counts": {
+          "ledger": {
+            "matched": 83,
+            "review": 4,
+            "exception": 0,
+            "total": 87,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 82,
+            "review": 6,
+            "exception": 2,
+            "total": 90,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 80,
+        "transactions": 35,
+        "structural_share": 0.31,
+        "ledger_records": 35,
+        "settlement_records": 42,
+        "record_counts": {
+          "ledger": {
+            "matched": 34,
+            "review": 1,
+            "exception": 0,
+            "total": 35,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 39,
+            "review": 3,
+            "exception": 0,
+            "total": 42,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 81,
+        "transactions": 72,
+        "structural_share": 0.48,
+        "ledger_records": 72,
+        "settlement_records": 81,
+        "record_counts": {
+          "ledger": {
+            "matched": 60,
+            "review": 10,
+            "exception": 2,
+            "total": 72,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 64,
+            "review": 11,
+            "exception": 6,
+            "total": 81,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 82,
+        "transactions": 20,
+        "structural_share": 0.19,
+        "ledger_records": 20,
+        "settlement_records": 20,
+        "record_counts": {
+          "ledger": {
+            "matched": 20,
+            "review": 0,
+            "exception": 0,
+            "total": 20,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 20,
+            "review": 0,
+            "exception": 0,
+            "total": 20,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 83,
+        "transactions": 57,
+        "structural_share": 0.36,
+        "ledger_records": 57,
+        "settlement_records": 61,
+        "record_counts": {
+          "ledger": {
+            "matched": 54,
+            "review": 1,
+            "exception": 2,
+            "total": 57,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 57,
+            "review": 3,
+            "exception": 1,
+            "total": 61,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 84,
+        "transactions": 94,
+        "structural_share": 0.07,
+        "ledger_records": 94,
+        "settlement_records": 101,
+        "record_counts": {
+          "ledger": {
+            "matched": 93,
+            "review": 1,
+            "exception": 0,
+            "total": 94,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 98,
+            "review": 3,
+            "exception": 0,
+            "total": 101,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 85,
+        "transactions": 42,
+        "structural_share": 0.24,
+        "ledger_records": 42,
+        "settlement_records": 49,
+        "record_counts": {
+          "ledger": {
+            "matched": 40,
+            "review": 1,
+            "exception": 1,
+            "total": 42,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 43,
+            "review": 3,
+            "exception": 3,
+            "total": 49,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 86,
+        "transactions": 79,
+        "structural_share": 0.41,
+        "ledger_records": 79,
+        "settlement_records": 85,
+        "record_counts": {
+          "ledger": {
+            "matched": 66,
+            "review": 5,
+            "exception": 8,
+            "total": 79,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 66,
+            "review": 11,
+            "exception": 8,
+            "total": 85,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 87,
+        "transactions": 27,
+        "structural_share": 0.12000000000000001,
+        "ledger_records": 27,
+        "settlement_records": 28,
+        "record_counts": {
+          "ledger": {
+            "matched": 26,
+            "review": 1,
+            "exception": 0,
+            "total": 27,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 27,
+            "review": 1,
+            "exception": 0,
+            "total": 28,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 88,
+        "transactions": 64,
+        "structural_share": 0.29,
+        "ledger_records": 64,
+        "settlement_records": 76,
+        "record_counts": {
+          "ledger": {
+            "matched": 63,
+            "review": 0,
+            "exception": 1,
+            "total": 64,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 75,
+            "review": 0,
+            "exception": 1,
+            "total": 76,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 89,
+        "transactions": 12,
+        "structural_share": 0.45999999999999996,
+        "ledger_records": 12,
+        "settlement_records": 12,
+        "record_counts": {
+          "ledger": {
+            "matched": 12,
+            "review": 0,
+            "exception": 0,
+            "total": 12,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 12,
+            "review": 0,
+            "exception": 0,
+            "total": 12,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 90,
+        "transactions": 49,
+        "structural_share": 0.16999999999999998,
+        "ledger_records": 49,
+        "settlement_records": 51,
+        "record_counts": {
+          "ledger": {
+            "matched": 47,
+            "review": 1,
+            "exception": 1,
+            "total": 49,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 48,
+            "review": 1,
+            "exception": 2,
+            "total": 51,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 91,
+        "transactions": 86,
+        "structural_share": 0.33999999999999997,
+        "ledger_records": 86,
+        "settlement_records": 106,
+        "record_counts": {
+          "ledger": {
+            "matched": 77,
+            "review": 4,
+            "exception": 5,
+            "total": 86,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 88,
+            "review": 9,
+            "exception": 9,
+            "total": 106,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 92,
+        "transactions": 34,
+        "structural_share": 0.05,
+        "ledger_records": 34,
+        "settlement_records": 36,
+        "record_counts": {
+          "ledger": {
+            "matched": 33,
+            "review": 0,
+            "exception": 1,
+            "total": 34,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 33,
+            "review": 0,
+            "exception": 3,
+            "total": 36,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 93,
+        "transactions": 71,
+        "structural_share": 0.22000000000000003,
+        "ledger_records": 71,
+        "settlement_records": 70,
+        "record_counts": {
+          "ledger": {
+            "matched": 71,
+            "review": 0,
+            "exception": 0,
+            "total": 71,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 70,
+            "review": 0,
+            "exception": 0,
+            "total": 70,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 94,
+        "transactions": 19,
+        "structural_share": 0.39,
+        "ledger_records": 19,
+        "settlement_records": 21,
+        "record_counts": {
+          "ledger": {
+            "matched": 18,
+            "review": 0,
+            "exception": 1,
+            "total": 19,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 18,
+            "review": 0,
+            "exception": 3,
+            "total": 21,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 95,
+        "transactions": 56,
+        "structural_share": 0.1,
+        "ledger_records": 56,
+        "settlement_records": 58,
+        "record_counts": {
+          "ledger": {
+            "matched": 55,
+            "review": 1,
+            "exception": 0,
+            "total": 56,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 55,
+            "review": 3,
+            "exception": 0,
+            "total": 58,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 96,
+        "transactions": 93,
+        "structural_share": 0.27,
+        "ledger_records": 93,
+        "settlement_records": 103,
+        "record_counts": {
+          "ledger": {
+            "matched": 86,
+            "review": 3,
+            "exception": 4,
+            "total": 93,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 91,
+            "review": 7,
+            "exception": 5,
+            "total": 103,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 97,
+        "transactions": 41,
+        "structural_share": 0.44,
+        "ledger_records": 41,
+        "settlement_records": 47,
+        "record_counts": {
+          "ledger": {
+            "matched": 39,
+            "review": 2,
+            "exception": 0,
+            "total": 41,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 42,
+            "review": 5,
+            "exception": 0,
+            "total": 47,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 98,
+        "transactions": 78,
+        "structural_share": 0.15000000000000002,
+        "ledger_records": 78,
+        "settlement_records": 80,
+        "record_counts": {
+          "ledger": {
+            "matched": 76,
+            "review": 2,
+            "exception": 0,
+            "total": 78,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 76,
+            "review": 4,
+            "exception": 0,
+            "total": 80,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      },
+      {
+        "batch_index": 99,
+        "transactions": 26,
+        "structural_share": 0.32,
+        "ledger_records": 26,
+        "settlement_records": 24,
+        "record_counts": {
+          "ledger": {
+            "matched": 26,
+            "review": 0,
+            "exception": 0,
+            "total": 26,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 24,
+            "review": 0,
+            "exception": 0,
+            "total": 24,
+            "holds": true
+          }
+        },
+        "conservation_ledger": true,
+        "conservation_settlement": true,
+        "held": true
+      }
+    ]
+  },
+  "api_load": {
+    "framework": "FastAPI over local HTTP via uvicorn",
+    "api_server_log": "logs\\phase_c_api_server.log",
+    "generated_upload_data": "data\\benchmarks\\phase_c_systems\\api_upload",
+    "get_requests_per_endpoint": 40,
+    "get_concurrency": 4,
+    "single_mid_size_post": {
+      "status": "COMPLETED",
+      "batch_id": "BATCH-71a099135f4b",
+      "duration_seconds": 120.102616,
+      "requests_per_second": 0.008326213310790833,
+      "concurrency": 1,
+      "ledger_records": 1000,
+      "settlement_records": 1023
+    },
+    "get_endpoints": {
+      "/health": {
+        "requests": 40,
+        "concurrency": 4,
+        "requests_per_second": 7.827768276063013,
+        "latency_p50_seconds": 0.5016538499912713,
+        "latency_p95_seconds": 0.6089214150139014,
+        "latency_min_seconds": 0.447677999996813,
+        "latency_max_seconds": 0.6129589000192937
+      },
+      "/batches": {
+        "requests": 40,
+        "concurrency": 4,
+        "requests_per_second": 7.714091545069064,
+        "latency_p50_seconds": 0.49144640000304207,
+        "latency_p95_seconds": 0.6293443399903481,
+        "latency_min_seconds": 0.45401630000560544,
+        "latency_max_seconds": 0.6352965999976732
+      },
+      "/analytics/portfolio": {
+        "requests": 40,
+        "concurrency": 4,
+        "requests_per_second": 7.248822895352226,
+        "latency_p50_seconds": 0.5153909500077134,
+        "latency_p95_seconds": 0.7314186249903286,
+        "latency_min_seconds": 0.45225179998669773,
+        "latency_max_seconds": 0.775211300002411
+      },
+      "/model/evaluation": {
+        "requests": 40,
+        "concurrency": 4,
+        "requests_per_second": 7.575998773749688,
+        "latency_p50_seconds": 0.49930154999310616,
+        "latency_p95_seconds": 0.5957777799863834,
+        "latency_min_seconds": 0.45481460000155494,
+        "latency_max_seconds": 0.6015746000048239
+      }
+    }
+  },
+  "reproduction": {
+    "command": "python benchmarks/run_bounded.py --timeout-seconds 21600 --log logs/phase_c_systems_reproduction.log -- python benchmarks/systems.py --mode after --sizes 1000,5000,10000,20000 --repeats 5 --worker-timeout-seconds 1800 --seed 42",
+    "script": "benchmarks/systems.py",
+    "seed": 42,
+    "records_per_day": 3,
+    "structural_share": 0.14,
+    "per_worker_timeout_seconds": 1800,
+    "repeats": 5
+  }
+}
