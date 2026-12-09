@@ -1,4 +1,7 @@
 # ReconGuard — Razorpay Buildathon Submission
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 **Track:** Track 04 — AI Finance Controller
 **Project name:** ReconGuard (internal engineering/repository name: ReconLens)

@@ -1,3 +1,6 @@
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 ﻿# ReconLens â€” Frontend (Phase 6)
 
 ## Stack

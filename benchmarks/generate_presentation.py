@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from benchmarks.docs_hygiene import REPORT as HISTORICAL_DOCS_REPORT, inventory as historical_doc_inventory
 
 
 def load(name: str):
@@ -200,6 +203,13 @@ def main() -> None:
                 path.write_text(content, encoding="utf-8")
     if changes and args.check:
         raise SystemExit("Generated docs are out of sync: " + ", ".join(changes))
+    inventory, unlabeled = historical_doc_inventory()
+    inventory_text = json.dumps(inventory, indent=2) + "\n"
+    inventory_current = HISTORICAL_DOCS_REPORT.read_text(encoding="utf-8") if HISTORICAL_DOCS_REPORT.exists() else None
+    if args.check and inventory_current != inventory_text:
+        raise SystemExit("Historical-doc inventory is out of sync; run benchmarks/docs_hygiene.py")
+    if args.check and unlabeled:
+        raise SystemExit("Historical numeric claims lack a visible banner: " + ", ".join(unlabeled))
     print(json.dumps({"in_sync": not changes, "changed": changes}, indent=2))
 
 

@@ -1,4 +1,7 @@
 # ReconGuard — API
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 FastAPI app: `backend/app/api/main.py`. Title: **ReconGuard API**,
 version **1.0.0**. Run with

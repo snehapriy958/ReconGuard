@@ -1,4 +1,7 @@
 # ReconLens — Threshold Policy (Phase 4)
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 > Historical policy documentation for the superseded Phase 4 artifact. The
 > current serving policy is read from `configs/threshold_policy.json` and is

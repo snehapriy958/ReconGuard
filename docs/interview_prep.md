@@ -1,4 +1,7 @@
 # ReconGuard — Interview / Judge Q&A Prep
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 > This Q&A includes historical Phase 4 examples. Current serving uses the
 > realistic-trained A2 n-gram artifact and policy configured in

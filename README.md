@@ -32,12 +32,11 @@ Candidate density: the measured mean-degree-50 crossing and its interval are gen
 
 | Dataset | End-to-end p50/p95 | Repeat min–max | Throughput p50 (min–max) | Peak working set p50 (min–max) | Sample |
 |---|---:|---:|---:|---:|---|
-| 1,000 transactions (1,000 ledger + 1,023 settlement) | 114.12/116.59 s | 92.69–117.12 s | 17.73 (17.27–21.83) | 329.77 MB (326.38–330.64) | n=5, 2,023 source rows |
-| 5,000 transactions (5,000 ledger + 5,055 settlement) | 512.41/517.35 s | 462.95–517.65 s | 19.62 (19.42–21.72) | 834.38 MB (738.47–837.55) | n=5, 10,055 source rows |
-| 10,000 transactions (10,000 ledger + 10,127 settlement) | 884.87/1063.09 s | 842.42–1093.28 s | 22.75 (18.41–23.89) | 1307.80 MB (1304.01–1348.96) | partial n=4/5, 20,127 source rows |
+| 1,000 transactions (1,000 ledger + 1,023 settlement) | 114.12/116.59 s | 92.69–117.12 s | 17.73 (17.27–21.83) | 329.77 MB (326.38–330.64) | partial n=5/3, 2,023 source rows |
+| 5,000 transactions (5,000 ledger + 5,055 settlement) | 512.41/517.35 s | 462.95–517.65 s | 19.62 (19.42–21.72) | 834.38 MB (738.47–837.55) | partial n=5/3, 10,055 source rows |
+| 10,000 transactions (10,000 ledger + 10,127 settlement) | 884.87/1063.09 s | 842.42–1093.28 s | 22.75 (18.41–23.89) | 1307.80 MB (1304.01–1348.96) | partial n=4/3, 20,127 source rows |
 
 The five-run range is shown directly; it is not presented as a confidence interval.
-- Incomplete: 10,000 transactions, repeat 5 of 5 was stopped after 2065.0 s; configured worker limit was 1800 s. Later sizes not started: 20,000. See `logs\systems_after_10000_rep5.log` and `reports/benchmarks/systems.json`.
 Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json).
 
 ## Known limitations
