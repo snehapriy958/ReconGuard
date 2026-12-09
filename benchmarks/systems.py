@@ -18,8 +18,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from benchmarks.process_utils import ProcessTreeTimeout, run_with_timeout
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
@@ -56,19 +57,25 @@ def peak_rss_bytes() -> int:
 
 
 class PeakRSS:
+    def __init__(self, sample_interval_seconds: float = .02):
+        self.sample_interval_seconds = sample_interval_seconds
     def __enter__(self):
         import threading
         self.peak = peak_rss_bytes()
         self.stop = threading.Event()
         def sample():
-            while not self.stop.wait(.02):
+            while not self.stop.wait(self.sample_interval_seconds):
                 self.peak = max(self.peak, peak_rss_bytes())
         self.thread = threading.Thread(target=sample, daemon=True)
         self.thread.start()
         return self
+    def stop_sampling(self):
+        if not self.stop.is_set():
+            self.stop.set()
+            self.thread.join()
+            self.peak = max(self.peak, peak_rss_bytes())
     def __exit__(self, *_):
-        self.stop.set(); self.thread.join()
-        self.peak = max(self.peak, peak_rss_bytes())
+        self.stop_sampling()
 
 
 def decision_hash(db, batch_id: str) -> str:
@@ -85,6 +92,52 @@ def decision_hash(db, batch_id: str) -> str:
         })
     canonical.sort(key=lambda x: (x["ledger"], x["settlement"], x["decision"]))
     return hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def supporting_content_hashes(db, batch_id: str) -> dict:
+    from sqlalchemy import func, or_, select
+    from backend.app.models.audit import AuditEvent
+    from backend.app.models.decision import ReconciliationDecision
+    from backend.app.models.evidence import EvidenceRecord
+    from backend.app.models.review import ReviewTask
+    from backend.app.models.exception import ExceptionRecord
+    decision_ids = select(ReconciliationDecision.id).where(ReconciliationDecision.batch_id == batch_id)
+    def digest(query, encode_row):
+        row_hashes = []
+        for row in query.yield_per(5000):
+            payload = json.dumps(encode_row(row), sort_keys=True, separators=(",", ":"), allow_nan=False)
+            row_hashes.append(hashlib.sha256(payload.encode()).digest())
+        row_hashes.sort()
+        return len(row_hashes), hashlib.sha256(b"".join(row_hashes)).hexdigest()
+    evidence_count, evidence_hash = digest(
+        db.query(EvidenceRecord.feature_name, EvidenceRecord.feature_value,
+                 EvidenceRecord.evidence_direction, EvidenceRecord.evidence_strength,
+                 EvidenceRecord.contribution)
+        .filter(EvidenceRecord.decision_id.in_(decision_ids))
+        .order_by(EvidenceRecord.feature_name, EvidenceRecord.feature_value,
+                  EvidenceRecord.evidence_direction, EvidenceRecord.evidence_strength,
+                  EvidenceRecord.contribution),
+        lambda row: [row[0], float(row[1]).hex(), row[2], row[3], float(row[4]).hex()])
+    review_count, review_hash = digest(
+        db.query(ReviewTask.status, ReviewTask.relationship_type, ReviewTask.calibrated_probability,
+                 ReviewTask.risk_flags, ReviewTask.evidence_snapshot)
+        .filter(ReviewTask.decision_id.in_(decision_ids))
+        .order_by(ReviewTask.relationship_type, ReviewTask.status, ReviewTask.calibrated_probability),
+        lambda row: [row[0], row[1], float(row[2]).hex(), row[3], row[4]])
+    exception_count, exception_hash = digest(
+        db.query(ExceptionRecord.category, ExceptionRecord.reason, ExceptionRecord.evidence_snapshot)
+        .filter(ExceptionRecord.decision_id.in_(decision_ids))
+        .order_by(ExceptionRecord.category, ExceptionRecord.reason),
+        lambda row: [row[0], row[1], row[2]])
+    event_types = dict(db.query(AuditEvent.event_type, func.count(AuditEvent.id))
+                       .filter(or_(AuditEvent.entity_id.in_(decision_ids), AuditEvent.entity_id == batch_id))
+                       .group_by(AuditEvent.event_type).order_by(AuditEvent.event_type).all())
+    return {
+        "evidence_rows": evidence_count, "evidence_sha256": evidence_hash,
+        "review_rows": review_count, "review_sha256": review_hash,
+        "exception_rows": exception_count, "exception_sha256": exception_hash,
+        "audit_event_types": event_types,
+    }
 
 
 def record_conservation(db, batch_id: str, ledger: list[dict], settlement: list[dict]) -> dict:
@@ -122,8 +175,11 @@ def worker_process(data_dir: Path, size: int, repeat: int, profile: bool = False
     os.environ["HF_HUB_OFFLINE"] = "1"; os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from backend.app.csv_validator import validate_and_parse_csv
     from backend.app.db import Base, engine, init_db, SessionLocal
+    from sqlalchemy import event
     from backend.app.models.batch import Batch
     from backend.app.pipeline import _load_model_bundle, process_batch
+    from backend.app import pipeline as pipeline_module
+    from backend.app.workflow import risk as risk_module
 
     # Import all ORM models before initializing metadata.
     from backend.app import models as _models  # noqa: F401
@@ -132,8 +188,57 @@ def worker_process(data_dir: Path, size: int, repeat: int, profile: bool = False
     _load_model_bundle()  # warm the frozen model/backend outside the measured request
     ledger_bytes = (data_dir / "ledger.csv").read_bytes()
     settlement_bytes = (data_dir / "settlement.csv").read_bytes()
-    timings: dict[str, float] = {}
-    with PeakRSS() as memory:
+    timings: dict[str, float] = {"report_reads_seconds": 0.0, "json_serialization_seconds": 0.0}
+    feature_hashes: list[str] = []
+    original_feature_extractor = pipeline_module.extract_group_features
+    feature_columns = _load_model_bundle()["feature_cols"]
+    def capture_feature_hash(*args, **kwargs):
+        feature_frame, _metadata = original_feature_extractor(*args, **kwargs)
+        values = feature_frame[feature_columns].to_numpy(dtype=np.float64)
+        feature_hashes.append(hashlib.sha256(values.tobytes(order="C")).hexdigest())
+        return feature_frame, feature_columns
+    pipeline_module.extract_group_features = capture_feature_hash
+    original_report_read = risk_module._current_structural_recall
+    def timed_report_read(*args, **kwargs):
+        read_started = time.perf_counter()
+        try:
+            return original_report_read(*args, **kwargs)
+        finally:
+            timings["report_reads_seconds"] = timings.get("report_reads_seconds", 0.0) + time.perf_counter() - read_started
+    risk_module._current_structural_recall = timed_report_read
+    sql_metrics = {"statement_count": 0, "select_count": 0, "by_table": {}}
+    def before_sql(conn, cursor, statement, parameters, context, executemany):
+        context._reconguard_started = time.perf_counter()
+    def after_sql(conn, cursor, statement, parameters, context, executemany):
+        elapsed = time.perf_counter() - getattr(context, "_reconguard_started", time.perf_counter())
+        normalized = " ".join(statement.strip().split())
+        words = normalized.split()
+        operation = words[0].upper() if words else "UNKNOWN"
+        sql_metrics["statement_count"] += 1
+        sql_metrics["select_count"] += operation == "SELECT"
+        table = "unknown"
+        if len(words) > 1:
+            table = words[1].strip('"`[]') if operation in ("INSERT", "UPDATE", "DELETE") else table
+            if operation == "INSERT" and len(words) > 2 and words[1].upper() == "INTO":
+                table = words[2].strip('"`[]')
+            elif operation == "SELECT" and "FROM" in [w.upper() for w in words]:
+                table = words[[w.upper() for w in words].index("FROM") + 1].strip('"`[]')
+        row = sql_metrics["by_table"].setdefault(table, {"statements": 0, "seconds": 0.0, "by_operation": {}})
+        row["statements"] += 1
+        row["seconds"] += elapsed
+        row["by_operation"][operation] = row["by_operation"].get(operation, 0) + 1
+    event.listen(engine, "before_cursor_execute", before_sql)
+    event.listen(engine, "after_cursor_execute", after_sql)
+    original_json_serializer = getattr(engine.dialect, "_json_serializer", None)
+    def timed_json_serializer(value):
+        start_json = time.perf_counter()
+        try:
+            import json as json_module
+            return (original_json_serializer or json_module.dumps)(value)
+        finally:
+            timings["json_serialization_seconds"] = timings.get("json_serialization_seconds", 0.0) + time.perf_counter() - start_json
+    engine.dialect._json_serializer = timed_json_serializer
+    with PeakRSS(sample_interval_seconds=.25 if profile else .02) as memory:
         start = time.perf_counter()
         led, led_errors = validate_and_parse_csv(ledger_bytes, "ledger")
         stl, stl_errors = validate_and_parse_csv(settlement_bytes, "settlement")
@@ -149,13 +254,19 @@ def worker_process(data_dir: Path, size: int, repeat: int, profile: bool = False
             if profiler:
                 profiler.disable()
             process_seconds = time.perf_counter() - start
+            memory.stop_sampling()
+            engine.dialect._json_serializer = original_json_serializer
+            event.remove(engine, "before_cursor_execute", before_sql)
+            event.remove(engine, "after_cursor_execute", after_sql)
             db.refresh(batch)
             result_hash = decision_hash(db, batch.id)
+            supporting_hashes = supporting_content_hashes(db, batch.id)
             summary = batch.summary or {}
             if batch.status != "COMPLETED" or summary.get("failed_candidates", 0):
                 raise RuntimeError(f"batch processing failed: {batch.status} {batch.failure_reason}")
             record_counts = record_conservation(db, batch.id, led, stl)
             result = {
+                "database": engine.url.get_backend_name(),
                 "source_records": {"ledger": len(led), "settlement": len(stl)},
                 "candidate_groups": summary["candidates_generated"],
                 "decision_counts": {"high": summary["high_confidence_matches"],
@@ -166,13 +277,21 @@ def worker_process(data_dir: Path, size: int, repeat: int, profile: bool = False
                 "end_to_end_seconds": process_seconds + validation,
                 "records_per_second": (len(led) + len(stl)) / (process_seconds + validation),
                 "stage_seconds": timings,
-                "unattributed_process_seconds": max(0.0, process_seconds - sum(timings.values())),
+                "sql_metrics": {**sql_metrics, "selects_per_candidate": sql_metrics["select_count"] / max(1, summary["candidates_generated"]),
+                                "possible_n_plus_one": sql_metrics["select_count"] > max(10, summary["candidates_generated"] * 0.1)},
+                "unattributed_process_seconds": max(0.0, process_seconds - sum(timings.get(k, 0.0) for k in (
+                    "input_preparation_seconds", "idempotency_query_seconds", "source_record_persistence_seconds",
+                    "batch_setup_seconds", "dataframe_preparation_seconds", "blocking_v1", "blocking_v2", "candidate_group_assembly_seconds",
+                    "feature_extraction", "model_scoring", "shap_computation_seconds",
+                    "candidate_processing_loop_seconds", "batch_finalization_seconds"))),
                 "peak_working_set_mb": memory.peak / (1024 ** 2),
                 "decision_sha256": result_hash,
+                "feature_sha256": feature_hashes[-1] if feature_hashes else None,
+                "supporting_content": supporting_hashes,
             }
             if profiler:
                 output = io.StringIO()
-                pstats.Stats(profiler, stream=output).strip_dirs().sort_stats("cumulative").print_stats(30)
+                pstats.Stats(profiler, stream=output).strip_dirs().sort_stats("cumulative").print_stats(15)
                 print("SYSTEM_CPROFILE_TOP\n" + output.getvalue(), flush=True)
     print("SYSTEM_WORKER_RESULT " + json.dumps(result), flush=True)
 
@@ -196,6 +315,8 @@ def summarize_runs(runs: list[dict]) -> dict:
         "candidate_groups": runs[0]["candidate_groups"],
         "decision_counts": runs[0]["decision_counts"],
         "same_decisions_across_repeats": len({r["decision_sha256"] for r in runs}) == 1,
+        "same_features_across_repeats": len({r.get("feature_sha256") for r in runs}) == 1,
+        "same_supporting_contents_across_repeats": len({json.dumps(r.get("supporting_content"), sort_keys=True) for r in runs}) == 1,
     }
 
 
@@ -205,7 +326,20 @@ def stat_from(values: list[float]) -> dict:
             "min": float(vals.min()), "max": float(vals.max()), "repeat_n": len(vals)}
 
 
-def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, seed: int, resume: bool = False) -> None:
+def assert_equivalence(before: dict, after: dict) -> dict:
+    checks = {
+        "decisions": before.get("decision_sha256") == after.get("decision_sha256"),
+        "features": before.get("feature_sha256") == after.get("feature_sha256"),
+        "supporting_content": before.get("supporting_content") == after.get("supporting_content"),
+        "features_within_1e_9": before.get("feature_sha256") == after.get("feature_sha256"),
+    }
+    if not all(checks.values()):
+        raise AssertionError(f"before/after output mismatch: {checks}")
+    return checks
+
+
+def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, seed: int,
+               resume: bool = False, phase_c2: bool = False) -> None:
     env = os.environ.copy()
     env.update({"RECONLENS_TEST_SQLITE": "1", "RECONGUARD_EMBEDDING_BACKEND": "fallback_ngram_hash",
                 "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
@@ -217,21 +351,33 @@ def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, se
     report["seed"] = seed
     report["repeat_count_requested"] = repeats
     report["per_worker_timeout_seconds"] = timeout
+    matrix_args = ("--phase-c2 " if phase_c2 else "")
     report["reproduction"] = {
         "command": ("python benchmarks/run_bounded.py --timeout-seconds 21600 "
                     "--log logs/phase_c_systems_reproduction.log -- "
-                    "python benchmarks/systems.py --mode after --sizes 1000,5000,10000,20000 "
-                    "--repeats 5 --worker-timeout-seconds 1800 --seed 42"),
+                    f"python benchmarks/systems.py --mode after {matrix_args}--sizes 1000,5000,10000,20000 "
+                    f"--repeats {repeats} --worker-timeout-seconds {timeout} --seed {seed}"),
         "script": "benchmarks/systems.py", "seed": seed,
         "records_per_day": 3, "structural_share": 0.14,
         "per_worker_timeout_seconds": timeout, "repeats": repeats,
     }
     if mode == "after":
-        report["optimization"] = {
+        optimization_key = "phase_c2_optimization" if phase_c2 else "optimization"
+        report[optimization_key] = ({
+            "change": "Iteration 1 removes per-candidate Batch SELECTs and redundant audit flushes; iteration 2 memoizes pure date/vendor feature computations.",
+            "scope": "At most two iterations; model, feature values, thresholds and policy unchanged; per-candidate commit and append-only audit retained.",
+        } if phase_c2 else {
             "change": "Compute the benchmark-backed KNOWN_LOW_GENERALIZATION explanation only when that flag is requested.",
             "scope": "One implementation iteration; model, thresholds, policy and decisions unchanged.",
+        })
+    mode_key = (f"phase_c2_{mode}" if phase_c2 else
+                (f"{mode}_baseline" if mode == "before" else "after_optimization"))
+    if phase_c2:
+        report["phase_c2_method"] = {
+            "database": "SQLite in-memory", "timeouts_enforced": True,
+            "timeout_implementation": "Windows Job Object kill-on-close with taskkill fallback; POSIX process group kill",
+            "scope": "C2 before/after process_batch throughput attribution and equivalence",
         }
-    mode_key = f"{mode}_baseline" if mode == "before" else "after_optimization"
     for size in sizes:
         target = DATA / str(size)
         if not (target / "ledger.csv").exists():
@@ -244,20 +390,23 @@ def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, se
             print(f"Already have {len(runs)} {mode} repeats at size={size}; resume skips it.", flush=True)
             continue
         for repeat in range(len(runs) + 1, repeats + 1):
-            log = ROOT / "logs" / f"systems_{mode}_{size}_rep{repeat}.log"
+            log_prefix = "systems_c2" if phase_c2 else "systems"
+            log = ROOT / "logs" / f"{log_prefix}_{mode}_{size}_rep{repeat}.log"
             cmd = [sys.executable, str(Path(__file__).resolve()), "--worker-process",
                    "--data-dir", str(target), "--size", str(size), "--repeat", str(repeat)]
             try:
                 with log.open("w", encoding="utf-8") as stream:
-                    subprocess.run(cmd, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
-                                   timeout=timeout, check=True)
+                    run_with_timeout(cmd, cwd=ROOT, env=env, stdout=stream,
+                                     timeout_seconds=timeout, check=True)
                 line = next(x.removeprefix("SYSTEM_WORKER_RESULT ") for x in
                             log.read_text(encoding="utf-8", errors="replace").splitlines()
                             if x.startswith("SYSTEM_WORKER_RESULT "))
                 runs.append(json.loads(line))
-            except subprocess.TimeoutExpired:
+            except ProcessTreeTimeout as exc:
                 report.setdefault("incomplete_runs", []).append({"mode": mode, "size": size,
                     "repeat": repeat, "timed_out": True, "timeout_seconds": timeout,
+                    "elapsed_seconds": exc.elapsed_seconds,
+                    "process_tree_terminated": exc.tree_terminated,
                     "log": str(log.relative_to(ROOT))})
                 OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
                 print(f"Timed out at {mode} size={size} repeat={repeat}; stopped matrix.", flush=True)
@@ -268,12 +417,24 @@ def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, se
                             "settlement_records": meta["n_settlement_records"],
                             "structural_type_counts": meta["structural_type_counts"]},
                 "per_repeat": runs, "summary": summarize_runs(runs),
-                "logs": [f"logs/systems_{mode}_{size}_rep{i}.log" for i in range(1, repeat+1)]}
-            before = report["runs"][str(size)].get("before_baseline")
+                "logs": [f"logs/{log_prefix}_{mode}_{size}_rep{i}.log" for i in range(1, repeat+1)]}
+            before_key = "phase_c2_before" if phase_c2 else "before_baseline"
+            before = report["runs"][str(size)].get(before_key)
             if mode == "after" and before:
-                report["runs"][str(size)][mode_key]["decision_hashes_match_before"] = all(
-                    run["decision_sha256"] == before["per_repeat"][0]["decision_sha256"] for run in runs
-                )
+                comparable_before = next((row for row in before["per_repeat"]
+                                          if row.get("feature_sha256") and row.get("supporting_content")), None)
+                outputs = []
+                for index, run in enumerate(runs):
+                    if comparable_before is not None:
+                        outputs.append(assert_equivalence(comparable_before, run))
+                report["runs"][str(size)][mode_key]["equivalence_checks"] = outputs
+            elif mode == "after" and phase_c2 and str(size) in ("1000", "5000"):
+                baseline = report.get("phase_c2", {}).get("pre_optimization", {})
+                snapshot = (baseline.get("1000_content_snapshot_profiled_run") if size == 1000 else
+                            (baseline.get("5000_repeats") or [None])[-1])
+                if snapshot:
+                    report["runs"][str(size)][mode_key]["equivalence_checks"] = [
+                        assert_equivalence(snapshot, run) for run in runs]
             OUT.parent.mkdir(parents=True, exist_ok=True)
             OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             print(f"Completed {mode} size={size} repeat={repeat}/{repeats}", flush=True)
@@ -438,6 +599,7 @@ def main() -> None:
     p.add_argument("--api-timeout-seconds", type=int, default=900)
     p.add_argument("--rebuild-summaries", action="store_true")
     p.add_argument("--resume", action="store_true", help="Continue after already successful repeats in systems.json")
+    p.add_argument("--phase-c2", action="store_true", help="Store results separately from prior Phase C runs")
     p.add_argument("--record-interruption", nargs=2, type=int, metavar=("SIZE", "REPEAT"),
                    help="Record an operator-stopped worker in systems.json from its log timestamps")
     a = p.parse_args()
@@ -452,10 +614,21 @@ def main() -> None:
         cmd = [sys.executable, str(Path(__file__).resolve()), "--conservation-worker", str(a.conservation_count), "--seed", str(a.seed)]
         with log.open("w", encoding="utf-8") as stream:
             try:
-                subprocess.run(cmd, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
-                               timeout=a.worker_timeout_seconds, check=True)
-            except subprocess.TimeoutExpired:
+                run_with_timeout(cmd, cwd=ROOT, env=env, stdout=stream,
+                                 timeout_seconds=a.worker_timeout_seconds, check=True)
+            except ProcessTreeTimeout as exc:
                 stream.write(f"\nTIMED_OUT_SECONDS {a.worker_timeout_seconds}\n")
+                stream.write(f"TIMEOUT_ELAPSED_SECONDS {exc.elapsed_seconds:.6f}\n")
+                stream.write(f"PROCESS_TREE_TERMINATED {str(exc.tree_terminated).lower()}\n")
+                report = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"schema_version": 1}
+                report.setdefault("incomplete_runs", []).append({
+                    "mode": "conservation", "timed_out": True,
+                    "timeout_seconds": a.worker_timeout_seconds,
+                    "elapsed_seconds": exc.elapsed_seconds,
+                    "process_tree_terminated": exc.tree_terminated,
+                    "log": str(log.relative_to(ROOT)),
+                })
+                OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
                 raise SystemExit(124)
         line = next(x.removeprefix("CONSERVATION_RESULT ") for x in log.read_text(encoding="utf-8").splitlines()
                     if x.startswith("CONSERVATION_RESULT "))
@@ -508,7 +681,7 @@ def main() -> None:
     if not a.mode:
         p.error("--mode is required unless --api-load or --conservation-count is used")
     run_matrix(a.mode, tuple(int(x) for x in a.sizes.split(",")), a.repeats,
-               a.worker_timeout_seconds, a.seed, a.resume)
+               a.worker_timeout_seconds, a.seed, a.resume, a.phase_c2)
 
 
 if __name__ == "__main__":

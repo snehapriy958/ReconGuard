@@ -4,6 +4,8 @@ from pathlib import Path
 
 from ml.candidate_generation.blocking_v2 import generate_structural_candidates
 from ml.candidate_generation.blocking_v2_reference import generate_structural_candidates as generate_structural_candidates_reference
+from ml.candidate_generation.blocking_v1 import generate_candidates as generate_v1_candidates
+from ml.candidate_generation.blocking_v1_reference import generate_candidates as generate_v1_candidates_reference
 from ml.data_generation.generate import generate
 
 
@@ -65,4 +67,21 @@ def test_indexed_v2_matches_reference_on_600_1000_and_2000(tmp_path):
         missing = sorted(reference - indexed)[:10]
         extra = sorted(indexed - reference)[:10]
         assert indexed == reference, f'V2 candidate mismatch for n={n}: missing={missing}; extra={extra}'
+
+
+@pytest.mark.slow
+def test_v1_candidate_sets_are_stable_on_600_1000_and_2000(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    original = root / 'data' / 'raw'
+    if not (original / 'ledger.csv').exists() or not (original / 'settlement.csv').exists():
+        raise AssertionError('Original 600-transaction data/raw dataset is required for V1 equivalence.')
+    datasets = [(600, pd.read_csv(original / 'ledger.csv'), pd.read_csv(original / 'settlement.csv'))]
+    for n in (1000, 2000):
+        out = tmp_path / f'v1-{n}'
+        generate(n, 42, out)
+        datasets.append((n, pd.read_csv(out / 'ledger.csv'), pd.read_csv(out / 'settlement.csv')))
+    for n, ledger, settlement in datasets:
+        candidates = generate_v1_candidates(ledger, settlement)
+        reference = generate_v1_candidates_reference(ledger, settlement)
+        assert set(candidates) == set(reference), f'V1 candidate set changed at n={n}'
 

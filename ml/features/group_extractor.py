@@ -50,6 +50,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -99,14 +100,33 @@ def extract_group_features(
 ) -> pd.DataFrame:
     backend = get_shared_backend()
     cache = EmbeddingCache(backend.backend_name)
+    normalized_vendor = lru_cache(maxsize=4096)(normalize_vendor)
+    parsed_date = lru_cache(maxsize=65536)(parse_date)
+    in_process_embeddings: dict[str, np.ndarray] = {}
 
     def embed(text: str) -> np.ndarray:
+        local = in_process_embeddings.get(text)
+        if local is not None:
+            return local
         cached = cache.get(text)
         if cached is not None:
+            in_process_embeddings[text] = cached
             return cached
-        v = backend.encode(text)
-        cache.put(text, v)
-        return v
+        vector = backend.encode(text)
+        cache.put(text, vector)
+        in_process_embeddings[text] = vector
+        return vector
+
+    @lru_cache(maxsize=32768)
+    def vendor_pair_scores(norm_l: str, norm_s: str) -> tuple[float, float, float, float, int, float]:
+        return (
+            vendor_levenshtein_similarity(norm_l, norm_s),
+            vendor_jaro_winkler_similarity(norm_l, norm_s),
+            vendor_token_sort_similarity(norm_l, norm_s),
+            vendor_token_set_similarity(norm_l, norm_s),
+            vendor_exact_normalized_match(norm_l, norm_s),
+            cosine_similarity(embed(norm_l), embed(norm_s)),
+        )
 
     # Group-membership counts over the FULL candidate pool, computed once up front
     # (not per-row) for efficiency, per spec §30 performance guidance.
@@ -132,7 +152,7 @@ def extract_group_features(
         group_relative_amount_difference = group_amount_difference / combined_ledger_amount
         amount_ratio = combined_settlement_amount / combined_ledger_amount
 
-        all_dates = [parse_date(r["txn_date"]) for r in led_rows + stl_rows]
+        all_dates = [parsed_date(r["txn_date"]) for r in led_rows + stl_rows]
         group_date_span = (max(all_dates) - min(all_dates)).days
 
         # Max-reduced pairwise evidence across every (ledger, settlement) member pair.
@@ -146,24 +166,15 @@ def extract_group_features(
             best["description_embedding_cosine_similarity"] = -1.0
 
         for led in led_rows:
-            norm_l_vendor = normalize_vendor(led["vendor_name"])
-            vendor_emb_l = embed(norm_l_vendor)
+            norm_l_vendor = normalized_vendor(led["vendor_name"])
             for stl in stl_rows:
-                norm_s_vendor = normalize_vendor(stl["vendor_name"])
-                vendor_emb_s = embed(norm_s_vendor)
-
-                best["vendor_levenshtein_similarity"] = max(best["vendor_levenshtein_similarity"],
-                    vendor_levenshtein_similarity(norm_l_vendor, norm_s_vendor))
-                best["vendor_jaro_winkler_similarity"] = max(best["vendor_jaro_winkler_similarity"],
-                    vendor_jaro_winkler_similarity(norm_l_vendor, norm_s_vendor))
-                best["vendor_token_sort_similarity"] = max(best["vendor_token_sort_similarity"],
-                    vendor_token_sort_similarity(norm_l_vendor, norm_s_vendor))
-                best["vendor_token_set_similarity"] = max(best["vendor_token_set_similarity"],
-                    vendor_token_set_similarity(norm_l_vendor, norm_s_vendor))
-                best["vendor_exact_normalized_match"] = max(best["vendor_exact_normalized_match"],
-                    vendor_exact_normalized_match(norm_l_vendor, norm_s_vendor))
-                best["vendor_embedding_cosine_similarity"] = max(best["vendor_embedding_cosine_similarity"],
-                    cosine_similarity(vendor_emb_l, vendor_emb_s))
+                norm_s_vendor = normalized_vendor(stl["vendor_name"])
+                pair_scores = vendor_pair_scores(norm_l_vendor, norm_s_vendor)
+                for name, value in zip(("vendor_levenshtein_similarity", "vendor_jaro_winkler_similarity",
+                                        "vendor_token_sort_similarity", "vendor_token_set_similarity",
+                                        "vendor_exact_normalized_match", "vendor_embedding_cosine_similarity"),
+                                       pair_scores):
+                    best[name] = max(best[name], value)
                 best["reference_exact_match"] = max(best["reference_exact_match"],
                     reference_exact_match(led["reference_id"], stl["reference_id"]))
                 best["reference_substring_overlap"] = max(best["reference_substring_overlap"],

@@ -13,7 +13,7 @@ def record_event(
     db: Session, entity_type: str, entity_id: str, event_type: str,
     actor_type: str, actor_id: str | None = None,
     previous_state: str | None = None, new_state: str | None = None,
-    payload: dict | None = None,
+    payload: dict | None = None, flush: bool = True,
 ) -> AuditEvent:
     event = AuditEvent(
         entity_type=entity_type, entity_id=entity_id, event_type=event_type,
@@ -21,7 +21,8 @@ def record_event(
         previous_state=previous_state, new_state=new_state, payload=payload,
     )
     db.add(event)
-    db.flush()  # assign id without committing — caller controls the transaction boundary
+    if flush:
+        db.flush()  # default callers receive an assigned event id without committing
     return event
 
 
