@@ -423,3 +423,22 @@ export interface ReconciliationStatementResponse {
   invariants: ReconciliationStatementInvariants;
   summary: ReconciliationStatementSummary;
 }
+
+export interface PortfolioAnalyticsResponse {
+  total_batches: { completed: number; processing: number; failed: number; total: number };
+  total_records: { ledger: number; settlement: number };
+  financial_volume: {
+    ledger_total_amount: number; settlement_total_amount: number;
+    matched_amount: number; review_amount: number; exception_amount: number;
+    matched_rate: number; review_rate: number; exception_rate: number;
+  };
+  open_review_backlog: number;
+  exception_record_count: number;
+  batch_history: Array<{
+    batch_id: string; status: string | null; created_at: string | null;
+    completed_at: string | null; ledger_record_count: number;
+    settlement_record_count: number; total_amount: number;
+    matched_amount: number; review_amount: number; exception_amount: number;
+    matched_rate: number; review_rate: number; exception_rate: number;
+  }>;
+}

@@ -19,6 +19,7 @@ import type {
   ModelEvaluationResponse,
   DemoDatasetsResponse,
   ReconciliationStatementResponse,
+  PortfolioAnalyticsResponse,
 } from "./api-types";
 
 const API_BASE_URL =
@@ -229,4 +230,8 @@ export function getReconciliationStatement(
   batchId: string
 ): Promise<ReconciliationStatementResponse> {
   return request(`/batches/${encodeURIComponent(batchId)}/export/statement`);
+}
+
+export function getPortfolioAnalytics(): Promise<PortfolioAnalyticsResponse> {
+  return request("/analytics/portfolio");
 }

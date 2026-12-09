@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   AlertTriangle,
   BarChart3,
+  BriefcaseBusiness,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,6 +53,8 @@ export const NAV_ITEMS: NavItem[] = [
     icon: BarChart3,
     description: "Model performance, calibration, and routing metrics",
   },
+  { name: "Portfolio", href: "/portfolio", icon: BriefcaseBusiness,
+    description: "Cross-batch financial and operational analytics" },
 ];
 
 /**

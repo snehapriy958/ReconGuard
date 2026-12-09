@@ -21,6 +21,7 @@ export function useApi<T>(
   const [state, setState] = useState<FetchState<T>>({ status: "loading" });
   const [tick, setTick] = useState(0);
 
+  // The hook accepts a runtime dependency list as part of its public API.
   const load = useCallback(() => {
     let cancelled = false;
     setState({ status: "loading" });
@@ -34,7 +35,7 @@ export function useApi<T>(
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/use-memo
   }, [...deps, tick]);
 
   useEffect(() => {

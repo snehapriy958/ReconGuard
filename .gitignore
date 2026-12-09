@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.coverage
+coverage.xml
 node_modules/
 .env
 .env.local

@@ -5,6 +5,7 @@ here; this layer is orchestration, persistence, and human oversight.
 """
 from typing import Optional
 import logging
+import os
 
 from fastapi import FastAPI, Depends, HTTPException, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -51,9 +52,15 @@ logger = logging.getLogger("reconlens")
 # Scoped to local dev origins only — this is a local demonstration project,
 # not a deployed multi-tenant service, so a permissive-but-explicit list is
 # appropriate rather than a wildcard.
+_configured_cors_origins = os.environ.get("RECONGUARD_CORS_ORIGINS")
+_allowed_cors_origins = (
+    [origin.strip() for origin in _configured_cors_origins.split(",") if origin.strip()]
+    if _configured_cors_origins is not None
+    else ["http://localhost:3000", "http://127.0.0.1:3000"]
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=_allowed_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

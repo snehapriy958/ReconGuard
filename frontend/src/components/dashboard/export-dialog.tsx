@@ -34,6 +34,8 @@ export function ExportDialog({ isOpen, onClose, batchId }: ExportDialogProps) {
     if (!isOpen || !batchId) return;
 
     let isMounted = true;
+    // This effect starts an external request; the loading flag reflects that request lifecycle.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoadingStatement(true);
     setStatementError(null);
 

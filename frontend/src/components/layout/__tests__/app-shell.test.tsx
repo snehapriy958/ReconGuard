@@ -38,13 +38,14 @@ describe("AppShell & Navigation", () => {
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
     const links = within(nav).getAllByRole("link");
 
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(7);
     expect(within(nav).getByRole("link", { name: /Dashboard/i })).toHaveAttribute("href", "/");
     expect(within(nav).getByRole("link", { name: /Batches/i })).toHaveAttribute("href", "/batches");
     expect(within(nav).getByRole("link", { name: /Upload/i })).toHaveAttribute("href", "/upload");
     expect(within(nav).getByRole("link", { name: /Reviews/i })).toHaveAttribute("href", "/reviews");
     expect(within(nav).getByRole("link", { name: /Exceptions/i })).toHaveAttribute("href", "/exceptions");
     expect(within(nav).getByRole("link", { name: /Model Evaluation/i })).toHaveAttribute("href", "/model-evaluation");
+    expect(within(nav).getByRole("link", { name: /Portfolio/i })).toHaveAttribute("href", "/portfolio");
   });
 
   it("2b. Upload is correctly marked active on '/upload'", () => {
