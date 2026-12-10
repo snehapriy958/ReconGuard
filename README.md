@@ -19,14 +19,14 @@ flowchart LR
 
 ## Key results
 
-| System | Cost / 1,000 records | Precision | Recall | F1 | n candidates | Evidence |
+| System | Cost units / 1,000 source records | Precision | Recall | F1 | n candidates | Evidence |
 |---|---:|---:|---:|---:|---:|---|
-| Chosen A2 | ₹42.60 [₹35.69, ₹50.19] | 99.91% [99.82%, 99.98%] | 96.14% [95.60%, 96.72%] | 97.99% [97.70%, 98.29%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
-| Frozen v1 | ₹59.65 [₹51.57, ₹67.94] | 99.85% [99.71%, 99.96%] | 95.36% [94.74%, 95.98%] | 97.55% [97.21%, 97.86%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
-| Rule v2 | ₹186.75 [₹173.14, ₹201.64] | 99.68% [99.49%, 99.85%] | 85.25% [84.19%, 86.22%] | 91.90% [91.25%, 92.48%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
-| Exact reference join | ₹478.90 [₹456.12, ₹501.68] | 100.00% [100.00%, 100.00%] | 65.89% [64.61%, 67.24%] | 79.44% [78.50%, 80.41%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
+| Chosen A2 | 42.60 [35.69, 50.19] cost units | 99.91% [99.82%, 99.98%] | 96.14% [95.60%, 96.72%] | 97.99% [97.70%, 98.29%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
+| Frozen v1 | 59.65 [51.57, 67.94] cost units | 99.85% [99.71%, 99.96%] | 95.36% [94.74%, 95.98%] | 97.55% [97.21%, 97.86%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
+| Rule v2 | 186.75 [173.14, 201.64] cost units | 99.68% [99.49%, 99.85%] | 85.25% [84.19%, 86.22%] | 91.90% [91.25%, 92.48%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
+| Exact reference join | 478.90 [456.12, 501.68] cost units | 100.00% [100.00%, 100.00%] | 65.89% [64.61%, 67.24%] | 79.44% [78.50%, 80.41%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
 
-Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).
+Costs are abstract cost units from the FP/FN/review weighting, not monetary amounts. Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).
 
 ## Systems performance
 

@@ -28,14 +28,14 @@ def metric_table() -> str:
     baseline = load("baselines.json")
     realistic = baseline["datasets"]["realistic"]
     systems = realistic["systems"]
-    rows = ["| System | Cost / 1,000 records | Precision | Recall | F1 | n candidates | Evidence |",
+    rows = ["| System | Cost units / 1,000 source records | Precision | Recall | F1 | n candidates | Evidence |",
             "|---|---:|---:|---:|---:|---:|---|"]
     for key, label in [("chosen_a2", "Chosen A2"), ("frozen_v1", "Frozen v1"),
                        ("rule_v2_exact_then_fuzzy", "Rule v2"), ("exact_reference_join", "Exact reference join")]:
         item = systems[key]["overall"]
         ci = item["ci95"]
         cost_ci = ci["cost_per_1000_source_records"]["headline_wider"]
-        rows.append(f"| {label} | ₹{item['cost_per_1000_source_records']:.2f} [₹{cost_ci[0]:.2f}, ₹{cost_ci[1]:.2f}] | "
+        rows.append(f"| {label} | {item['cost_per_1000_source_records']:.2f} [{cost_ci[0]:.2f}, {cost_ci[1]:.2f}] cost units | "
                     f"{pct(item['precision'])} {interval(item, 'precision')} | {pct(item['recall'])} {interval(item, 'recall')} | {pct(item['f1'])} {interval(item, 'f1')} | "
                     f"{item['n_candidates']:,} | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |")
     return "\n".join(rows)
@@ -95,21 +95,23 @@ def systems_summary() -> tuple[str, str]:
 
 
 def resume_facts() -> str:
-    """Build ten CI-backed interview facts directly from checked-in reports."""
+    """Build interview facts directly from checked-in benchmark reports."""
     baseline = load("baselines.json")["datasets"]["realistic"]
     phase_r = load("phase_r_robustness.json")["noise_robustness"]
     systems = load("systems.json")
+    systems_c3 = load("systems_c3.json")
+    coverage = load("backend_coverage.json")
     chosen = baseline["systems"]["chosen_a2"]["overall"]
     v1 = baseline["systems"]["frozen_v1"]["overall"]
     noisy = phase_r["noise_levels"]["1.0"]
     facts = []
 
     def add(label: str, value: float, ci: list[float], n: int, dataset: str, source: str,
-            *, percent: bool = False, currency: bool = False) -> None:
+            *, percent: bool = False, cost_units: bool = False) -> None:
         if percent:
             show = lambda x: f"{x * 100:.2f}%"
-        elif currency:
-            show = lambda x: f"₹{x:.2f}"
+        elif cost_units:
+            show = lambda x: f"{x:.2f} cost units"
         else:
             show = lambda x: f"{x:.4f}"
         facts.append((label, show(value), f"[{show(ci[0])}, {show(ci[1])}]", n, dataset, source))
@@ -117,7 +119,7 @@ def resume_facts() -> str:
     base_dataset = (f"realistic clean fresh test, seed {baseline['seed']}; "
                     f"candidate evaluation (database not applicable), {chosen['positives']} positives")
     for metric, label, kwargs in (
-        ("cost_per_1000_source_records", "Chosen A2 cost per 1,000 source records", {"currency": True}),
+        ("cost_per_1000_source_records", "Chosen A2 cost per 1,000 source records", {"cost_units": True}),
         ("precision", "Chosen A2 precision", {"percent": True}),
         ("recall", "Chosen A2 recall", {"percent": True}),
         ("f1", "Chosen A2 F1", {"percent": True}),
@@ -125,7 +127,7 @@ def resume_facts() -> str:
         add(label, chosen[metric], chosen["ci95"][metric]["headline_wider"],
             chosen["n_candidates"], base_dataset, "reports/benchmarks/baselines.json", **kwargs)
     for metric, label, kwargs in (
-        ("cost_per_1000_source_records", "Frozen v1 cost per 1,000 source records", {"currency": True}),
+        ("cost_per_1000_source_records", "Frozen v1 cost per 1,000 source records", {"cost_units": True}),
         ("recall", "Frozen v1 recall", {"percent": True}),
     ):
         add(label, v1[metric], v1["ci95"][metric]["headline_wider"], v1["n_candidates"],
@@ -143,16 +145,53 @@ def resume_facts() -> str:
             f"synthetic fresh noise test, seed {noisy['seed']}, noise 1.0; database not applicable",
             "reports/benchmarks/phase_r_robustness.json", percent=True)
 
-    assert len(facts) == 10, f"Expected ten JSON-backed resume facts, got {len(facts)}"
-    rows = ["# Resume facts", "", "Generated from benchmark JSONs by `benchmarks/generate_presentation.py`. All intervals are the wider reported 95% bootstrap CI.",
+    for key, label in (("rule_v2_exact_then_fuzzy", "Rule v2"),
+                       ("logistic_regression", "Logistic regression")):
+        item = baseline["systems"][key]["overall"]
+        add(f"{label} cost per 1,000 source records", item["cost_per_1000_source_records"],
+            item["ci95"]["cost_per_1000_source_records"]["headline_wider"],
+            item["n_candidates"], base_dataset, "reports/benchmarks/baselines.json", cost_units=True)
+        diff = chosen["cost_per_1000_source_records"] - item["cost_per_1000_source_records"]
+        paired = baseline["paired_differences_a2_minus_baseline"][key]
+        ci = paired["cost_difference_per_1000_a2_minus_baseline_headline_wider_ci95"]
+        add(f"Chosen A2 − {label} cost difference per 1,000 source records", diff, ci,
+            item["n_candidates"], base_dataset, "reports/benchmarks/baselines.json", cost_units=True)
+
+    c3 = systems_c3["matrices"]["sqlite"]["sizes"]["20000"]
+    before = c3["c2_sqlite_before"]
+    after_time = c3["process_batch_seconds"]
+    before_time = before["process_batch_seconds"]
+    for label, timing in (("C2 before bulk persistence", before_time),
+                          ("C3 after bulk persistence", after_time)):
+        facts.append((f"20,000-transaction runtime {label}",
+                      f"p50 {timing['p50']:.2f} s; min–max {timing['min']:.2f}–{timing['max']:.2f} s",
+                      "N/A (repeat range)", timing["repeat_n"],
+                      "20,000 transactions; SQLite in-memory", "reports/benchmarks/systems_c3.json"))
+    before_sql = before["sql_per_repeat"][0]["statement_count"]
+    after_sql = c3["sql_per_repeat"][0]["statement_count"]
+    for label, count in (("C2 before bulk persistence", before_sql),
+                         ("C3 after bulk persistence", after_sql)):
+        facts.append((f"20,000-transaction SQL statements per batch {label}", f"{count:,}",
+                      "N/A (SQL count, not an interval)", before_time["repeat_n"],
+                      "20,000 transactions; SQLite in-memory", "reports/benchmarks/systems_c3.json"))
+
+    conservation = systems["conservation_invariant"]
+    facts.append(("Conservation invariant", f"{conservation['held']}/{conservation['out_of']} batches held",
+                  "N/A (invariant check)", conservation["out_of"],
+                  "Generated varied-size batches", "reports/benchmarks/systems.json"))
+    cov = coverage["totals"]
+    facts.append(("Backend line coverage", f"{cov['percent_covered']:.2f}%", "N/A (test-run measurement)",
+                  cov["num_statements"], "Backend code; pytest -m not slow",
+                  "reports/benchmarks/backend_coverage.json"))
+
+    rows = ["# Resume facts", "", "Generated from benchmark JSONs by `benchmarks/generate_presentation.py`. Bootstrap intervals use the wider reported 95% CI; timing rows show repeat ranges.",
             "", "**Speed measurements are SQLite in-memory; PostgreSQL has not yet been measured.**", "",
-            "| Result | Value | 95% CI | n | Database / dataset | Source JSON |",
+            "Costs are abstract cost units from the configured FP:FN:review weighting, not currency. The interval column uses a bootstrap CI where available; otherwise it states the reported range or why a CI does not apply.", "",
+            "| Result | Value | 95% CI / range | n | Database / dataset | Source JSON |",
             "|---|---:|---:|---:|---|---|"]
     rows.extend(f"| {label} | {value} | {ci} | {n:,} | {dataset} | [`{source.split('/')[-1]}`]({source}) |"
                 for label, value, ci, n, dataset, source in facts)
-    repeats = systems.get("runs", {}).get("5000", {}).get("after_optimization", {}).get("summary", {}).get("process_batch_seconds", {}).get("repeat_n")
-    if repeats:
-        rows.extend(["", f"Systems timing context comes from SQLite in-memory runs; the 5,000-transaction timing used {repeats} repeats.", ""])
+    rows.extend(["", f"The 20,000-transaction C2 and C3 timing and SQL counts each use {before_time['repeat_n']} repeats for each version, as recorded in `reports/benchmarks/systems_c3.json`.", ""])
     return "\n".join(rows)
 
 
@@ -258,9 +297,9 @@ def generated_docs() -> dict[str, str]:
         f"n={val[kind]['n_true_structural_groups']})"
         for kind in ("one_to_many", "many_to_one"))
     summary = [
-        "# Results summary", "", "Generated from benchmark JSON files. Intervals are the wider of the anchor-transaction and date-block bootstrap intervals unless otherwise stated.", "",
+        "# Results summary", "", "Generated from benchmark JSON files. Costs are abstract cost units from FP/FN/review weighting, not money. Intervals are the wider of the anchor-transaction and date-block bootstrap intervals unless otherwise stated.", "",
         "## Chosen A2 on the realistic fresh test batch", "",
-        f"- Cost per 1,000 source records: {a2['cost_per_1000_source_records']:.2f}; 95% CI {a2['ci95']['cost_per_1000_source_records']['headline_wider']}; n={a2['n_candidates']} candidates.",
+        f"- Cost per 1,000 source records: {a2['cost_per_1000_source_records']:.2f} cost units; 95% CI {a2['ci95']['cost_per_1000_source_records']['headline_wider']} cost units; n={a2['n_candidates']} candidates.",
         f"- Recall: {pct(a2['recall'])}; 95% CI {interval(a2, 'recall')}; n={a2['positives']} positive candidate groups.",
         f"- F1: {pct(a2['f1'])}; 95% CI {interval(a2, 'f1')}; n={a2['n_candidates']} candidates.",
         f"- Precision: {pct(a2['precision'])}; 95% CI {interval(a2, 'precision')}; n={a2['n_candidates']} candidates.",
@@ -280,21 +319,21 @@ def generated_docs() -> dict[str, str]:
         "- This validation comparison does not replace the frozen fresh-test evaluations.", "",
         "## Phase R robustness and validation cost", "",
         f"- Fresh-batch noise study: training noise level {robust['training_data_noise_level']}; each new batch uses {robust['ground_truth_transactions_per_batch']:,} transactions, structural share {robust['structural_share']:.2f}, and {robust['records_per_day']} records/day. Seeds, candidate counts, per-type scores, blocking recall and wider cluster-bootstrap 95% CIs are in `reports/benchmarks/phase_r_robustness.json`.",
-        f"- At noise {hardest_level['noise_level']:.2f}, frozen A2 cost was {a2_hard['cost_per_1000_source_records']:.2f} per 1,000 source records (95% CI {a2_hard_cost_ci}; n={a2_hard['n_candidates']} candidates). The full curve is shown in [phase-r-noise-robustness.png](assets/phase-r-noise-robustness.png).",
-        f"- Validation cost decomposition (frozen A2): FP = {cost_decomp['costs']['false_positive']} per auto-match false positive; FN = {cost_decomp['costs']['false_negative_no_match']} per positive routed NO_MATCH; review = {cost_decomp['costs']['review']} per review candidate. See the table below for per-type contributions.",
-        "| Relationship | n (positive) | FP count | FN NO_MATCH count | Review count | FP cost/1,000 [95% CI] | FN cost/1,000 [95% CI] | Review cost/1,000 [95% CI] | Total cost/1,000 [95% CI] |",
+        f"- At noise {hardest_level['noise_level']:.2f}, frozen A2 cost was {a2_hard['cost_per_1000_source_records']:.2f} cost units per 1,000 source records (95% CI {a2_hard_cost_ci} cost units; n={a2_hard['n_candidates']} candidates). The full curve is shown in [phase-r-noise-robustness.png](assets/phase-r-noise-robustness.png).",
+        f"- Cost is abstract cost units, not money: FP = {cost_decomp['costs']['false_positive']} per auto-match false positive; FN = {cost_decomp['costs']['false_negative_no_match']} per positive routed NO_MATCH; review = {cost_decomp['costs']['review']} per review candidate. See the table below for per-type contributions.",
+        "| Relationship | n (positive) | FP count | FN NO_MATCH count | Review count | FP cost units/1,000 [95% CI] | FN cost units/1,000 [95% CI] | Review cost units/1,000 [95% CI] | Total cost units/1,000 [95% CI] |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|", *cost_rows, "",
         f"### Robustness metrics (all CIs are the wider of {robust['bootstrap_resamples']:,}-resample anchor-ID and 14-day-block bootstrap)", "",
-        "| Noise | System | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost/1,000 [95% CI] | Auto FP count [95% CI] |",
+        "| Noise | System | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost units/1,000 [95% CI] | Auto FP count [95% CI] |",
         "|---:|---|---:|---:|---:|---:|---:|---:|", *robustness_overall_rows, "",
         "### Per relationship type", "",
-        "| Noise | System | Relationship | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost/1,000 [95% CI] | Auto FP [95% CI] |",
+        "| Noise | System | Relationship | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost units/1,000 [95% CI] | Auto FP [95% CI] |",
         "|---:|---|---|---:|---:|---:|---:|---:|---:|", *robustness_type_rows, "",
         "### Blocking recall", "",
         "| Noise | Relationship | Recovered / true | Recall [95% CI] |", "|---:|---|---:|---:|", *blocking_rows, "",
         "### Feature-group ablations (validation only; not shipped)", "",
         "Positive cost deltas mean higher cost than full A2; negative recall deltas mean lower recall. Hyperparameters and thresholds are fixed to the frozen model/policy.",
-        "| Features removed | Δ cost/1,000 [95% CI] | Δ recall by type [95% CI] | Δ ROC-AUC [95% CI] |",
+        "| Features removed | Δ cost units/1,000 [95% CI] | Δ recall by type [95% CI] | Δ ROC-AUC [95% CI] |",
         "|---|---:|---|---:|", *ablation_rows, "",
         f"- Docker context payload file-size sum: {docker_before['bytes']:,} bytes ({docker_before['gib']:.3f} GiB) before `.dockerignore`, {docker_after['bytes']:,} bytes ({docker_after['gib']:.3f} GiB) after; this is a workspace file-size sum, not Docker CLI transfer bytes.",
         f"- PostgreSQL 16 benchmark was not run because Compose could not reach Docker Engine: `{docker_error}`. SQLite results are not substituted.",
@@ -305,16 +344,16 @@ def generated_docs() -> dict[str, str]:
         "## Class-balance bug", "",
         f"The first pooled candidate construction had cross-split negatives excluded, inflating the labeled-pool positive rate. See `reports/benchmarks/class_balance_bias.json` for measured split counts and rates, and `reports/benchmarks/a2_independent_batches_ngram.json` for independent per-split batches.", "",
         "## Calibration and thresholds", "",
-        f"The chosen policy uses LOW={threshold['low']} and HIGH={threshold['high']}, derived from the validation cost comparison in `reports/benchmarks/a2_validation_fix_comparison.json`. Calibration comparisons and the uncalibrated choice are recorded there; the policy maps low probabilities to no-match, middle probabilities to review, and high probabilities to auto-match.", "",
+        f"The chosen policy uses LOW={threshold['low']} and HIGH={threshold['high']}, derived from the validation cost comparison in `reports/benchmarks/a2_validation_fix_comparison.json`. Costs use abstract units with FP={cost_decomp['costs']['false_positive']}, FN={cost_decomp['costs']['false_negative_no_match']}, and review={cost_decomp['costs']['review']} weights; they are not currency. Calibration comparisons and the uncalibrated choice are recorded there; the policy maps low probabilities to no-match, middle probabilities to review, and high probabilities to auto-match.", "",
         "## Density limit", "",
         f"The measured interpolation reaches mean degree 50 at {crossing['records_per_window']:.2f} source records per four-day window (95% bootstrap interval {crossing['ci95']}). See `reports/benchmarks/density_sweep.json`; this is a synthetic-data operating observation, not a universal capacity guarantee.", "",
         "## Structural recall diagnosis", "",
         *structural_lines,
         "", "The full counts, probability distributions, uncertainty and missed-group records are in `reports/benchmarks/phase_s2_structural_recall_validation.json`.", "",
         "## Rule-baseline redesign", "",
-        f"The first Phase B test batch informed the redesign; the newer fresh batch is the clean evaluation for the revised rules. The rule-v2 semantics and paired comparisons are documented in `reports/benchmarks/baselines.json` under methodology and paired differences.", "",
+        f"The first Phase B test batch informed the redesign; the newer fresh batch is the clean evaluation for the revised rules. The rule-v2 semantics and paired comparisons are documented in `reports/benchmarks/baselines.json` under methodology and paired differences. Costs use abstract cost units with weights FP={cost_decomp['costs']['false_positive']}, FN={cost_decomp['costs']['false_negative_no_match']}, and review={cost_decomp['costs']['review']}; they do not represent money.", "",
         "## Phase R robustness and cost", "",
-        f"Training noise was {robust['training_data_noise_level']}. Across the fresh test noise levels, frozen A2 cost at noise {hardest_level['noise_level']:.2f} was {a2_hard['cost_per_1000_source_records']:.2f} per 1,000 source records (95% CI {a2_hard_cost_ci}, n={a2_hard['n_candidates']} candidate groups). Structural blocking recall and model recall are separated in `reports/benchmarks/phase_r_robustness.json`; on the highest noise batch, 1:many blocking recovered {hardest_level['blocking_recall_by_relationship_type']['one_to_many']['recovered_groups']} of {hardest_level['blocking_recall_by_relationship_type']['one_to_many']['ground_truth_groups']} groups while A2's downstream per-type recall is shown alongside it.", "",
+        f"Training noise was {robust['training_data_noise_level']}. Across the fresh test noise levels, frozen A2 cost at noise {hardest_level['noise_level']:.2f} was {a2_hard['cost_per_1000_source_records']:.2f} cost units per 1,000 source records (95% CI {a2_hard_cost_ci} cost units, n={a2_hard['n_candidates']} candidate groups). Structural blocking recall and model recall are separated in `reports/benchmarks/phase_r_robustness.json`; on the highest noise batch, 1:many blocking recovered {hardest_level['blocking_recall_by_relationship_type']['one_to_many']['recovered_groups']} of {hardest_level['blocking_recall_by_relationship_type']['one_to_many']['ground_truth_groups']} groups while A2's downstream per-type recall is shown alongside it.", "",
         f"On validation, the largest cost component was `{cost_decomp['dominant_component_overall']}` and the highest-cost relationship type was `{cost_decomp['dominant_type_by_total_cost']}`. The component decomposition uses the frozen ({cost_decomp['low_threshold']:.6f}, {cost_decomp['high_threshold']:.2f}) policy, not fresh test outcomes.",
         "The feature ablations were retrained only on train and evaluated only on validation with fixed thresholds; they are diagnostic, not shipped. The strongest cost increase was the structural-feature ablation, which also shifted recall differently by relationship type. See the paired intervals in `reports/benchmarks/phase_r_robustness.json`.",
         f"Docker context payload file-size sum fell from {docker_before['gib']:.3f} GiB to {docker_after['gib']:.3f} GiB under `.dockerignore`. PostgreSQL benchmarking was blocked by Docker Engine availability; the exact error and log are included in the report.", "",
@@ -323,7 +362,7 @@ def generated_docs() -> dict[str, str]:
         "README.md": "\n".join([
             "# ReconGuard", "", "ReconGuard reconciles financial ledger and settlement records with relationship-aware candidate blocking, a frozen LightGBM decision model, human review routing, and an append-only audit trail.", "",
             "## Architecture", "", "```mermaid", "flowchart LR\n  CSV[Ledger + settlement CSV] --> API[FastAPI validation]\n  API --> Block[Blocking V1 + indexed V2]\n  Block --> Features[Deterministic feature extraction]\n  Features --> Model[LightGBM + fixed policy]\n  Model --> Decisions[Immutable decisions]\n  Decisions --> Review[Review queue]\n  Decisions --> Audit[Append-only audit]\n  API <--> DB[(PostgreSQL)]\n  Web[Next.js] --> API", "```", "",
-            "## Key results", "", metric_table(), "", "Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).", "",
+            "## Key results", "", metric_table(), "", "Costs are abstract cost units from the FP/FN/review weighting, not monetary amounts. Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).", "",
             "## Systems performance", "", systems_table, "", "The five-run range is shown directly; it is not presented as a confidence interval.",
             *([systems_incomplete] if systems_incomplete else []),
             "Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json). Systems timing in this table was measured on SQLite in-memory; PostgreSQL has not yet been measured.", "",

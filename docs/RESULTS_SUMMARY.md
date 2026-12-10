@@ -1,10 +1,10 @@
 # Results summary
 
-Generated from benchmark JSON files. Intervals are the wider of the anchor-transaction and date-block bootstrap intervals unless otherwise stated.
+Generated from benchmark JSON files. Costs are abstract cost units from FP/FN/review weighting, not money. Intervals are the wider of the anchor-transaction and date-block bootstrap intervals unless otherwise stated.
 
 ## Chosen A2 on the realistic fresh test batch
 
-- Cost per 1,000 source records: 42.60; 95% CI [35.690692171169395, 50.18733977519227]; n=77303 candidates.
+- Cost per 1,000 source records: 42.60 cost units; 95% CI [35.690692171169395, 50.18733977519227] cost units; n=77303 candidates.
 - Recall: 96.14%; 95% CI [95.60%, 96.72%]; n=4746 positive candidate groups.
 - F1: 97.99%; 95% CI [97.70%, 98.29%]; n=77303 candidates.
 - Precision: 99.91%; 95% CI [99.82%, 99.98%]; n=77303 candidates.
@@ -55,9 +55,9 @@ JSON and reproduction command: `reports/benchmarks/systems.json` and `benchmarks
 ## Phase R robustness and validation cost
 
 - Fresh-batch noise study: training noise level 1.0; each new batch uses 5,000 transactions, structural share 0.14, and 3 records/day. Seeds, candidate counts, per-type scores, blocking recall and wider cluster-bootstrap 95% CIs are in `reports/benchmarks/phase_r_robustness.json`.
-- At noise 1.00, frozen A2 cost was 36.60 per 1,000 source records (95% CI [30.929885629040278, 42.07359522625559]; n=76959 candidates). The full curve is shown in [phase-r-noise-robustness.png](assets/phase-r-noise-robustness.png).
-- Validation cost decomposition (frozen A2): FP = 10 per auto-match false positive; FN = 3 per positive routed NO_MATCH; review = 1 per review candidate. See the table below for per-type contributions.
-| Relationship | n (positive) | FP count | FN NO_MATCH count | Review count | FP cost/1,000 [95% CI] | FN cost/1,000 [95% CI] | Review cost/1,000 [95% CI] | Total cost/1,000 [95% CI] |
+- At noise 1.00, frozen A2 cost was 36.60 cost units per 1,000 source records (95% CI [30.929885629040278, 42.07359522625559] cost units; n=76959 candidates). The full curve is shown in [phase-r-noise-robustness.png](assets/phase-r-noise-robustness.png).
+- Cost is abstract cost units, not money: FP = 10 per auto-match false positive; FN = 3 per positive routed NO_MATCH; review = 1 per review candidate. See the table below for per-type contributions.
+| Relationship | n (positive) | FP count | FN NO_MATCH count | Review count | FP cost units/1,000 [95% CI] | FN cost units/1,000 [95% CI] | Review cost units/1,000 [95% CI] | Total cost units/1,000 [95% CI] |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | overall | 45914 (2828 positive) | 2 | 46 | 91 | 3.30 [0.00, 8.25] | 22.77 [15.84, 30.20] | 15.02 [11.88, 18.15] | 41.09 [32.18, 51.00] |
 | one_to_one | 5934 (2572 positive) | 0 | 4 | 13 | 0.00 [0.00, 0.00] | 1.98 [0.50, 3.97] | 2.15 [0.99, 3.30] | 4.13 [1.98, 6.60] |
@@ -66,7 +66,7 @@ JSON and reproduction command: `reports/benchmarks/systems.json` and `benchmarks
 
 ### Robustness metrics (all CIs are the wider of 1,000-resample anchor-ID and 14-day-block bootstrap)
 
-| Noise | System | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost/1,000 [95% CI] | Auto FP count [95% CI] |
+| Noise | System | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost units/1,000 [95% CI] | Auto FP count [95% CI] |
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 0.0 | frozen_a2 | 78401 (4743 positive) | 0.9996 [0.9989, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9998 [0.9995, 1.0000] | 7.87 [5.02, 11.41] | 2 [0, 5] |
 | 0.0 | rule_v2 | 78401 (4743 positive) | 0.9976 [0.9959, 0.9989] | 0.9642 [0.9587, 0.9695] | 0.9806 [0.9776, 0.9835] | 94.42 [82.72, 108.29] | 11 [5, 19] |
@@ -86,7 +86,7 @@ JSON and reproduction command: `reports/benchmarks/systems.json` and `benchmarks
 
 ### Per relationship type
 
-| Noise | System | Relationship | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost/1,000 [95% CI] | Auto FP [95% CI] |
+| Noise | System | Relationship | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost units/1,000 [95% CI] | Auto FP [95% CI] |
 |---:|---|---|---:|---:|---:|---:|---:|---:|
 | 0.0 | frozen_a2 | one_to_one | 9593 (4292 positive) | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.00 [0.00, 0.00] | 0 [0, 0] |
 | 0.0 | frozen_a2 | one_to_many | 39039 (281 positive) | 0.9929 [0.9817, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9965 [0.9908, 1.0000] | 7.08 [4.33, 10.62] | 2 [0, 5] |
@@ -157,7 +157,7 @@ JSON and reproduction command: `reports/benchmarks/systems.json` and `benchmarks
 ### Feature-group ablations (validation only; not shipped)
 
 Positive cost deltas mean higher cost than full A2; negative recall deltas mean lower recall. Hyperparameters and thresholds are fixed to the frozen model/policy.
-| Features removed | Δ cost/1,000 [95% CI] | Δ recall by type [95% CI] | Δ ROC-AUC [95% CI] |
+| Features removed | Δ cost units/1,000 [95% CI] | Δ recall by type [95% CI] | Δ ROC-AUC [95% CI] |
 |---|---:|---|---:|
 | without_reference_features | +14.52 [+5.61, +24.59] | one_to_one -0.82 pp [-1.36, -0.32]; one_to_many +2.82 pp [-0.84, +7.03]; many_to_one -1.75 pp [-5.48, +1.55] | -0.000073 [-0.000111, -0.000040] |
 | without_vendor_lexical_features | +2.31 [+0.16, +4.79] | one_to_one -0.04 pp [-0.31, +0.20]; one_to_many +0.70 pp [-1.59, +3.45]; many_to_one +0.00 pp [-2.57, +2.61] | -0.000033 [-0.000072, -0.000008] |
