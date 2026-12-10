@@ -78,23 +78,33 @@ Open http://localhost:3000. The Compose startup runs Alembic migrations before s
 
 ### Local Python
 
-This local path uses the configured local database and API port 8000. It was **not re-run in this Phase F pass**.
+This local path uses a SQLite database file in the repository and API port 8000. Run the API commands from the repository root:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DATABASE_URL = 'sqlite:///./reconguard.db'
 .venv\Scripts\python.exe -m uvicorn backend.app.api.main:app --reload
 ```
 
-In a separate PowerShell window, start the frontend (its default API URL is http://localhost:8000):
+In a separate PowerShell window, install and start the frontend:
 
 ```powershell
 cd frontend
 npm ci
+$env:NEXT_PUBLIC_API_BASE_URL = 'http://127.0.0.1:8000'
 npm run dev
 ```
 
-Use the same `/health` check and `/demo-datasets/clean-settlement/process` request against `http://localhost:8000` to verify the local API. Local API/demo and frontend install/dev steps are untested in this Phase F pass; frontend tests, build, and lint were run separately.
+Open `http://localhost:3000/batches` and `http://localhost:3000/model-evaluation`. Check and load a demo scenario from a third PowerShell window:
+
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8000/health
+# Expected JSON: {"status":"ok"}
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8
+```
+
+The API explicitly uses a repository-local SQLite file so an inherited machine-level `DATABASE_URL` cannot redirect the local demo to an external database. Local path verification: **tested on Windows, 2026-12-10, from a committed-state clean clone**. The Docker path above remains untested here.
 
 ## Screenshots
 
