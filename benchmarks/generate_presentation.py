@@ -56,8 +56,13 @@ def systems_summary() -> tuple[str, str]:
                                 ("end_to_end_seconds", "records_per_second", "peak_working_set_mb"))
         dataset = result["dataset"]
         nrecords = dataset["ledger_records"] + dataset["settlement_records"]
-        status = (f"n={repeat_n}, {nrecords:,} source rows" if repeat_n == report.get("repeat_count_requested", 5)
-                  else f"partial n={repeat_n}/{report.get('repeat_count_requested', 5)}, {nrecords:,} source rows")
+        requested_n = report.get("repeat_count_requested", 5)
+        if repeat_n < requested_n:
+            status = f"partial n={repeat_n}/{requested_n}, {nrecords:,} source rows"
+        elif repeat_n > requested_n:
+            status = f"n={repeat_n} (requested {requested_n}), {nrecords:,} source rows"
+        else:
+            status = f"n={repeat_n}, {nrecords:,} source rows"
         stages = ", ".join(
             f"{name} {stats['p50']:.2f} s ({stats['min']:.2f}–{stats['max']:.2f})"
             for name, stats in sorted(summary["stage_seconds"].items()))
