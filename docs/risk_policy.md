@@ -1,4 +1,7 @@
 # ReconLens — Risk Policy (Phase 5)
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 ## The core distinction
 
@@ -30,16 +33,32 @@ different than what it measurably is.**
 |---|---|---|
 | `STRUCTURAL_MATCH` | relationship_type != one_to_one | — |
 | `ONE_TO_MANY_RELATIONSHIP` | relationship_type == one_to_many | — |
-| `KNOWN_LOW_GENERALIZATION` | relationship_type == one_to_many | Phase 4 held-out test: 66.7% recall (2/6 missed) |
+| `KNOWN_LOW_GENERALIZATION` | relationship_type == one_to_many | Current realistic A2 recall and wider 95% CI from generated `baselines.json` |
 | `MANY_TO_ONE_RELATIONSHIP` | relationship_type == many_to_one | — |
-| `INSUFFICIENT_VALIDATION_SAMPLE` | relationship_type == many_to_one | Validation had ZERO positive many-to-one examples |
-| `HIGH_COMPETITION` | competing_candidate_count >= 5 | Threshold chosen because the Phase 3 false-negative case (LED-000172) had 10 competing candidates |
+| `HIGH_COMPETITION` | competing_candidate_count >= active artifact's TRAIN 95th percentile | Derived from train candidate rows and stored in artifact metadata |
 | `WEAK_REFERENCE_EVIDENCE` | no exact/partial reference match AND reference_similarity < 0.3 | Reference features were the single most valuable evidence type in Phase 4's ablation |
 | `MISSING_REFERENCE` | both sides missing a reference | — |
 | `HIGH_STRUCTURAL_AMBIGUITY` | both is_potential_one_to_many and is_potential_many_to_one set | Same condition that drove the Phase 3 false negative |
 
-Every threshold here is a **stated project assumption**, chosen with a
-documented reason — not a tuned model parameter, and not arbitrary.
+The weak-reference threshold is a stated policy assumption. The competition
+threshold is measured from the training distribution and versioned with the
+model artifact; neither risk flag changes model probabilities or decisions.
+
+## Phase S evidence review
+
+The realistic A2 validation batch has positive examples of both structural
+types (counts are in `reports/benchmarks/a2_independent_batches_ngram.json`).
+`INSUFFICIENT_VALIDATION_SAMPLE` is retired because it no longer accurately
+describes either structural type. The current realistic A2 per-type recall intervals in
+`reports/benchmarks/baselines.json` still show materially weaker structural
+recall than 1:1, so `KNOWN_LOW_GENERALIZATION` remains and its message
+includes that current recall and wider CI.
+
+`HIGH_COMPETITION` uses the 95th percentile of `competing_candidate_count`
+among realistic TRAIN candidate rows. The active artifact stores the value,
+sample size and quantile method. Fresh realistic and enriched batch firing
+rates with anchor-ID bootstrap intervals are in
+`reports/benchmarks/phase_s2_risk_flags.json`.
 
 ## Exception categories (`classify_exception()`)
 
@@ -48,7 +67,7 @@ condition happens to be checked last:
 
 1. `NO_CANDIDATE_FOUND` — zero candidates on both sides
 2. `STRUCTURAL_AMBIGUITY` — both structural-potential flags set
-3. `HIGH_COMPETITION` — competing_candidate_count >= 5
+3. `HIGH_COMPETITION` — competing_candidate_count >= the active artifact's TRAIN-derived 95th percentile
 4. `INSUFFICIENT_EVIDENCE` — weak reference AND weak vendor similarity together
 5. `LOW_MATCH_CONFIDENCE` — fallback: the calibrated probability was simply
    below the low threshold, with no other specific measurable condition
@@ -58,21 +77,8 @@ condition happens to be checked last:
 probability and threshold are always included in the exception reason), not
 a vague catch-all.
 
-## Example (real output from a genuine held-out test candidate, not staged)
-
-```
-Candidate: LED-000172 / STL-000172-0 (Phase 3's documented false-negative case)
-Relationship: one_to_one
-Risk flags: [HIGH_COMPETITION, HIGH_STRUCTURAL_AMBIGUITY]
-Operational note: "This record has several plausible alternative matches...
-This candidate has competing structural interpretations..."
-```
-
-This is the exact case that produced Phase 3's single false negative — the
-risk layer would have surfaced both contributing factors (high competition
-and structural ambiguity) on this candidate even at a probability where the
-model was reasonably confident, which is precisely the intended use: risk
-metadata catches what a bare probability number cannot.
+The former Phase 3 fixed-threshold example is historical context only; its
+numeric threshold is not used by the shipped A2 policy.
 
 ## What the risk layer explicitly does NOT do
 

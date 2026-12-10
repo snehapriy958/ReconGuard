@@ -1,0 +1,43 @@
+# Local environments, frontend dependencies, and generated run data
+.venv/
+venv/
+node_modules/
+**/node_modules/
+data/*
+!data/demo
+!data/demo/**
+data/benchmarks/
+logs/
+server.log
+cache/
+.git/
+.github/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+frontend/.next/
+frontend/out/
+
+# Keep only model artifacts needed by serving and configured rollback.
+models/*
+!models/reconguard_a2_realistic_seed42_ngram_v1.joblib
+!models/reconlens_phase4_final.joblib
+
+# Keep only benchmark JSONs consumed by the model evaluation API.
+reports/benchmarks/*
+!reports/benchmarks/baselines.json
+!reports/benchmarks/model_large_scale.json
+!reports/benchmarks/density_sweep.json
+
+# The serving API reads these Phase 4 evaluation artifacts.
+reports/phase4/*
+!reports/phase4/final_held_out_test_evaluation.json
+!reports/phase4/calibration_report.json
+!reports/phase4/threshold_policy_selected.json
+!reports/phase4/lightgbm_feature_importance.json
+!reports/phase4/unified_label_assembly_report.json

@@ -28,7 +28,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from backend.app.workflow.risk import (
-    HIGH_COMPETITION_THRESHOLD,
+    _active_competition_threshold,
     WEAK_REFERENCE_SIMILARITY_THRESHOLD,
     classify_exception,
 )
@@ -82,12 +82,14 @@ def analyze_exception(
     features: dict | None,
     workflow_state: str,
     all_source_records_present: bool,
+    high_competition_threshold: float | None = None,
 ) -> RootCauseAnalysis:
     """persisted_category: the ExceptionRecord.category already stored (from
     classify_exception() at decision time — never recomputed differently
     here, only refined further when it's the generic fallback).
     features: the recomputed all_features dict (None if unavailable).
     """
+    high_competition_threshold = _active_competition_threshold(high_competition_threshold)
     # 1. Processing failure — checked first, but see module docstring: this
     # is currently unreachable given how the pipeline handles candidate
     # failures (they're skipped before any decision/exception is created).
@@ -138,7 +140,7 @@ def analyze_exception(
         competing = features.get("competing_candidate_count", 0)
         return RootCauseAnalysis(
             primary_root_cause="WEAK_MATCH_EVIDENCE",
-            observed=[f"competing_candidate_count={competing} (threshold: {HIGH_COMPETITION_THRESHOLD})"],
+            observed=[f"competing_candidate_count={competing} (threshold: {high_competition_threshold:g})"],
             interpretation=["Multiple plausible candidates exist, and no single one stood out clearly enough."],
             investigation_guidance=INVESTIGATION_GUIDANCE["WEAK_MATCH_EVIDENCE"],
         )

@@ -1,0 +1,154 @@
+{
+  "seed": 42,
+  "noise_level": 1.0,
+  "structural_share": 0.14,
+  "records_per_day": 3,
+  "timeout_seconds_per_case": 300,
+  "bootstrap": {
+    "confidence": 0.95,
+    "resamples": 1000,
+    "seed_rule": "benchmark seed + dataset size + relationship index"
+  },
+  "runtime_environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "cases": [
+    {
+      "cohort": "constant_density",
+      "n": 8000,
+      "structural_share": 0.14,
+      "records_per_day": 3,
+      "seed": 42,
+      "noise_level": 1.0,
+      "generation": {
+        "n_ground_truth_txns": 8000,
+        "n_ledger_records": 8000,
+        "n_settlement_records": 8142,
+        "structural_type_counts": {
+          "one_to_one": 6903,
+          "batched_settlement": 723,
+          "split_settlement": 374
+        },
+        "split_counts": {
+          "train": 4400,
+          "test": 2000,
+          "calibration": 800,
+          "val": 800
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 689,
+            "batched_settlement": 73,
+            "split_settlement": 38
+          },
+          "test": {
+            "one_to_one": 1737,
+            "batched_settlement": 164,
+            "split_settlement": 99
+          },
+          "train": {
+            "one_to_one": 3800,
+            "batched_settlement": 411,
+            "split_settlement": 189
+          },
+          "val": {
+            "one_to_one": 677,
+            "batched_settlement": 75,
+            "split_settlement": 48
+          }
+        }
+      },
+      "blocking_counts": {
+        "v1": {
+          "candidate_count": 15633,
+          "max_candidates_per_record": 11,
+          "mean_candidates_per_record_including_zero": 1.936935,
+          "mean_candidates_per_record_ci95": [
+            1.919209,
+            1.957818
+          ],
+          "mean_candidates_per_record_n": 16142,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 14961
+        },
+        "v2": {
+          "candidate_count": 108271,
+          "max_candidates_per_record": 366,
+          "mean_candidates_per_record_including_zero": 24.832858,
+          "mean_candidates_per_record_ci95": [
+            24.528601,
+            25.148248
+          ],
+          "mean_candidates_per_record_n": 16142,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 16034
+        },
+        "combined_candidate_count": 123904,
+        "cross_join_pairs": 65136000,
+        "reduction_factor": 525.697314,
+        "combined_candidates_per_record": {
+          "candidate_count": 123904,
+          "max_candidates_per_record": 366,
+          "mean_candidates_per_record_including_zero": 26.769793,
+          "mean_candidates_per_record_ci95": [
+            26.478382,
+            27.076852
+          ],
+          "mean_candidates_per_record_n": 16142,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 16142
+        }
+      },
+      "test_recall_by_relationship_type": {
+        "one_to_one": {
+          "n_positive_groups": 1744,
+          "recovered": 1744,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "one_to_many": {
+          "n_positive_groups": 99,
+          "recovered": 99,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "many_to_one": {
+          "n_positive_groups": 64,
+          "recovered": 63,
+          "recall": 0.984375,
+          "ci95": [
+            0.953125,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        }
+      },
+      "missed_true_groups_when_recall_below_95": {},
+      "deterministic_signature_sha256": "c4f5415f1a846631da36be261b03781a79a20d5a6c09e9931a6a424151db2d48",
+      "runtime_seconds": {
+        "v1": 11.503057,
+        "v2_indexed": 1.715177
+      },
+      "peak_working_set_mb": {
+        "v1": 102.91,
+        "v2_indexed": 150.445
+      },
+      "candidate_explosion_warnings": {
+        "v1": [],
+        "v2": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "seed": 42,
+  "measured_backend": "fallback_ngram_hash",
+  "model_scoring_backends": [
+    "A2_ngram",
+    "A2_MiniLM"
+  ],
+  "candidate_source": "realistic independent train batch; deterministic first rows after blocking",
+  "feature_stage_note": "22-feature extraction measured once per size; both model scorers reuse that feature matrix; MiniLM throughput remains a separate feature-backend confound.",
+  "results": [
+    {
+      "candidate_groups": 5000,
+      "feature_count": 22,
+      "feature_backend": "fallback_ngram_hash",
+      "feature_extraction_seconds": 21.31929410000157,
+      "feature_seconds_per_10k": 42.63858820000314,
+      "scoring_seconds": {
+        "A2_ngram": 0.07175670001015533,
+        "A2_MiniLM": 0.006336600010399707
+      },
+      "scoring_seconds_per_10k": {
+        "A2_ngram": 0.14351340002031066,
+        "A2_MiniLM": 0.012673200020799413
+      },
+      "total_seconds": {
+        "A2_ngram": 21.391050800011726,
+        "A2_MiniLM": 21.32563070001197
+      },
+      "peak_rss_mb": 433.16796875
+    },
+    {
+      "candidate_groups": 20000,
+      "feature_count": 22,
+      "feature_backend": "fallback_ngram_hash",
+      "feature_extraction_seconds": 37.709031499995035,
+      "feature_seconds_per_10k": 18.854515749997518,
+      "scoring_seconds": {
+        "A2_ngram": 0.021777700007078238,
+        "A2_MiniLM": 0.02301100001204759
+      },
+      "scoring_seconds_per_10k": {
+        "A2_ngram": 0.010888850003539119,
+        "A2_MiniLM": 0.011505500006023794
+      },
+      "total_seconds": {
+        "A2_ngram": 37.73080920000211,
+        "A2_MiniLM": 37.73204250000708
+      },
+      "peak_rss_mb": 449.05859375
+    }
+  ],
+  "realistic_20k_transaction_candidate_groups": 301531,
+  "projected_feature_extraction_seconds_for_20k_transactions": 568.5220988612501,
+  "projection_basis": "linear extrapolation from 20,000-candidate n-gram feature extraction; not an observed full-batch run"
+}

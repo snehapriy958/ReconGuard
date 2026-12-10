@@ -1,4 +1,7 @@
 # ReconGuard — API
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 FastAPI app: `backend/app/api/main.py`. Title: **ReconGuard API**,
 version **1.0.0**. Run with
@@ -15,6 +18,7 @@ not a deployed multi-tenant service. There is no authentication layer.
 |---|---|---|
 | GET | `/batches` | List all batches, most recent first |
 | POST | `/batches` | Submit ledger + settlement records; runs the full pipeline synchronously and returns the batch summary |
+| POST | `/batches/upload` | Multipart CSV upload for ledger and settlement files; validates schema and data, then runs pipeline synchronously |
 | GET | `/batches/{batch_id}` | Batch status and summary |
 | GET | `/batches/{batch_id}/decisions` | All reconciliation decisions in a batch |
 | GET | `/decisions/{decision_id}` | Full confidence-card payload for one decision (probability, decision, risk flags, evidence, raw ledger/settlement records, recomputed feature values, risk-flag explanations) |
@@ -26,6 +30,13 @@ not a deployed multi-tenant service. There is no authentication layer.
 | GET | `/exceptions?category=...&batch_id=...` | List exceptions, optionally filtered by category and/or batch, each with a cheap `primary_root_cause` summary |
 | GET | `/exceptions/{exception_id}` | Exception detail: original immutable facts plus a full derived root-cause analysis (observed evidence, interpretation, contributing factors, investigation guidance) |
 | GET | `/audit/{entity_type}/{entity_id}` | Full ordered audit history for a batch, decision, or review |
+| GET | `/model/evaluation` | Offline model performance, calibration, and threshold policy evaluation on held-out test data |
+| GET | `/demo-datasets` | List curated demonstration reconciliation scenarios with record counts and tags |
+| POST | `/demo-datasets/{dataset_id}/process` | Execute a curated demonstration scenario directly through the reconciliation pipeline |
+| GET | `/demo-datasets/{dataset_id}/files/{file_type}` | Inspect or download the raw CSV (`ledger` or `settlement`) for a demonstration scenario |
+| GET | `/batches/{batch_id}/export/matched` | Export reconciled matched pairs (auto-matched and approved) as CSV |
+| GET | `/batches/{batch_id}/export/exceptions` | Export unresolved exception records with primary root-cause taxonomy as CSV |
+| GET | `/batches/{batch_id}/export/statement` | Export reconciliation closing statement with application-verified financial invariants as JSON |
 
 ### Request/response notes
 
@@ -35,6 +46,17 @@ not a deployed multi-tenant service. There is no authentication layer.
   `reference_id`/`description` accept `null` and normalize it to an empty
   string — a real bug found and fixed after submitting an actual batch
   through the HTTP API (see `docs/frontend.md`, "Important Failures").
+- `POST /batches/upload` accepts `ledger_file` and `settlement_file` as
+  `multipart/form-data` CSV file uploads. Both files are validated via
+  `backend/app/csv_validator.py` before pipeline execution:
+  - Required ledger columns: `ledger_id`, `vendor_name`, `amount`, `txn_date`
+  - Required settlement columns: `settlement_id`, `vendor_name`, `amount`, `txn_date`
+  - Optional columns preserved: `reference_id`, `description`
+  - Checks: UTF-8 encoding, non-empty content, duplicate IDs within file,
+    non-empty trimmed vendor, numeric amounts, valid ISO-8601 date parsing.
+  - Returns `400 Bad Request` with structured JSON (`message` and `errors: [...]`,
+    each containing `file`, `row`, `field`, `message`). Errors capped at 50.
+  - On valid input, delegates directly to existing `process_batch()` pipeline.
 - `POST /reviews/{id}/approve` and `/reject` both take
   `{"reviewer_id": "...", "comment": "..." }` (comment optional). A
   review that no longer exists returns `404`; a review that has already
@@ -50,6 +72,16 @@ not a deployed multi-tenant service. There is no authentication layer.
   (`root_cause_analysis.*`) — the two are never merged into one field.
 - Batch submission is idempotent by content hash: resubmitting an
   identical batch returns the existing batch and creates no new decisions.
+- `GET /demo-datasets` lists allowlisted scenario datasets (`clean-settlement`,
+  `structural-splits`, `discrepancies-exceptions`, `balanced-portfolio`) with
+  metadata, record counts, and behavioral tags.
+- `POST /demo-datasets/{dataset_id}/process` runs a demonstration scenario
+  through the EXACT existing `process_batch()` pipeline. Results are NOT faked
+  or hardcoded. Primary keys and record IDs (`CLN-`, `STR-`, `EXC-`, `BAL-`)
+  are strictly unique across datasets to eliminate database collisions.
+  Arbitrary filesystem path traversal attempts return `404 Not Found`.
+- `GET /demo-datasets/{dataset_id}/files/{file_type}` streams raw `ledger.csv`
+  or `settlement.csv` for inspection or local testing. Returns `text/csv`.
 
 ## Batch processing
 
@@ -57,9 +89,41 @@ not a deployed multi-tenant service. There is no authentication layer.
 request: candidate generation (blocking V1 + V2) → feature extraction →
 LightGBM prediction + sigmoid calibration → risk-flag computation →
 per-candidate routing (auto-match / review / exception) → audit events →
-batch summary. There is no background task queue — this is appropriate
+financial metrics aggregation → batch summary. There is no background task queue — this is appropriate
 at this project's data volumes but would need an async worker to scale to
 much larger production batches.
+
+## Financial Metrics & Accounting
+
+Every completed batch summary includes a `financials` object aggregating exposure for both `ledger` and `settlement`:
+
+```json
+{
+  "financials": {
+    "ledger": {
+      "total_amount": 100000.0,
+      "matched_amount": 85000.0,
+      "review_amount": 10000.0,
+      "exception_amount": 5000.0,
+      "matched_rate": 0.85,
+      "review_rate": 0.1,
+      "exception_rate": 0.05
+    },
+    "settlement": { ... }
+  }
+}
+```
+
+### Accounting Rules & Invariants
+1. **Unique Source Record Accounting:** Money is counted by UNIQUE source record (`ledger_id` / `settlement_id`). Candidate groups are candidate relationships, NOT financial units. A source record appearing in multiple candidate groups is counted exactly once.
+2. **Outcome Precedence:** Where a source record participates in multiple candidate groups with differing outcomes, its single financial bucket is determined by the highest-precedence outcome:
+   `HIGH_CONFIDENCE_MATCH` (matched) > `NEEDS_REVIEW` (review) > `LIKELY_NO_MATCH` (exception).
+3. **Structural Matches (1:N, N:1):** In one-to-many, the ledger amount is counted once, and each participating settlement record amount is counted once. In many-to-one, each ledger amount is counted once, and the settlement amount is counted once.
+4. **Zero-Candidate Records:** Records that participate in no candidate groups are classified as exceptions and included in total and exception amounts.
+5. **Independent Invariant:** For both ledger and settlement independently:
+   `matched_amount + review_amount + exception_amount == total_amount`
+   `matched_rate = matched_amount / total_amount` (with safe handling for 0 total).
+
 
 ## Decisions
 
@@ -113,6 +177,61 @@ decision's own events with the events of its associated review (if any) —
 without it, human review outcomes would be invisible from a decision's
 timeline, since they're recorded under a separate `REVIEW` entity
 namespace.
+
+## Model Evaluation
+
+`GET /model/evaluation` is read-only. It now serves the current A2 comparison from `reports/benchmarks/baselines.json`, model/training context from `reports/benchmarks/model_large_scale.json`, and density evidence from `reports/benchmarks/density_sweep.json`. The response also retains the former Phase 4 evaluation payload as explicitly archived historical context:
+
+- **Current A2 results:** realistic and structural-enriched batches, frozen v1 comparison (labeled pool, class-imbalanced), per-type recall, cost, and wider anchor-ID/date-block bootstrap confidence intervals.
+- **Caveats:** synthetic data, measured density limit, weaker structural recall, and test-batch chronology are shown on the page.
+- **Historical Phase 4 payload:** the following figures describe the former 600-candidate model and are not the current serving artifact.
+
+- **Model Specifications:** Model architecture (`Gradient Boosted Decision Trees (LightGBM)`), bundle path (`models/reconciliation_model.pkl`), feature count (22 engineered features), top predictive features by gain, and operational threshold policy boundaries (LOW = 0.50, HIGH = 0.85).
+- **Evaluation Dataset:** Held-out test set ($N=100$ candidate groups: 77 positive, 23 negative; 83 1:1, 11 1:N, 6 N:1) strictly isolated from model training and hyperparameter tuning.
+- **Classification Performance:**
+  - Accuracy: **97.0%** ($74\text{ TP} + 23\text{ TN} = 97/100$)
+  - Precision: **100.0%** ($1.0$, zero false positives)
+  - Recall: **96.1%** ($74 / 77$ true matches identified)
+  - F1-Score: **0.9801**
+  - ROC-AUC: **0.9983**
+  - PR-AUC: **0.9995**
+- **Confusion Matrix:** True Positive = 74, True Negative = 23, False Positive = 0, False Negative = 3.
+- **Class-Level Metrics:** Precision and recall breakdowns for 1:1, 1:N, and N:1 matching structures.
+- **Probability Calibration:**
+  - Platt scaling (sigmoid) chosen over isotonic calibration.
+  - Raw model Brier score: 0.00355 $\to$ Calibrated Brier score: 0.00714.
+  - Methodology note explains the rationale: isotonic calibration collapsed to a step-function on extreme validation predictions, whereas sigmoid scaling preserved continuous, well-ordered probabilities necessary for granular three-way threshold routing (`LIKELY_NO_MATCH` < 0.50, `NEEDS_REVIEW` 0.50–0.85, `HIGH_CONFIDENCE_MATCH` $\ge$ 0.85).
+- **Governance Notes:** Explicit operational caveats regarding held-out candidate distribution, zero false positives at default thresholds, and human review routing for borderline cases.
+
+## Reconciliation Export & Financial Close Package
+
+The export package provides read-only extraction and application-level financial invariant verification for completed reconciliation runs (`backend/app/export.py`):
+
+1. **Reconciled Matched Export (`GET /batches/{batch_id}/export/matched`)**:
+   - Media Type: `text/csv` with `Content-Disposition: attachment; filename="reconguard_{batch_id}_matched.csv"`.
+   - Columns: `ledger_id`, `settlement_id`, `relationship_type`, `amount`, `vendor_name`, `calibrated_probability`, `workflow_state`.
+   - Inclusions: `HIGH_CONFIDENCE_MATCH` decisions and reviewer-approved decisions (`APPROVED`, `APPROVED_BY_REVIEWER`).
+   - Exclusions: Rejected decisions (`REJECTED`) and pending review decisions.
+   - Structural Integrity: 1:N and N:1 grouped records join multiple IDs with pipe delimiters (`|`) without amount duplication. Persisted calibrated probabilities are preserved without re-inference.
+
+2. **Unresolved Exceptions Export (`GET /batches/{batch_id}/export/exceptions`)**:
+   - Media Type: `text/csv` with `Content-Disposition: attachment; filename="reconguard_{batch_id}_exceptions.csv"`.
+   - Columns: `exception_id`, `decision_id`, `record_ids`, `category`, `primary_root_cause`, `reason`.
+   - Taxonomy: Coarse categories are mapped to standardized root-cause taxonomy (e.g., `NO_CANDIDATE_FOUND` $\to$ `NO_VIABLE_CANDIDATE`, `STRUCTURAL_AMBIGUITY` $\to$ `STRUCTURAL_MATCH_FAILURE`, `HIGH_COMPETITION` $\to$ `WEAK_MATCH_EVIDENCE`, `LOW_MATCH_CONFIDENCE` $\to$ `MODEL_UNCERTAINTY`).
+
+3. **Reconciliation Closing Statement (`GET /batches/{batch_id}/export/statement`)**:
+   - Media Type: `application/json`.
+   - Reuses Phase 3 financial summary as the single source of truth:
+     - `ledger`: `total_amount`, `matched_amount`, `review_amount`, `exception_amount`, `matched_rate`, `review_rate`, `exception_rate`.
+     - `settlement`: `total_amount`, `matched_amount`, `review_amount`, `exception_amount`, `matched_rate`, `review_rate`, `exception_rate`.
+     - `invariants`: `ledger_amount_conservation`, `settlement_amount_conservation`, `ledger_rate_unity`, `settlement_rate_unity`, `all_invariants_hold`.
+     - `summary`: counts of high-confidence matches, reviews, exceptions, and structural matches.
+   - *Application-level verification note*: "Financial invariants verified" refers strictly to ReconGuard's programmatic validation of its defined mathematical conservation rules ($|\Delta| < \$0.01$), NOT an external accounting, audit, regulatory, or professional certification.
+
+Constraints & Safety:
+- Returns `404 Not Found` if the batch ID does not exist.
+- Returns `400 Bad Request` if the batch status is not `COMPLETED`.
+- Strictly read-only: no database writes, no new batch rows, and no audit event emissions.
 
 ## No LLM agents, no chatbot layer
 

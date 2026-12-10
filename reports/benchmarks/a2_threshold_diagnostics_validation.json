@@ -1,0 +1,2275 @@
+{
+  "provenance": "Validation-only diagnosis. No test rows or test reports loaded.",
+  "objective": "minimize total cost; FP=10, FN=3, review=1; ties minimize reviews, then prefer higher HIGH, then lower LOW.",
+  "grid": "0, 20 probability quantiles, 1; unique values; all ordered pairs LOW<=HIGH.",
+  "datasets": {
+    "realistic": {
+      "validation_n": 45914,
+      "source_records": 6060,
+      "positives": 2828,
+      "negatives": 43086,
+      "selected_thresholds": {
+        "low": 0.9973324901216208,
+        "high": 0.9973324901216208,
+        "fp": 0,
+        "fn": 531,
+        "review": 0,
+        "total_cost": 1593,
+        "cost_per_1000_candidates": 34.69529990852464,
+        "auto_match_rate": 0.050028313804068476,
+        "review_rate": 0.0,
+        "auto_match_precision": 1.0,
+        "cost_per_1000_source_records": 262.8712871287129
+      },
+      "selected_grid_count": 23,
+      "searched_pair_count": 276,
+      "cost_curve_at_selected_other_threshold": {
+        "vary_high": [
+          {
+            "high": 0.0,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.0150692906603305e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.418275182696875e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.459242568790433e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.5312449765273582e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.574126105960985e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.7314767705502525e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.8865519028250892e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 3.167909737606301e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 3.2955062690743254e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 3.8979211046792185e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 4.551261140956325e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 5.446594251432659e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 6.421234078707563e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 7.730869773193745e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 9.447575748199994e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.0001207365086386346,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.00017210067409049873,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.00035974315005647824,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.0018932736272148714,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.9973324901216208,
+            "fp": 0,
+            "fn": 531,
+            "review": 0,
+            "total_cost": 1593,
+            "cost_per_1000_candidates": 34.69529990852464,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.0,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 262.8712871287129
+          },
+          {
+            "high": 0.9996519379255585,
+            "fp": 0,
+            "fn": 531,
+            "review": 1546,
+            "total_cost": 3139,
+            "cost_per_1000_candidates": 68.36694690072746,
+            "auto_match_rate": 0.01635666681186566,
+            "review_rate": 0.03367164699220281,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 517.986798679868
+          },
+          {
+            "high": 1.0,
+            "fp": 0,
+            "fn": 531,
+            "review": 2297,
+            "total_cost": 3890,
+            "cost_per_1000_candidates": 84.7236137125931,
+            "auto_match_rate": 0.0,
+            "review_rate": 0.050028313804068476,
+            "auto_match_precision": 0.0,
+            "cost_per_1000_source_records": 641.914191419142
+          }
+        ],
+        "vary_low": [
+          {
+            "low": 0.0,
+            "fp": 0,
+            "fn": 0,
+            "review": 43617,
+            "total_cost": 43617,
+            "cost_per_1000_candidates": 949.9716861959315,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.9499716861959315,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 7197.524752475248
+          },
+          {
+            "low": 2.0150692906603305e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 43617,
+            "total_cost": 43617,
+            "cost_per_1000_candidates": 949.9716861959315,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.9499716861959315,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 7197.524752475248
+          },
+          {
+            "low": 2.418275182696875e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 43518,
+            "total_cost": 43518,
+            "cost_per_1000_candidates": 947.8154811168706,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.9478154811168706,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 7181.188118811881
+          },
+          {
+            "low": 2.459242568790433e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 40268,
+            "total_cost": 40268,
+            "cost_per_1000_candidates": 877.030970945681,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.877030970945681,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 6644.884488448845
+          },
+          {
+            "low": 2.5312449765273582e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 37109,
+            "total_cost": 37109,
+            "cost_per_1000_candidates": 808.2284270592847,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.8082284270592848,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 6123.597359735973
+          },
+          {
+            "low": 2.574126105960985e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 34583,
+            "total_cost": 34583,
+            "cost_per_1000_candidates": 753.2125277693078,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.7532125277693078,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 5706.765676567657
+          },
+          {
+            "low": 2.7314767705502525e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 32158,
+            "total_cost": 32158,
+            "cost_per_1000_candidates": 700.3963932569587,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.7003963932569587,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 5306.600660066007
+          },
+          {
+            "low": 2.8865519028250892e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 29874,
+            "total_cost": 29874,
+            "cost_per_1000_candidates": 650.6512174935749,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.6506512174935749,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 4929.702970297029
+          },
+          {
+            "low": 3.167909737606301e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 27592,
+            "total_cost": 27592,
+            "cost_per_1000_candidates": 600.9496014287581,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.6009496014287581,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 4553.135313531353
+          },
+          {
+            "low": 3.2955062690743254e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 25260,
+            "total_cost": 25260,
+            "cost_per_1000_candidates": 550.1589928997691,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.5501589928997691,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 4168.316831683168
+          },
+          {
+            "low": 3.8979211046792185e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 22963,
+            "total_cost": 22963,
+            "cost_per_1000_candidates": 500.13067909570066,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.5001306790957006,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 3789.273927392739
+          },
+          {
+            "low": 4.551261140956325e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 20663,
+            "total_cost": 20663,
+            "cost_per_1000_candidates": 450.03702574378184,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.45003702574378185,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 3409.7359735973596
+          },
+          {
+            "low": 5.446594251432659e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 18364,
+            "total_cost": 18364,
+            "cost_per_1000_candidates": 399.9651522411465,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.3999651522411465,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 3030.3630363036305
+          },
+          {
+            "low": 6.421234078707563e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 16069,
+            "total_cost": 16069,
+            "cost_per_1000_candidates": 349.9803981356449,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.3499803981356449,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 2651.6501650165014
+          },
+          {
+            "low": 7.730869773193745e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 13774,
+            "total_cost": 13774,
+            "cost_per_1000_candidates": 299.99564403014335,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.29999564403014334,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 2272.937293729373
+          },
+          {
+            "low": 9.447575748199994e-05,
+            "fp": 0,
+            "fn": 0,
+            "review": 11477,
+            "total_cost": 11477,
+            "cost_per_1000_candidates": 249.96733022607484,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.24996733022607484,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 1893.8943894389438
+          },
+          {
+            "low": 0.0001207365086386346,
+            "fp": 0,
+            "fn": 0,
+            "review": 9182,
+            "total_cost": 9182,
+            "cost_per_1000_candidates": 199.98257612057324,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.19998257612057324,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 1515.1815181518152
+          },
+          {
+            "low": 0.00017210067409049873,
+            "fp": 0,
+            "fn": 0,
+            "review": 6886,
+            "total_cost": 6886,
+            "cost_per_1000_candidates": 149.97604216578821,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.14997604216578822,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 1136.3036303630363
+          },
+          {
+            "low": 0.00035974315005647824,
+            "fp": 0,
+            "fn": 0,
+            "review": 4590,
+            "total_cost": 4590,
+            "cost_per_1000_candidates": 99.96950821100319,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.09996950821100319,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 757.4257425742575
+          },
+          {
+            "low": 0.0018932736272148714,
+            "fp": 0,
+            "fn": 0,
+            "review": 2295,
+            "total_cost": 2295,
+            "cost_per_1000_candidates": 49.984754105501594,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.04998475410550159,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 378.71287128712873
+          },
+          {
+            "low": 0.9973324901216208,
+            "fp": 0,
+            "fn": 531,
+            "review": 0,
+            "total_cost": 1593,
+            "cost_per_1000_candidates": 34.69529990852464,
+            "auto_match_rate": 0.050028313804068476,
+            "review_rate": 0.0,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 262.8712871287129
+          },
+          {
+            "low": 0.9996519379255585,
+            "invalid_above_selected_high": true
+          },
+          {
+            "low": 1.0,
+            "invalid_above_selected_high": true
+          }
+        ]
+      },
+      "fixed_threshold_costs": {
+        "high=0.9973324901216208,low=0.9973324901216208": {
+          "fp": 0,
+          "fn": 531,
+          "review": 0,
+          "total_cost": 1593,
+          "cost_per_1000_candidates": 34.69529990852464,
+          "auto_match_rate": 0.050028313804068476,
+          "review_rate": 0.0,
+          "auto_match_precision": 1.0,
+          "cost_per_1000_source_records": 262.8712871287129
+        },
+        "high=0.9,low=0.3333333333333333": {
+          "fp": 0,
+          "fn": 48,
+          "review": 96,
+          "total_cost": 240,
+          "cost_per_1000_candidates": 5.22716382802631,
+          "auto_match_rate": 0.059088731105980744,
+          "review_rate": 0.002090865531210524,
+          "auto_match_precision": 1.0,
+          "cost_per_1000_source_records": 39.603960396039604
+        },
+        "high=0.85,low=0.5": {
+          "fp": 3,
+          "fn": 62,
+          "review": 47,
+          "total_cost": 263,
+          "cost_per_1000_candidates": 5.728100361545498,
+          "auto_match_rate": 0.05948076839308272,
+          "review_rate": 0.001023652916321819,
+          "auto_match_precision": 0.9989015012815818,
+          "cost_per_1000_source_records": 43.399339933993396
+        }
+      },
+      "equal_minimum_cost_pairs": 1,
+      "minimum_cost_pair_ranges": {
+        "low": [
+          0.9973324901216208,
+          0.9973324901216208
+        ],
+        "high": [
+          0.9973324901216208,
+          0.9973324901216208
+        ]
+      },
+      "false_positive_rows_probability_above_0_50": [
+        {
+          "relationship_type": "one_to_one",
+          "probability": 0.6713987980492668,
+          "group_size": 1,
+          "ledger_ids": "LED-013291",
+          "settlement_ids": "STL-013241-0"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.8810863242645977,
+          "group_size": 2,
+          "ledger_ids": "LED-012549|LED-014722",
+          "settlement_ids": "STL-BATCH-014677-014722"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.8748954824951063,
+          "group_size": 3,
+          "ledger_ids": "LED-012043|LED-013419|LED-014504",
+          "settlement_ids": "STL-BATCH-012794-013419-013759"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5474491146135491,
+          "group_size": 3,
+          "ledger_ids": "LED-012915",
+          "settlement_ids": "STL-012915-2|STL-012921-0|STL-013366-1"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.7098185938594084,
+          "group_size": 3,
+          "ledger_ids": "LED-014375",
+          "settlement_ids": "STL-012347-0|STL-014375-0|STL-014375-1"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6068240562206716,
+          "group_size": 3,
+          "ledger_ids": "LED-013099",
+          "settlement_ids": "STL-013099-0|STL-013866-0|STL-013944-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6928116398266243,
+          "group_size": 3,
+          "ledger_ids": "LED-013674",
+          "settlement_ids": "STL-012427-0|STL-013231-1|STL-013674-1"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.718945002060925,
+          "group_size": 2,
+          "ledger_ids": "LED-013382",
+          "settlement_ids": "STL-012087-1|STL-013382-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5703478244517035,
+          "group_size": 2,
+          "ledger_ids": "LED-014161",
+          "settlement_ids": "STL-014161-0|STL-014697-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.8930603437476444,
+          "group_size": 2,
+          "ledger_ids": "LED-013709",
+          "settlement_ids": "STL-013709-0|STL-013908-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.7950714612428244,
+          "group_size": 2,
+          "ledger_ids": "LED-013686",
+          "settlement_ids": "STL-013686-2|STL-014461-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6019785777782887,
+          "group_size": 2,
+          "ledger_ids": "LED-014397",
+          "settlement_ids": "STL-013341-0|STL-014397-0"
+        }
+      ],
+      "false_positive_count_above_0_50": 12,
+      "by_relationship_type": {
+        "one_to_one": {
+          "n": 5934,
+          "positives": 2572,
+          "negatives": 3362,
+          "training_positives": 8658,
+          "roc_auc": 0.9999962993219433,
+          "pr_auc": 0.9999951738351416,
+          "ece_15_bins": 0.00219072505336649,
+          "reliability_15_bins": [
+            {
+              "bin": 0,
+              "lower": 0.0,
+              "upper": 0.06666666666666667,
+              "n": 3352,
+              "weighted_n": 3352.0,
+              "mean_probability": 0.0003798449927708699,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 1,
+              "lower": 0.06666666666666667,
+              "upper": 0.13333333333333333,
+              "n": 5,
+              "weighted_n": 5.0,
+              "mean_probability": 0.09430844909225776,
+              "observed_positive_rate": 0.4
+            },
+            {
+              "bin": 2,
+              "lower": 0.13333333333333333,
+              "upper": 0.2,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.16843784914362545,
+              "observed_positive_rate": 0.5
+            },
+            {
+              "bin": 3,
+              "lower": 0.2,
+              "upper": 0.26666666666666666,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.24041306325219405,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 4,
+              "lower": 0.26666666666666666,
+              "upper": 0.3333333333333333,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.3299425175685388,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 5,
+              "lower": 0.3333333333333333,
+              "upper": 0.4,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.3515260170248188,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 6,
+              "lower": 0.4,
+              "upper": 0.4666666666666667,
+              "n": 0,
+              "weighted_n": 0.0,
+              "mean_probability": null,
+              "observed_positive_rate": null
+            },
+            {
+              "bin": 7,
+              "lower": 0.4666666666666667,
+              "upper": 0.5333333333333333,
+              "n": 0,
+              "weighted_n": 0.0,
+              "mean_probability": null,
+              "observed_positive_rate": null
+            },
+            {
+              "bin": 8,
+              "lower": 0.5333333333333333,
+              "upper": 0.6,
+              "n": 0,
+              "weighted_n": 0.0,
+              "mean_probability": null,
+              "observed_positive_rate": null
+            },
+            {
+              "bin": 9,
+              "lower": 0.6,
+              "upper": 0.6666666666666666,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.6554606554947224,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 10,
+              "lower": 0.6666666666666666,
+              "upper": 0.7333333333333333,
+              "n": 3,
+              "weighted_n": 3.0,
+              "mean_probability": 0.6818411190917929,
+              "observed_positive_rate": 0.6666666666666666
+            },
+            {
+              "bin": 11,
+              "lower": 0.7333333333333333,
+              "upper": 0.8,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.7527214065341159,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 12,
+              "lower": 0.8,
+              "upper": 0.8666666666666667,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.8254597315681943,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 13,
+              "lower": 0.8666666666666667,
+              "upper": 0.9333333333333333,
+              "n": 10,
+              "weighted_n": 10.0,
+              "mean_probability": 0.8872843719808262,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 14,
+              "lower": 0.9333333333333333,
+              "upper": 1.0,
+              "n": 2548,
+              "weighted_n": 2548.0,
+              "mean_probability": 0.998173059480098,
+              "observed_positive_rate": 1.0
+            }
+          ],
+          "at_threshold": {
+            "0.5": {
+              "precision": 0.9996107434799533,
+              "recall": 0.9984447900466563,
+              "tp": 2568,
+              "fp": 1
+            },
+            "0.85": {
+              "precision": 1.0,
+              "recall": 0.994556765163297,
+              "tp": 2558,
+              "fp": 0
+            },
+            "0.9": {
+              "precision": 1.0,
+              "recall": 0.9918351477449455,
+              "tp": 2551,
+              "fp": 0
+            }
+          }
+        },
+        "one_to_many": {
+          "n": 21963,
+          "positives": 142,
+          "negatives": 21821,
+          "training_positives": 443,
+          "roc_auc": 0.9994058572598693,
+          "pr_auc": 0.9455609134664767,
+          "ece_15_bins": 0.0008087558310611356,
+          "reliability_15_bins": [
+            {
+              "bin": 0,
+              "lower": 0.0,
+              "upper": 0.06666666666666667,
+              "n": 21716,
+              "weighted_n": 21716.0,
+              "mean_probability": 0.0004283668095944319,
+              "observed_positive_rate": 0.00023024498065942161
+            },
+            {
+              "bin": 1,
+              "lower": 0.06666666666666667,
+              "upper": 0.13333333333333333,
+              "n": 52,
+              "weighted_n": 52.0,
+              "mean_probability": 0.09863982136955454,
+              "observed_positive_rate": 0.038461538461538464
+            },
+            {
+              "bin": 2,
+              "lower": 0.13333333333333333,
+              "upper": 0.2,
+              "n": 26,
+              "weighted_n": 26.0,
+              "mean_probability": 0.1603519651583352,
+              "observed_positive_rate": 0.19230769230769232
+            },
+            {
+              "bin": 3,
+              "lower": 0.2,
+              "upper": 0.26666666666666666,
+              "n": 13,
+              "weighted_n": 13.0,
+              "mean_probability": 0.23293287272733693,
+              "observed_positive_rate": 0.23076923076923078
+            },
+            {
+              "bin": 4,
+              "lower": 0.26666666666666666,
+              "upper": 0.3333333333333333,
+              "n": 13,
+              "weighted_n": 13.0,
+              "mean_probability": 0.3100095984415911,
+              "observed_positive_rate": 0.3076923076923077
+            },
+            {
+              "bin": 5,
+              "lower": 0.3333333333333333,
+              "upper": 0.4,
+              "n": 6,
+              "weighted_n": 6.0,
+              "mean_probability": 0.3593056073364498,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 6,
+              "lower": 0.4,
+              "upper": 0.4666666666666667,
+              "n": 8,
+              "weighted_n": 8.0,
+              "mean_probability": 0.4281077830258686,
+              "observed_positive_rate": 0.625
+            },
+            {
+              "bin": 7,
+              "lower": 0.4666666666666667,
+              "upper": 0.5333333333333333,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.48428426837817445,
+              "observed_positive_rate": 0.5
+            },
+            {
+              "bin": 8,
+              "lower": 0.5333333333333333,
+              "upper": 0.6,
+              "n": 7,
+              "weighted_n": 7.0,
+              "mean_probability": 0.5612193530697426,
+              "observed_positive_rate": 0.7142857142857143
+            },
+            {
+              "bin": 9,
+              "lower": 0.6,
+              "upper": 0.6666666666666666,
+              "n": 8,
+              "weighted_n": 8.0,
+              "mean_probability": 0.6338491261868675,
+              "observed_positive_rate": 0.75
+            },
+            {
+              "bin": 10,
+              "lower": 0.6666666666666666,
+              "upper": 0.7333333333333333,
+              "n": 7,
+              "weighted_n": 7.0,
+              "mean_probability": 0.6929453683854563,
+              "observed_positive_rate": 0.5714285714285714
+            },
+            {
+              "bin": 11,
+              "lower": 0.7333333333333333,
+              "upper": 0.8,
+              "n": 3,
+              "weighted_n": 3.0,
+              "mean_probability": 0.78541119568358,
+              "observed_positive_rate": 0.6666666666666666
+            },
+            {
+              "bin": 12,
+              "lower": 0.8,
+              "upper": 0.8666666666666667,
+              "n": 9,
+              "weighted_n": 9.0,
+              "mean_probability": 0.8459515983782533,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 13,
+              "lower": 0.8666666666666667,
+              "upper": 0.9333333333333333,
+              "n": 14,
+              "weighted_n": 14.0,
+              "mean_probability": 0.912426792833019,
+              "observed_positive_rate": 0.9285714285714286
+            },
+            {
+              "bin": 14,
+              "lower": 0.9333333333333333,
+              "upper": 1.0,
+              "n": 77,
+              "weighted_n": 77.0,
+              "mean_probability": 0.9892454359461228,
+              "observed_positive_rate": 1.0
+            }
+          ],
+          "at_threshold": {
+            "0.5": {
+              "precision": 0.928,
+              "recall": 0.8169014084507042,
+              "tp": 116,
+              "fp": 9
+            },
+            "0.85": {
+              "precision": 0.9895833333333334,
+              "recall": 0.6690140845070423,
+              "tp": 95,
+              "fp": 1
+            },
+            "0.9": {
+              "precision": 1.0,
+              "recall": 0.6197183098591549,
+              "tp": 88,
+              "fp": 0
+            }
+          }
+        },
+        "many_to_one": {
+          "n": 18017,
+          "positives": 114,
+          "negatives": 17903,
+          "training_positives": 346,
+          "roc_auc": 0.9971429859349261,
+          "pr_auc": 0.8765245244740155,
+          "ece_15_bins": 0.0005874507883233321,
+          "reliability_15_bins": [
+            {
+              "bin": 0,
+              "lower": 0.0,
+              "upper": 0.06666666666666667,
+              "n": 17853,
+              "weighted_n": 17853.0,
+              "mean_probability": 0.0007993302263927279,
+              "observed_positive_rate": 0.0009522209152523386
+            },
+            {
+              "bin": 1,
+              "lower": 0.06666666666666667,
+              "upper": 0.13333333333333333,
+              "n": 37,
+              "weighted_n": 37.0,
+              "mean_probability": 0.09159834503716471,
+              "observed_positive_rate": 0.08108108108108109
+            },
+            {
+              "bin": 2,
+              "lower": 0.13333333333333333,
+              "upper": 0.2,
+              "n": 16,
+              "weighted_n": 16.0,
+              "mean_probability": 0.15932749152710193,
+              "observed_positive_rate": 0.125
+            },
+            {
+              "bin": 3,
+              "lower": 0.2,
+              "upper": 0.26666666666666666,
+              "n": 7,
+              "weighted_n": 7.0,
+              "mean_probability": 0.23200957599828223,
+              "observed_positive_rate": 0.14285714285714285
+            },
+            {
+              "bin": 4,
+              "lower": 0.26666666666666666,
+              "upper": 0.3333333333333333,
+              "n": 8,
+              "weighted_n": 8.0,
+              "mean_probability": 0.29561158042312724,
+              "observed_positive_rate": 0.25
+            },
+            {
+              "bin": 5,
+              "lower": 0.3333333333333333,
+              "upper": 0.4,
+              "n": 6,
+              "weighted_n": 6.0,
+              "mean_probability": 0.3727795995775123,
+              "observed_positive_rate": 0.5
+            },
+            {
+              "bin": 6,
+              "lower": 0.4,
+              "upper": 0.4666666666666667,
+              "n": 3,
+              "weighted_n": 3.0,
+              "mean_probability": 0.43829141122907206,
+              "observed_positive_rate": 0.6666666666666666
+            },
+            {
+              "bin": 7,
+              "lower": 0.4666666666666667,
+              "upper": 0.5333333333333333,
+              "n": 3,
+              "weighted_n": 3.0,
+              "mean_probability": 0.4855022988993742,
+              "observed_positive_rate": 0.6666666666666666
+            },
+            {
+              "bin": 8,
+              "lower": 0.5333333333333333,
+              "upper": 0.6,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.5421231020101832,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 9,
+              "lower": 0.6,
+              "upper": 0.6666666666666666,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.6562722022191649,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 10,
+              "lower": 0.6666666666666666,
+              "upper": 0.7333333333333333,
+              "n": 0,
+              "weighted_n": 0.0,
+              "mean_probability": null,
+              "observed_positive_rate": null
+            },
+            {
+              "bin": 11,
+              "lower": 0.7333333333333333,
+              "upper": 0.8,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.7586681602717887,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 12,
+              "lower": 0.8,
+              "upper": 0.8666666666666667,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.8397744635426252,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 13,
+              "lower": 0.8666666666666667,
+              "upper": 0.9333333333333333,
+              "n": 5,
+              "weighted_n": 5.0,
+              "mean_probability": 0.8943788795453431,
+              "observed_positive_rate": 0.6
+            },
+            {
+              "bin": 14,
+              "lower": 0.9333333333333333,
+              "upper": 1.0,
+              "n": 72,
+              "weighted_n": 72.0,
+              "mean_probability": 0.9928483032912477,
+              "observed_positive_rate": 1.0
+            }
+          ],
+          "at_threshold": {
+            "0.5": {
+              "precision": 0.9761904761904762,
+              "recall": 0.7192982456140351,
+              "tp": 82,
+              "fp": 2
+            },
+            "0.85": {
+              "precision": 0.974025974025974,
+              "recall": 0.6578947368421053,
+              "tp": 75,
+              "fp": 2
+            },
+            "0.9": {
+              "precision": 1.0,
+              "recall": 0.6491228070175439,
+              "tp": 74,
+              "fp": 0
+            }
+          }
+        }
+      }
+    },
+    "structural_enriched": {
+      "validation_n": 51531,
+      "source_records": 6084,
+      "positives": 2665,
+      "negatives": 48866,
+      "selected_thresholds": {
+        "low": 0.6032122696753837,
+        "high": 0.6032122696753837,
+        "fp": 26,
+        "fn": 114,
+        "review": 0,
+        "total_cost": 602,
+        "cost_per_1000_candidates": 11.682288331295725,
+        "auto_match_rate": 0.050008732607556616,
+        "review_rate": 0.0,
+        "auto_match_precision": 0.9899107489328677,
+        "cost_per_1000_source_records": 98.94806048652202
+      },
+      "selected_grid_count": 23,
+      "searched_pair_count": 276,
+      "cost_curve_at_selected_other_threshold": {
+        "vary_high": [
+          {
+            "high": 0.0,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 1.6175339646942773e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.1607010737879554e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.1617263707067145e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.2607298469485342e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.3208706119928278e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.3417770112911538e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.3938479549162953e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.4808439342152733e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 2.6678463641125585e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 3.4320702944754797e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 4.6690944472313484e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 5.313820748120804e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 6.043715739686079e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 7.177802386804396e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 8.942575275962164e-05,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.00011577195727362959,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.00018140911747087601,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.0004971132157699351,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.003356652404657363,
+            "invalid_below_selected_low": true
+          },
+          {
+            "high": 0.6032122696753837,
+            "fp": 26,
+            "fn": 114,
+            "review": 0,
+            "total_cost": 602,
+            "cost_per_1000_candidates": 11.682288331295725,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.0,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 98.94806048652202
+          },
+          {
+            "high": 0.9995991181304111,
+            "fp": 0,
+            "fn": 114,
+            "review": 2576,
+            "total_cost": 2918,
+            "cost_per_1000_candidates": 56.62610855601483,
+            "auto_match_rate": 1.940579457025868e-05,
+            "review_rate": 0.04998932681298636,
+            "auto_match_precision": 1.0,
+            "cost_per_1000_source_records": 479.61867192636424
+          },
+          {
+            "high": 1.0,
+            "fp": 0,
+            "fn": 114,
+            "review": 2577,
+            "total_cost": 2919,
+            "cost_per_1000_candidates": 56.64551435058508,
+            "auto_match_rate": 0.0,
+            "review_rate": 0.050008732607556616,
+            "auto_match_precision": 0.0,
+            "cost_per_1000_source_records": 479.78303747534517
+          }
+        ],
+        "vary_low": [
+          {
+            "low": 0.0,
+            "fp": 26,
+            "fn": 0,
+            "review": 48954,
+            "total_cost": 49214,
+            "cost_per_1000_candidates": 955.0367739807107,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.9499912673924433,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 8089.086127547666
+          },
+          {
+            "low": 1.6175339646942773e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 48954,
+            "total_cost": 49214,
+            "cost_per_1000_candidates": 955.0367739807107,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.9499912673924433,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 8089.086127547666
+          },
+          {
+            "low": 2.1607010737879554e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 47057,
+            "total_cost": 47317,
+            "cost_per_1000_candidates": 918.2239816809299,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.9131784750926627,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 7777.2846811308345
+          },
+          {
+            "low": 2.1617263707067145e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 43968,
+            "total_cost": 44228,
+            "cost_per_1000_candidates": 858.2794822534009,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.8532339756651336,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 7269.559500328731
+          },
+          {
+            "low": 2.2607298469485342e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 41277,
+            "total_cost": 41537,
+            "cost_per_1000_candidates": 806.0584890648348,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.8010129824765675,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 6827.251808021038
+          },
+          {
+            "low": 2.3208706119928278e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 38745,
+            "total_cost": 39005,
+            "cost_per_1000_candidates": 756.9230172129397,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.7518775106246726,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 6411.078238001315
+          },
+          {
+            "low": 2.3417770112911538e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 37729,
+            "total_cost": 37989,
+            "cost_per_1000_candidates": 737.2067299295569,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.7321612233412897,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 6244.082840236686
+          },
+          {
+            "low": 2.3938479549162953e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 33498,
+            "total_cost": 33758,
+            "cost_per_1000_candidates": 655.1008131027925,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.6500553065145253,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 5548.652202498356
+          },
+          {
+            "low": 2.4808439342152733e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 30939,
+            "total_cost": 31199,
+            "cost_per_1000_candidates": 605.4413847975005,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.6003958782092332,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 5128.040762656147
+          },
+          {
+            "low": 2.6678463641125585e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 28530,
+            "total_cost": 28790,
+            "cost_per_1000_candidates": 558.6928256777474,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.5536473190894802,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 4732.084155161078
+          },
+          {
+            "low": 3.4320702944754797e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 25768,
+            "total_cost": 26028,
+            "cost_per_1000_candidates": 505.09402107469293,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.5000485144864256,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 4278.10650887574
+          },
+          {
+            "low": 4.6690944472313484e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 23189,
+            "total_cost": 23449,
+            "cost_per_1000_candidates": 455.04647687799576,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.4500009702897285,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 3854.2077580539117
+          },
+          {
+            "low": 5.313820748120804e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 20617,
+            "total_cost": 20877,
+            "cost_per_1000_candidates": 405.13477324329045,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.4000892666550232,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 3431.4595660749505
+          },
+          {
+            "low": 6.043715739686079e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 18035,
+            "total_cost": 18295,
+            "cost_per_1000_candidates": 355.0290116628825,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.3499835050746153,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 3007.0677186061803
+          },
+          {
+            "low": 7.177802386804396e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 15463,
+            "total_cost": 15723,
+            "cost_per_1000_candidates": 305.1173080281772,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.30007180143990997,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 2584.319526627219
+          },
+          {
+            "low": 8.942575275962164e-05,
+            "fp": 26,
+            "fn": 0,
+            "review": 12884,
+            "total_cost": 13144,
+            "cost_per_1000_candidates": 255.06976383148006,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.2500242572432128,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 2160.4207758053913
+          },
+          {
+            "low": 0.00011577195727362959,
+            "fp": 26,
+            "fn": 0,
+            "review": 10306,
+            "total_cost": 10566,
+            "cost_per_1000_candidates": 205.0416254293532,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.19999611884108595,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 1736.6863905325445
+          },
+          {
+            "low": 0.00018140911747087601,
+            "fp": 26,
+            "fn": 0,
+            "review": 7730,
+            "total_cost": 7990,
+            "cost_per_1000_candidates": 155.05229861636684,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.15000679202809958,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 1313.2807363576594
+          },
+          {
+            "low": 0.0004971132157699351,
+            "fp": 26,
+            "fn": 0,
+            "review": 5153,
+            "total_cost": 5413,
+            "cost_per_1000_candidates": 105.04356600881023,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.09999805942054298,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 889.7107166337936
+          },
+          {
+            "low": 0.003356652404657363,
+            "fp": 26,
+            "fn": 2,
+            "review": 2577,
+            "total_cost": 2843,
+            "cost_per_1000_candidates": 55.17067396324543,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.050008732607556616,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 467.2912557527942
+          },
+          {
+            "low": 0.6032122696753837,
+            "fp": 26,
+            "fn": 114,
+            "review": 0,
+            "total_cost": 602,
+            "cost_per_1000_candidates": 11.682288331295725,
+            "auto_match_rate": 0.050008732607556616,
+            "review_rate": 0.0,
+            "auto_match_precision": 0.9899107489328677,
+            "cost_per_1000_source_records": 98.94806048652202
+          },
+          {
+            "low": 0.9995991181304111,
+            "invalid_above_selected_high": true
+          },
+          {
+            "low": 1.0,
+            "invalid_above_selected_high": true
+          }
+        ]
+      },
+      "fixed_threshold_costs": {
+        "high=0.6032122696753837,low=0.6032122696753837": {
+          "fp": 26,
+          "fn": 114,
+          "review": 0,
+          "total_cost": 602,
+          "cost_per_1000_candidates": 11.682288331295725,
+          "auto_match_rate": 0.050008732607556616,
+          "review_rate": 0.0,
+          "auto_match_precision": 0.9899107489328677,
+          "cost_per_1000_source_records": 98.94806048652202
+        },
+        "high=0.9,low=0.3333333333333333": {
+          "fp": 3,
+          "fn": 80,
+          "review": 172,
+          "total_cost": 442,
+          "cost_per_1000_candidates": 8.577361200054336,
+          "auto_match_rate": 0.048145776328811785,
+          "review_rate": 0.0033377966660844928,
+          "auto_match_precision": 0.9987908101571947,
+          "cost_per_1000_source_records": 72.64957264957265
+        },
+        "high=0.85,low=0.5": {
+          "fp": 5,
+          "fn": 103,
+          "review": 91,
+          "total_cost": 450,
+          "cost_per_1000_candidates": 8.732607556616406,
+          "auto_match_rate": 0.04872795016591954,
+          "review_rate": 0.00176592730589354,
+          "auto_match_precision": 0.9980087614496217,
+          "cost_per_1000_source_records": 73.96449704142012
+        }
+      },
+      "equal_minimum_cost_pairs": 1,
+      "minimum_cost_pair_ranges": {
+        "low": [
+          0.6032122696753837,
+          0.6032122696753837
+        ],
+        "high": [
+          0.6032122696753837,
+          0.6032122696753837
+        ]
+      },
+      "false_positive_rows_probability_above_0_50": [
+        {
+          "relationship_type": "one_to_one",
+          "probability": 0.7535762026504722,
+          "group_size": 1,
+          "ledger_ids": "LED-112057",
+          "settlement_ids": "STL-114175-0"
+        },
+        {
+          "relationship_type": "one_to_one",
+          "probability": 0.5611892714560934,
+          "group_size": 1,
+          "ledger_ids": "LED-112241",
+          "settlement_ids": "STL-114634-0"
+        },
+        {
+          "relationship_type": "one_to_one",
+          "probability": 0.7298881576102809,
+          "group_size": 1,
+          "ledger_ids": "LED-113396",
+          "settlement_ids": "STL-BATCH-113713-113767"
+        },
+        {
+          "relationship_type": "one_to_one",
+          "probability": 0.6213196050659363,
+          "group_size": 1,
+          "ledger_ids": "LED-114190",
+          "settlement_ids": "STL-112827-0"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.6162244798444135,
+          "group_size": 2,
+          "ledger_ids": "LED-113372|LED-114604",
+          "settlement_ids": "STL-BATCH-114604-114802-114817"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.9140041150875808,
+          "group_size": 3,
+          "ledger_ids": "LED-113853|LED-114617|LED-114883",
+          "settlement_ids": "STL-BATCH-113936-114084-114130"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.9895362232307899,
+          "group_size": 3,
+          "ledger_ids": "LED-112870|LED-114491|LED-114514",
+          "settlement_ids": "STL-BATCH-112610-112870"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.5500810584420504,
+          "group_size": 3,
+          "ledger_ids": "LED-112044|LED-112587|LED-113313",
+          "settlement_ids": "STL-112849-0"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.520221538445735,
+          "group_size": 2,
+          "ledger_ids": "LED-112791|LED-114646",
+          "settlement_ids": "STL-BATCH-112791-112920"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.522767455686169,
+          "group_size": 2,
+          "ledger_ids": "LED-113551|LED-114527",
+          "settlement_ids": "STL-BATCH-113434-113551"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.5223460347454801,
+          "group_size": 2,
+          "ledger_ids": "LED-113256|LED-113257",
+          "settlement_ids": "STL-BATCH-113257-113500"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.6010619568646968,
+          "group_size": 3,
+          "ledger_ids": "LED-112541|LED-113120|LED-114877",
+          "settlement_ids": "STL-BATCH-112541-112750"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.6138475928843867,
+          "group_size": 2,
+          "ledger_ids": "LED-112866|LED-113673",
+          "settlement_ids": "STL-BATCH-113565-113616-113673"
+        },
+        {
+          "relationship_type": "many_to_one",
+          "probability": 0.6124507838003779,
+          "group_size": 3,
+          "ledger_ids": "LED-114333|LED-114967|LED-114988",
+          "settlement_ids": "STL-BATCH-114931-114967-114988"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5296881324746197,
+          "group_size": 3,
+          "ledger_ids": "LED-114664",
+          "settlement_ids": "STL-114516-0|STL-114664-0|STL-114664-1"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6574734818149565,
+          "group_size": 3,
+          "ledger_ids": "LED-112012",
+          "settlement_ids": "STL-112012-1|STL-112012-2|STL-112536-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5255237939524633,
+          "group_size": 2,
+          "ledger_ids": "LED-113239",
+          "settlement_ids": "STL-113239-1|STL-113832-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6826871178181189,
+          "group_size": 2,
+          "ledger_ids": "LED-112240",
+          "settlement_ids": "STL-112240-1|STL-114308-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6503919926503804,
+          "group_size": 3,
+          "ledger_ids": "LED-114394",
+          "settlement_ids": "STL-114394-0|STL-114394-1|STL-114620-1"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6347410945157652,
+          "group_size": 2,
+          "ledger_ids": "LED-114916",
+          "settlement_ids": "STL-114894-0|STL-114916-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.8530780219205432,
+          "group_size": 2,
+          "ledger_ids": "LED-112902",
+          "settlement_ids": "STL-112152-0|STL-112902-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.7217701588880072,
+          "group_size": 3,
+          "ledger_ids": "LED-112902",
+          "settlement_ids": "STL-112152-0|STL-112902-0|STL-114985-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.739361437080809,
+          "group_size": 3,
+          "ledger_ids": "LED-112167",
+          "settlement_ids": "STL-112012-0|STL-112012-1|STL-112167-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6431386487425779,
+          "group_size": 3,
+          "ledger_ids": "LED-112197",
+          "settlement_ids": "STL-112197-2|STL-112786-0|STL-113426-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.7950469209249088,
+          "group_size": 2,
+          "ledger_ids": "LED-113241",
+          "settlement_ids": "STL-112406-0|STL-113241-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.613286020316847,
+          "group_size": 2,
+          "ledger_ids": "LED-112424",
+          "settlement_ids": "STL-112406-0|STL-112424-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6050372423910827,
+          "group_size": 3,
+          "ledger_ids": "LED-112517",
+          "settlement_ids": "STL-112517-0|STL-112517-2|STL-114306-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.7763919938538644,
+          "group_size": 3,
+          "ledger_ids": "LED-114595",
+          "settlement_ids": "STL-112596-0|STL-114595-0|STL-114595-1"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.8089667918148165,
+          "group_size": 2,
+          "ledger_ids": "LED-112597",
+          "settlement_ids": "STL-112597-1|STL-112995-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.7379785674300022,
+          "group_size": 3,
+          "ledger_ids": "LED-113929",
+          "settlement_ids": "STL-112361-1|STL-113929-0|STL-114140-1"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5808729133047735,
+          "group_size": 3,
+          "ledger_ids": "LED-113929",
+          "settlement_ids": "STL-112361-1|STL-113929-0|STL-113929-2"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.8870818668116001,
+          "group_size": 2,
+          "ledger_ids": "LED-113523",
+          "settlement_ids": "STL-112378-0|STL-113523-2"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5856288715763301,
+          "group_size": 3,
+          "ledger_ids": "LED-112876",
+          "settlement_ids": "STL-112203-0|STL-113306-0|STL-114913-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.582675881074428,
+          "group_size": 3,
+          "ledger_ids": "LED-114659",
+          "settlement_ids": "STL-113008-0|STL-114659-1|STL-114659-2"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.970715938633272,
+          "group_size": 3,
+          "ledger_ids": "LED-112942",
+          "settlement_ids": "STL-112942-1|STL-113604-0|STL-113827-2"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6013872969596845,
+          "group_size": 2,
+          "ledger_ids": "LED-113981",
+          "settlement_ids": "STL-113168-0|STL-113981-2"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6206931335480416,
+          "group_size": 2,
+          "ledger_ids": "LED-114362",
+          "settlement_ids": "STL-113413-0|STL-114362-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5610166811288705,
+          "group_size": 3,
+          "ledger_ids": "LED-114277",
+          "settlement_ids": "STL-113231-0|STL-114277-1|STL-114277-2"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.6642772878909182,
+          "group_size": 2,
+          "ledger_ids": "LED-114195",
+          "settlement_ids": "STL-112913-2|STL-114195-0"
+        },
+        {
+          "relationship_type": "one_to_many",
+          "probability": 0.5623741873019118,
+          "group_size": 3,
+          "ledger_ids": "LED-114954",
+          "settlement_ids": "STL-112628-0|STL-114586-0|STL-114954-2"
+        }
+      ],
+      "false_positive_count_above_0_50": 40,
+      "by_relationship_type": {
+        "one_to_one": {
+          "n": 5111,
+          "positives": 2194,
+          "negatives": 2917,
+          "training_positives": 7371,
+          "roc_auc": 0.9999948436678209,
+          "pr_auc": 0.9999931929600012,
+          "ece_15_bins": 0.0019215033306095924,
+          "reliability_15_bins": [
+            {
+              "bin": 0,
+              "lower": 0.0,
+              "upper": 0.06666666666666667,
+              "n": 2904,
+              "weighted_n": 2904.0,
+              "mean_probability": 0.0003488526166367309,
+              "observed_positive_rate": 0.0003443526170798898
+            },
+            {
+              "bin": 1,
+              "lower": 0.06666666666666667,
+              "upper": 0.13333333333333333,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.09306247350030582,
+              "observed_positive_rate": 0.25
+            },
+            {
+              "bin": 2,
+              "lower": 0.13333333333333333,
+              "upper": 0.2,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.15648462830343082,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 3,
+              "lower": 0.2,
+              "upper": 0.26666666666666666,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.21755220045106216,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 4,
+              "lower": 0.26666666666666666,
+              "upper": 0.3333333333333333,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.299263530890092,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 5,
+              "lower": 0.3333333333333333,
+              "upper": 0.4,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.3512743036369563,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 6,
+              "lower": 0.4,
+              "upper": 0.4666666666666667,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.4063355010561928,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 7,
+              "lower": 0.4666666666666667,
+              "upper": 0.5333333333333333,
+              "n": 0,
+              "weighted_n": 0.0,
+              "mean_probability": null,
+              "observed_positive_rate": null
+            },
+            {
+              "bin": 8,
+              "lower": 0.5333333333333333,
+              "upper": 0.6,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.5611892714560934,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 9,
+              "lower": 0.6,
+              "upper": 0.6666666666666666,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.6213196050659363,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 10,
+              "lower": 0.6666666666666666,
+              "upper": 0.7333333333333333,
+              "n": 1,
+              "weighted_n": 1.0,
+              "mean_probability": 0.7298881576102809,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 11,
+              "lower": 0.7333333333333333,
+              "upper": 0.8,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.7437328408302881,
+              "observed_positive_rate": 0.5
+            },
+            {
+              "bin": 12,
+              "lower": 0.8,
+              "upper": 0.8666666666666667,
+              "n": 0,
+              "weighted_n": 0.0,
+              "mean_probability": null,
+              "observed_positive_rate": null
+            },
+            {
+              "bin": 13,
+              "lower": 0.8666666666666667,
+              "upper": 0.9333333333333333,
+              "n": 11,
+              "weighted_n": 11.0,
+              "mean_probability": 0.9087854703510426,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 14,
+              "lower": 0.9333333333333333,
+              "upper": 1.0,
+              "n": 2180,
+              "weighted_n": 2180.0,
+              "mean_probability": 0.9982435610181544,
+              "observed_positive_rate": 1.0
+            }
+          ],
+          "at_threshold": {
+            "0.5": {
+              "precision": 0.9981785063752276,
+              "recall": 0.9990884229717412,
+              "tp": 2192,
+              "fp": 4
+            },
+            "0.85": {
+              "precision": 1.0,
+              "recall": 0.9986326344576116,
+              "tp": 2191,
+              "fp": 0
+            },
+            "0.9": {
+              "precision": 1.0,
+              "recall": 0.9968094804010939,
+              "tp": 2187,
+              "fp": 0
+            }
+          }
+        },
+        "one_to_many": {
+          "n": 26341,
+          "positives": 262,
+          "negatives": 26079,
+          "training_positives": 873,
+          "roc_auc": 0.9987129535067992,
+          "pr_auc": 0.9176978227732933,
+          "ece_15_bins": 0.0007022500350945921,
+          "reliability_15_bins": [
+            {
+              "bin": 0,
+              "lower": 0.0,
+              "upper": 0.06666666666666667,
+              "n": 25871,
+              "weighted_n": 25871.0,
+              "mean_probability": 0.0005622999651939343,
+              "observed_positive_rate": 0.0005024931390359862
+            },
+            {
+              "bin": 1,
+              "lower": 0.06666666666666667,
+              "upper": 0.13333333333333333,
+              "n": 92,
+              "weighted_n": 92.0,
+              "mean_probability": 0.09475274774503796,
+              "observed_positive_rate": 0.08695652173913043
+            },
+            {
+              "bin": 2,
+              "lower": 0.13333333333333333,
+              "upper": 0.2,
+              "n": 47,
+              "weighted_n": 47.0,
+              "mean_probability": 0.15882272626426855,
+              "observed_positive_rate": 0.0851063829787234
+            },
+            {
+              "bin": 3,
+              "lower": 0.2,
+              "upper": 0.26666666666666666,
+              "n": 36,
+              "weighted_n": 36.0,
+              "mean_probability": 0.23257981680313844,
+              "observed_positive_rate": 0.2222222222222222
+            },
+            {
+              "bin": 4,
+              "lower": 0.26666666666666666,
+              "upper": 0.3333333333333333,
+              "n": 28,
+              "weighted_n": 28.0,
+              "mean_probability": 0.30161730383233404,
+              "observed_positive_rate": 0.32142857142857145
+            },
+            {
+              "bin": 5,
+              "lower": 0.3333333333333333,
+              "upper": 0.4,
+              "n": 19,
+              "weighted_n": 19.0,
+              "mean_probability": 0.3700947153969905,
+              "observed_positive_rate": 0.42105263157894735
+            },
+            {
+              "bin": 6,
+              "lower": 0.4,
+              "upper": 0.4666666666666667,
+              "n": 12,
+              "weighted_n": 12.0,
+              "mean_probability": 0.42390414137988947,
+              "observed_positive_rate": 0.6666666666666666
+            },
+            {
+              "bin": 7,
+              "lower": 0.4666666666666667,
+              "upper": 0.5333333333333333,
+              "n": 16,
+              "weighted_n": 16.0,
+              "mean_probability": 0.49739508419493994,
+              "observed_positive_rate": 0.5
+            },
+            {
+              "bin": 8,
+              "lower": 0.5333333333333333,
+              "upper": 0.6,
+              "n": 8,
+              "weighted_n": 8.0,
+              "mean_probability": 0.5705085193976704,
+              "observed_positive_rate": 0.375
+            },
+            {
+              "bin": 9,
+              "lower": 0.6,
+              "upper": 0.6666666666666666,
+              "n": 19,
+              "weighted_n": 19.0,
+              "mean_probability": 0.6315910130401106,
+              "observed_positive_rate": 0.5263157894736842
+            },
+            {
+              "bin": 10,
+              "lower": 0.6666666666666666,
+              "upper": 0.7333333333333333,
+              "n": 12,
+              "weighted_n": 12.0,
+              "mean_probability": 0.702570491890595,
+              "observed_positive_rate": 0.8333333333333334
+            },
+            {
+              "bin": 11,
+              "lower": 0.7333333333333333,
+              "upper": 0.8,
+              "n": 15,
+              "weighted_n": 15.0,
+              "mean_probability": 0.7631354076914926,
+              "observed_positive_rate": 0.7333333333333333
+            },
+            {
+              "bin": 12,
+              "lower": 0.8,
+              "upper": 0.8666666666666667,
+              "n": 12,
+              "weighted_n": 12.0,
+              "mean_probability": 0.8402778363295315,
+              "observed_positive_rate": 0.8333333333333334
+            },
+            {
+              "bin": 13,
+              "lower": 0.8666666666666667,
+              "upper": 0.9333333333333333,
+              "n": 30,
+              "weighted_n": 30.0,
+              "mean_probability": 0.8999670460299816,
+              "observed_positive_rate": 0.9666666666666667
+            },
+            {
+              "bin": 14,
+              "lower": 0.9333333333333333,
+              "upper": 1.0,
+              "n": 124,
+              "weighted_n": 124.0,
+              "mean_probability": 0.9898922474527458,
+              "observed_positive_rate": 0.9919354838709677
+            }
+          ],
+          "at_threshold": {
+            "0.5": {
+              "precision": 0.8849557522123894,
+              "recall": 0.7633587786259542,
+              "tp": 200,
+              "fp": 26
+            },
+            "0.85": {
+              "precision": 0.98125,
+              "recall": 0.5992366412213741,
+              "tp": 157,
+              "fp": 3
+            },
+            "0.9": {
+              "precision": 0.9927536231884058,
+              "recall": 0.5229007633587787,
+              "tp": 137,
+              "fp": 1
+            }
+          }
+        },
+        "many_to_one": {
+          "n": 20079,
+          "positives": 209,
+          "negatives": 19870,
+          "training_positives": 679,
+          "roc_auc": 0.9966732324703876,
+          "pr_auc": 0.9101786366773682,
+          "ece_15_bins": 0.0007656935783985215,
+          "reliability_15_bins": [
+            {
+              "bin": 0,
+              "lower": 0.0,
+              "upper": 0.06666666666666667,
+              "n": 19752,
+              "weighted_n": 19752.0,
+              "mean_probability": 0.0012615825032247705,
+              "observed_positive_rate": 0.0011138112596192791
+            },
+            {
+              "bin": 1,
+              "lower": 0.06666666666666667,
+              "upper": 0.13333333333333333,
+              "n": 99,
+              "weighted_n": 99.0,
+              "mean_probability": 0.0973182557452567,
+              "observed_positive_rate": 0.09090909090909091
+            },
+            {
+              "bin": 2,
+              "lower": 0.13333333333333333,
+              "upper": 0.2,
+              "n": 24,
+              "weighted_n": 24.0,
+              "mean_probability": 0.1558661918053705,
+              "observed_positive_rate": 0.125
+            },
+            {
+              "bin": 3,
+              "lower": 0.2,
+              "upper": 0.26666666666666666,
+              "n": 8,
+              "weighted_n": 8.0,
+              "mean_probability": 0.23380786846205243,
+              "observed_positive_rate": 0.125
+            },
+            {
+              "bin": 4,
+              "lower": 0.26666666666666666,
+              "upper": 0.3333333333333333,
+              "n": 8,
+              "weighted_n": 8.0,
+              "mean_probability": 0.31156855351920265,
+              "observed_positive_rate": 0.125
+            },
+            {
+              "bin": 5,
+              "lower": 0.3333333333333333,
+              "upper": 0.4,
+              "n": 3,
+              "weighted_n": 3.0,
+              "mean_probability": 0.345828844763641,
+              "observed_positive_rate": 0.6666666666666666
+            },
+            {
+              "bin": 6,
+              "lower": 0.4,
+              "upper": 0.4666666666666667,
+              "n": 5,
+              "weighted_n": 5.0,
+              "mean_probability": 0.4157325230918838,
+              "observed_positive_rate": 0.2
+            },
+            {
+              "bin": 7,
+              "lower": 0.4666666666666667,
+              "upper": 0.5333333333333333,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.5193161976662116,
+              "observed_positive_rate": 0.25
+            },
+            {
+              "bin": 8,
+              "lower": 0.5333333333333333,
+              "upper": 0.6,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.5639890981493033,
+              "observed_positive_rate": 0.75
+            },
+            {
+              "bin": 9,
+              "lower": 0.6,
+              "upper": 0.6666666666666666,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.6108962033484687,
+              "observed_positive_rate": 0.0
+            },
+            {
+              "bin": 10,
+              "lower": 0.6666666666666666,
+              "upper": 0.7333333333333333,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.7220799353289997,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 11,
+              "lower": 0.7333333333333333,
+              "upper": 0.8,
+              "n": 4,
+              "weighted_n": 4.0,
+              "mean_probability": 0.7603430942467815,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 12,
+              "lower": 0.8,
+              "upper": 0.8666666666666667,
+              "n": 2,
+              "weighted_n": 2.0,
+              "mean_probability": 0.8193910045252977,
+              "observed_positive_rate": 1.0
+            },
+            {
+              "bin": 13,
+              "lower": 0.8666666666666667,
+              "upper": 0.9333333333333333,
+              "n": 7,
+              "weighted_n": 7.0,
+              "mean_probability": 0.8982655120552973,
+              "observed_positive_rate": 0.8571428571428571
+            },
+            {
+              "bin": 14,
+              "lower": 0.9333333333333333,
+              "upper": 1.0,
+              "n": 153,
+              "weighted_n": 153.0,
+              "mean_probability": 0.9950827636515526,
+              "observed_positive_rate": 0.9934640522875817
+            }
+          ],
+          "at_threshold": {
+            "0.5": {
+              "precision": 0.9444444444444444,
+              "recall": 0.8133971291866029,
+              "tp": 170,
+              "fp": 10
+            },
+            "0.85": {
+              "precision": 0.9875,
+              "recall": 0.7559808612440191,
+              "tp": 158,
+              "fp": 2
+            },
+            "0.9": {
+              "precision": 0.9871794871794872,
+              "recall": 0.7368421052631579,
+              "tp": 154,
+              "fp": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

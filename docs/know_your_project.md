@@ -1,8 +1,15 @@
 # Know Your Project — ReconGuard, from the ground up
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 This document explains ReconGuard assuming no prior background, using
 the actual implementation as the example throughout rather than
 generic textbook definitions.
+
+> Current model behavior uses the versioned A2 artifact and policy in
+> `configs/model_artifact.json` and `configs/threshold_policy.json`. Any
+> Phase 4 threshold/calibration references below describe historical v1.
 
 ### 1. What is financial reconciliation?
 
@@ -152,7 +159,8 @@ Two things, kept structurally separate from the model:
 - The **risk-flag layer** (`compute_risk_flags()` in
   `backend/app/workflow/risk.py`) returns only a `list[str]` of known
   caveats (e.g. `KNOWN_LOW_GENERALIZATION` for one-to-many candidates,
-  `HIGH_COMPETITION` when ≥5 plausible candidates compete) — it has no
+  `HIGH_COMPETITION` when competition reaches the active artifact's
+  TRAIN-derived 95th-percentile threshold) — it has no
   code path to alter a probability or decision label. A flagged
   `HIGH_CONFIDENCE_MATCH` is still a `HIGH_CONFIDENCE_MATCH`; the flag
   is information for a human, not a silent second decision.

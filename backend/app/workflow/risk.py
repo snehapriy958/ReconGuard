@@ -13,22 +13,35 @@ Every threshold here is a stated project assumption, not a tuned model
 parameter — see docs/risk_policy.md for the reasoning behind each one.
 """
 
-# Empirically grounded in Phase 4's held-out test results — not guessed.
-KNOWN_LOW_GENERALIZATION_TYPES = {
-    "one_to_many": "held-out test recall was 66.7% (2 of 6 true matches missed) for this relationship type",
-}
-INSUFFICIENT_VALIDATION_TYPES = {
-    "many_to_one": "validation set had ZERO positive examples of this type — thresholds were never "
-                   "genuinely exercised against it during tuning",
-}
-
-HIGH_COMPETITION_THRESHOLD = 5  # competing_candidate_count >= this is flagged; chosen because the
-                                 # median competing_candidate_count in the labeled dataset is well
-                                 # below this and the Phase 3 false-negative case had 10
 WEAK_REFERENCE_SIMILARITY_THRESHOLD = 0.3
 
 
-def compute_risk_flags(feature_row: dict, relationship_type: str) -> list[str]:
+def _active_competition_threshold(value: float | None) -> float:
+    if value is not None:
+        return float(value)
+    # Lazy import avoids a module cycle: pipeline imports this risk module,
+    # while direct callers still resolve the active artifact's metadata.
+    from backend.app.pipeline import get_high_competition_threshold
+    return get_high_competition_threshold()
+
+
+def _current_structural_recall(relationship_type: str) -> tuple[float, list[float]] | None:
+    """Load the current A2 per-type recall and wider CI from generated results."""
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[3] / "reports/benchmarks/baselines.json"
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        row = report["datasets"]["realistic"]["systems"]["chosen_a2"]["by_relationship_type"][relationship_type]
+        return float(row["recall"]), list(row["ci95"]["recall"]["headline_wider"])
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+
+
+def compute_risk_flags(feature_row: dict, relationship_type: str,
+                       high_competition_threshold: float | None = None) -> list[str]:
+    high_competition_threshold = _active_competition_threshold(high_competition_threshold)
     flags = []
 
     if relationship_type != "one_to_one":
@@ -38,10 +51,9 @@ def compute_risk_flags(feature_row: dict, relationship_type: str) -> list[str]:
         flags.append("KNOWN_LOW_GENERALIZATION")
     if relationship_type == "many_to_one":
         flags.append("MANY_TO_ONE_RELATIONSHIP")
-        flags.append("INSUFFICIENT_VALIDATION_SAMPLE")
 
     competing = feature_row.get("competing_candidate_count", 0)
-    if competing >= HIGH_COMPETITION_THRESHOLD:
+    if competing >= high_competition_threshold:
         flags.append("HIGH_COMPETITION")
 
     ref_exact = feature_row.get("reference_exact_match", 0)
@@ -60,25 +72,26 @@ def compute_risk_flags(feature_row: dict, relationship_type: str) -> list[str]:
     return flags
 
 
-def risk_explanation(flag: str, relationship_type: str) -> str:
+def risk_explanation(flag: str, relationship_type: str,
+                     high_competition_threshold: float | None = None) -> str:
+    high_competition_threshold = _active_competition_threshold(high_competition_threshold)
     """Human-readable operational note for a given flag — used in the
     confidence-card payload and exception reasoning, never fabricated per
     candidate (same fixed explanation for a given flag, by design: these are
     known, measured, structural facts, not per-case guesses).
     """
+    # This explanation reads the generated benchmark JSON. Resolve it only
+    # when requested; eagerly building the full mapping made every candidate
+    # pay for a disk read even when its flag was unrelated.
+    if flag == "KNOWN_LOW_GENERALIZATION":
+        return _known_low_generalization_explanation(relationship_type)
+
     explanations = {
         "STRUCTURAL_MATCH": "This is a structural (multi-record) reconciliation, not a simple one-to-one match.",
         "ONE_TO_MANY_RELATIONSHIP": "One ledger record reconciles against multiple settlement records.",
         "MANY_TO_ONE_RELATIONSHIP": "Multiple ledger records reconcile against one settlement record.",
-        "KNOWN_LOW_GENERALIZATION": (
-            f"Held-out evaluation showed lower recall ({KNOWN_LOW_GENERALIZATION_TYPES.get(relationship_type, 'this type')}) "
-            f"for this relationship type. Human verification may be preferred for risk-sensitive workflows."
-        ),
-        "INSUFFICIENT_VALIDATION_SAMPLE": (
-            f"{INSUFFICIENT_VALIDATION_TYPES.get(relationship_type, 'This relationship type')} — "
-            f"treat this decision's reliability with more caution than the model's raw confidence alone suggests."
-        ),
-        "HIGH_COMPETITION": "This record has several plausible alternative matches, which can make the top candidate less certain than its score alone implies.",
+        "HIGH_COMPETITION": (f"This record has at least {high_competition_threshold:g} competing candidates "
+                             "(the threshold is fitted at the 95th percentile of the TRAIN batch)."),
         "WEAK_REFERENCE_EVIDENCE": "No exact or partial reference-ID match was found; the decision relies on amount, date, and vendor evidence alone.",
         "MISSING_REFERENCE": "Reference ID is absent on at least one side, removing a normally strong source of evidence.",
         "HIGH_STRUCTURAL_AMBIGUITY": "This candidate has competing structural interpretations (could plausibly be part of a split or batch), adding ambiguity beyond a simple one-to-one comparison.",
@@ -86,9 +99,18 @@ def risk_explanation(flag: str, relationship_type: str) -> str:
     return explanations.get(flag, flag)
 
 
+def _known_low_generalization_explanation(relationship_type: str) -> str:
+    result = _current_structural_recall(relationship_type)
+    if result is None:
+        return "Current generated per-type recall evidence is unavailable; inspect reports/benchmarks/baselines.json."
+    recall, ci = result
+    return (f"Current realistic A2 evaluation recall for {relationship_type} is {recall:.1%} "
+            f"(wider 95% CI {ci[0]:.1%}–{ci[1]:.1%}; reports/benchmarks/baselines.json). "
+            "Human verification may be preferred for risk-sensitive workflows.")
+
+
 EXCEPTION_CATEGORIES = {
     "NO_CANDIDATE_FOUND": lambda f: f.get("candidate_count_for_ledger", 0) == 0 and f.get("candidate_count_for_settlement", 0) == 0,
-    "HIGH_COMPETITION": lambda f: f.get("competing_candidate_count", 0) >= HIGH_COMPETITION_THRESHOLD,
     "STRUCTURAL_AMBIGUITY": lambda f: f.get("is_potential_one_to_many") and f.get("is_potential_many_to_one"),
     "INSUFFICIENT_EVIDENCE": lambda f: (not f.get("reference_exact_match") and not f.get("reference_substring_overlap")
                                           and f.get("reference_similarity", 0) < WEAK_REFERENCE_SIMILARITY_THRESHOLD
@@ -97,13 +119,16 @@ EXCEPTION_CATEGORIES = {
 }
 
 
-def classify_exception(feature_row: dict) -> str:
+def classify_exception(feature_row: dict,
+                       high_competition_threshold: float | None = None) -> str:
+    high_competition_threshold = _active_competition_threshold(high_competition_threshold)
     """Evaluated in a fixed, documented priority order — first matching
     category wins, not whichever happens to be checked last. Falls back to
     LOW_MATCH_CONFIDENCE, which is itself a real, measurable statement (the
     calibrated probability was below the low threshold), not a vague catch-all.
     """
     for category in ["NO_CANDIDATE_FOUND", "STRUCTURAL_AMBIGUITY", "HIGH_COMPETITION", "INSUFFICIENT_EVIDENCE"]:
-        if EXCEPTION_CATEGORIES[category](feature_row):
+        if (feature_row.get("competing_candidate_count", 0) >= high_competition_threshold
+                if category == "HIGH_COMPETITION" else EXCEPTION_CATEGORIES[category](feature_row)):
             return category
     return "LOW_MATCH_CONFIDENCE"

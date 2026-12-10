@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "n_transactions": 20000,
+  "records_per_day": 3,
+  "share_search_step": 0.01,
+  "requirement": "at least 300 blocked ground-truth positive candidate groups in test for both structural types",
+  "timeout_seconds_per_share": 180,
+  "results": [
+    {
+      "structural_share": 0.23,
+      "generation_seconds": 0.667121,
+      "blocking_seconds": 35.237102,
+      "v1_candidates": 35568,
+      "v2_candidates": 298381,
+      "ground_truth_test_positive_groups": {
+        "one_to_many": 401,
+        "many_to_one": 307
+      },
+      "blocked_test_positive_groups": {
+        "one_to_many": 399,
+        "many_to_one": 297
+      },
+      "meets_300_candidate_positives_each_structural_type": false
+    },
+    {
+      "structural_share": 0.24,
+      "generation_seconds": 0.766833,
+      "blocking_seconds": 35.677068,
+      "v1_candidates": 35529,
+      "v2_candidates": 304746,
+      "ground_truth_test_positive_groups": {
+        "one_to_many": 417,
+        "many_to_one": 326
+      },
+      "blocked_test_positive_groups": {
+        "one_to_many": 416,
+        "many_to_one": 318
+      },
+      "meets_300_candidate_positives_each_structural_type": true
+    }
+  ],
+  "selected_structural_share": 0.24
+}

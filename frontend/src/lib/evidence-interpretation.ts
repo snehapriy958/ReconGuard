@@ -98,10 +98,6 @@ export function interpretReference(
 }
 
 // ---------------- Structural ambiguity ----------------
-// HIGH_COMPETITION_THRESHOLD = 5 is the exact constant from
-// backend/app/workflow/risk.py — same reasoning as above.
-const HIGH_COMPETITION_THRESHOLD = 5;
-
 export function interpretCompetition(competingCandidateCount: number): {
   strength: EvidenceStrength;
   label: string;
@@ -109,8 +105,5 @@ export function interpretCompetition(competingCandidateCount: number): {
   if (competingCandidateCount === 0) {
     return { strength: "strong", label: "No competing candidates were found." };
   }
-  if (competingCandidateCount < HIGH_COMPETITION_THRESHOLD) {
-    return { strength: "moderate", label: "A small number of competing candidates exist." };
-  }
-  return { strength: "weak", label: "Multiple competing candidates increase ambiguity." };
+  return { strength: "moderate", label: "Competing candidates exist; the operational risk flag uses a TRAIN-derived percentile threshold." };
 }

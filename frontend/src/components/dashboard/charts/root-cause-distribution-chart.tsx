@@ -45,7 +45,7 @@ export function RootCauseDistributionChart({ exceptions }: { exceptions: Excepti
           <BarChart data={data} layout="vertical" margin={{ left: 16, right: 16 }}>
             <XAxis type="number" allowDecimals={false} />
             <YAxis type="category" dataKey="cause" width={150} tick={{ fontSize: 11 }} />
-            <Tooltip formatter={(v: number) => [`${v}`, "exceptions"]} />
+            <Tooltip formatter={(v) => [String(v ?? 0), "exceptions"]} />
             <Bar dataKey="count" fill="#ef4444" radius={[0, 4, 4, 0]} />
           </BarChart>
         </ResponsiveContainer>

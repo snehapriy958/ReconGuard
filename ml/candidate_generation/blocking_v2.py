@@ -1,158 +1,193 @@
-"""
-ReconLens — candidate generation, V2 (structural).
+"""Indexed structural candidate generation, equivalent to the V2 reference.
 
-V1 (blocking_v1.py) only ever compares ONE ledger record against ONE
-settlement record, so it cannot represent "ledger A + ledger B -> settlement
-X" or "ledger A -> settlement X + settlement Y" — confirmed by
-scripts/diagnose_missed_candidates.py to be the entire cause of the 80.3%
-V1 recall gap (100% one-to-one recall, 0% on both structural types).
-
-V2 adds a SEPARATE, ADDITIONAL candidate-generation pass for exactly those
-two relationship shapes. It does not replace V1 — the two candidate sets are
-unioned. V1 stays untouched (see blocking_v1.py's frozen-baseline docstring).
-
-Design constraint from the spec: bounded combinations only, no unrestricted
-combinatorial search. Group size and amount tolerance are both configurable
-and both documented below rather than tuned silently until recall looked good.
+The preserved, pre-indexed implementation lives in
+``blocking_v2_reference.py``. This implementation indexes candidate pairs by
+sum inside each distinct date window, then uses binary range lookups for
+two-member groups and meet-in-the-middle range joins for three-member groups.
+It intentionally has no vendor-name prefilter.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from itertools import combinations
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
+from typing import NamedTuple
 
 import pandas as pd
 
-from ml.features.normalize import normalize_vendor
+from ml.candidate_generation.blocking_v2_reference import (
+    ABSOLUTE_TOLERANCE_FLOOR,
+    DATE_WINDOW_DAYS,
+    MAX_GROUP_SIZE,
+    RELATIVE_TOLERANCE,
+    StructuralCandidate,
+    _within_tolerance,
+)
 
-MAX_GROUP_SIZE = 3          # bounded per spec section 9; matches the generator's own max batch/split size
-DATE_WINDOW_DAYS = 4        # Phase 1's batch generator now clusters group members within
-                            # MAX_BATCH_DATE_SPAN_DAYS=3 of each other (fixed after a real bug — see
-                            # docs/architecture.md Phase 3 notes). 4 days gives a 1-day margin over
-                            # that guarantee without the wide window this used to need to compensate
-                            # for the old, unrealistic date spread.
-RELATIVE_TOLERANCE = 0.025  # matches the generator's known fee-deduction ceiling (0.5%-2.5%) exactly,
-                            # rather than padding past it. Measured on this dataset: 0.03/₹10 and
-                            # 0.025/₹7 both hit 100% structural recall, but 0.025/₹7 does it with ~16%
-                            # fewer candidates (9,838 vs 11,762) — see
-                            # scripts/compare_blocking_v1_v2.py sweep results in docs/architecture.md.
-                            # Tightening further (0.02/₹5 or below) starts losing many-to-one recall
-                            # (12/14, 10/14), which is why this is the floor, not an arbitrary middle value.
-ABSOLUTE_TOLERANCE_FLOOR = 7.0
-
-# DESIGN NOTE — vendor pre-filtering was tried and dropped:
-# An earlier version of this module bucketed candidates by exact-normalized-vendor
-# match before searching amount combinations. Measured recall was only 27.8%
-# (one-to-many) and 15.4% (many-to-one) against the >95% target. Diagnosis
-# (scripts/compare_blocking_v1_v2.py output + direct inspection) showed why:
-# vendor corruption is applied INDEPENDENTLY per record (see generate.py), so
-# members of the SAME true group can normalize to different strings entirely
-# — e.g. one true many-to-one group had settlement vendor "ADANIENT" against
-# ledger vendors "Adani Enterprises" / "Adani Enteprrises" / "Adani Enterprises"
-# — none of which match the settlement's normalized form. A group is only as
-# strong as its weakest corrupted member, so requiring ALL members to agree
-# on normalized vendor was rejecting genuine groups whenever even one member
-# corrupted to a divergent abbreviation. Fix: drop the vendor gate entirely
-# for structural search; amount-sum + date window are the features that
-# actually constrain this problem (an exact rupee-level sum match within a
-# tight date window is already a strong filter on its own), and vendor
-# similarity is left as a per-candidate FEATURE for the classifier to weigh,
-# not a pre-filter that can silently kill a true candidate.
+CANDIDATES_PER_RECORD_WARNING = 1000
 
 
-@dataclass
-class StructuralCandidate:
-    ledger_ids: tuple
-    settlement_ids: tuple
-    relationship_type_candidate: str  # "many_to_one" or "one_to_many"
-    group_size: int
-    combined_ledger_amount: float
-    combined_settlement_amount: float
-    group_amount_difference: float
-    group_relative_amount_difference: float
+class _Record(NamedTuple):
+    day: int
+    amount: float
+    public_id: str
 
 
-def _within_tolerance(a: float, b: float) -> bool:
-    tol = max(abs(a) * RELATIVE_TOLERANCE, ABSOLUTE_TOLERANCE_FLOOR)
-    return abs(a - b) <= tol
+def _records_by_day(df: pd.DataFrame, id_column: str) -> dict[int, list[_Record]]:
+    dates = pd.to_datetime(df["txn_date"], errors="raise")
+    buckets: dict[int, list[_Record]] = defaultdict(list)
+    for date, amount, public_id in zip(dates, df["amount"], df[id_column]):
+        buckets[date.toordinal()].append(_Record(date.toordinal(), float(amount), str(public_id)))
+    return buckets
 
 
-def _vendor_bucket_key(vendor_raw: str) -> str:
-    # No longer used as a pre-filter gate (see design note above) — kept as a
-    # small utility in case a future phase wants a soft vendor-similarity
-    # feature on structural candidates without re-deriving normalization.
-    return normalize_vendor(vendor_raw)
+def _target_records(df: pd.DataFrame, id_column: str) -> dict[int, list[tuple[float, str]]]:
+    dates = pd.to_datetime(df["txn_date"], errors="raise")
+    grouped: dict[int, list[tuple[float, str]]] = defaultdict(list)
+    for date, amount, public_id in zip(dates, df["amount"], df[id_column]):
+        grouped[date.toordinal()].append((float(amount), str(public_id)))
+    return grouped
+
+
+def _sum_bounds(target: float) -> tuple[float, float]:
+    """Broad interval containing every sum accepted by reference tolerance."""
+    r = RELATIVE_TOLERANCE
+    f = ABSOLUTE_TOLERANCE_FLOOR
+    return min(target - f, target / (1.0 + r)), max(target + f, target / (1.0 - r))
+
+
+def _pair_sum_index(rows: list[_Record]) -> tuple[list[float], list[tuple[int, int]]]:
+    values = [(rows[i].amount + rows[j].amount, i, j)
+              for i in range(len(rows) - 1) for j in range(i + 1, len(rows))]
+    values.sort(key=lambda x: (x[0], x[1], x[2]))
+    return [x[0] for x in values], [(x[1], x[2]) for x in values]
+
+
+def _within_date_window(source: dict[int, list[_Record]], day: int, direction: str) -> list[_Record]:
+    if direction == "before":
+        days = range(day - DATE_WINDOW_DAYS, day + 1)
+    else:
+        days = range(day, day + DATE_WINDOW_DAYS + 1)
+    rows = [record for d in days for record in source.get(d, ())]
+    rows.sort(key=lambda r: (r.amount, r.public_id))
+    return rows
+
+
+def _candidate(rows: list[_Record], indexes: tuple[int, ...], single_id: str,
+               target_amount: float, relationship: str) -> StructuralCandidate:
+    chosen = [rows[i] for i in indexes]
+    combined = sum(r.amount for r in chosen)
+    if relationship == "many_to_one":
+        ledger_ids = tuple(sorted(r.public_id for r in chosen))
+        settlement_ids = (single_id,)
+        ledger_amount, settlement_amount = combined, target_amount
+    else:
+        ledger_ids = (single_id,)
+        settlement_ids = tuple(sorted(r.public_id for r in chosen))
+        ledger_amount, settlement_amount = target_amount, combined
+    diff = round(abs(ledger_amount - settlement_amount), 4)
+    return StructuralCandidate(
+        ledger_ids=ledger_ids, settlement_ids=settlement_ids,
+        relationship_type_candidate=relationship, group_size=len(indexes),
+        combined_ledger_amount=round(ledger_amount, 2),
+        combined_settlement_amount=round(settlement_amount, 2),
+        group_amount_difference=diff,
+        group_relative_amount_difference=round(diff / max(ledger_amount, 1e-9), 6),
+    )
+
+
+def _search_direction(source_df: pd.DataFrame, source_id: str, target_df: pd.DataFrame,
+                      target_id: str, relationship: str, direction: str) -> list[StructuralCandidate]:
+    source = _records_by_day(source_df, source_id)
+    targets = _target_records(target_df, target_id)
+    candidates: dict[tuple[tuple[str, ...], tuple[str, ...]], StructuralCandidate] = {}
+    record_degree: Counter[str] = Counter()
+    explosion_warned = False
+
+    def add_candidate(candidate: StructuralCandidate) -> None:
+        nonlocal explosion_warned
+        key = (candidate.ledger_ids, candidate.settlement_ids)
+        if key in candidates:
+            return
+        candidates[key] = candidate
+        # Update only this group's degrees. Scanning every record's Counter
+        # after every insertion made candidate emission quadratic in the
+        # number of source records even when each record had bounded degree.
+        crossed_warning = False
+        for public_id in (*candidate.ledger_ids, *candidate.settlement_ids):
+            record_degree[public_id] += 1
+            if record_degree[public_id] >= CANDIDATES_PER_RECORD_WARNING:
+                crossed_warning = True
+        if crossed_warning and not explosion_warned:
+            import warnings
+            warnings.warn(
+                f"Structural candidate explosion: max at least {CANDIDATES_PER_RECORD_WARNING} candidates per source record "
+                f"(warning threshold {CANDIDATES_PER_RECORD_WARNING}); no candidates were dropped.",
+                RuntimeWarning,
+            )
+            explosion_warned = True
+
+    for day, targets_on_day in targets.items():
+        rows = _within_date_window(source, day, direction)
+        if len(rows) < 2:
+            continue
+        pair_sums, pair_indices = _pair_sum_index(rows)
+
+        for target_amount, single_id in targets_on_day:
+            # The reference first requires each component to be strictly less
+            # than the amount on the single-record side.
+            eligible = [i for i, row in enumerate(rows) if row.amount < target_amount]
+            if len(eligible) < 2:
+                continue
+            low, high = _sum_bounds(target_amount)
+
+            # Size 2: indexed two-sum range join. Final predicate uses the
+            # reference helper verbatim to preserve boundary behavior.
+            lo = bisect_left(pair_sums, low)
+            hi = bisect_right(pair_sums, high)
+            for p in range(lo, hi):
+                i, j = pair_indices[p]
+                if rows[i].amount >= target_amount or rows[j].amount >= target_amount:
+                    continue
+                total = rows[i].amount + rows[j].amount
+                if not _within_tolerance(total, target_amount):
+                    continue
+                c = _candidate(rows, (i, j), single_id, target_amount, relationship)
+                add_candidate(c)
+
+            if MAX_GROUP_SIZE < 3:
+                continue
+
+            # Size 3: meet in the middle. For each eligible third member,
+            # range-query indexed pair sums; duplicate permutations collapse
+            # to the exact group key, as in the reference's combinations().
+            for k in eligible:
+                pair_low, pair_high = low - rows[k].amount, high - rows[k].amount
+                p_lo = bisect_left(pair_sums, pair_low)
+                p_hi = bisect_right(pair_sums, pair_high)
+                for p in range(p_lo, p_hi):
+                    i, j = pair_indices[p]
+                    if k == i or k == j:
+                        continue
+                    if rows[i].amount >= target_amount or rows[j].amount >= target_amount:
+                        continue
+                    total = rows[i].amount + rows[j].amount + rows[k].amount
+                    if not _within_tolerance(total, target_amount):
+                        continue
+                    c = _candidate(rows, (i, j, k), single_id, target_amount, relationship)
+                    add_candidate(c)
+    return list(candidates.values())
 
 
 def generate_many_to_one_candidates(ledger_df: pd.DataFrame, settlement_df: pd.DataFrame) -> list[StructuralCandidate]:
-    """N ledger records (2..MAX_GROUP_SIZE) -> 1 settlement record."""
-    ledger_df = ledger_df.copy()
-    ledger_df["date_"] = pd.to_datetime(ledger_df["txn_date"])
-    settlement_df = settlement_df.copy()
-    settlement_df["date_"] = pd.to_datetime(settlement_df["txn_date"])
-
-    candidates = []
-    for _, stl in settlement_df.iterrows():
-        bucket = ledger_df[
-            (ledger_df["date_"] <= stl["date_"]) &
-            (ledger_df["date_"] >= stl["date_"] - pd.Timedelta(days=DATE_WINDOW_DAYS)) &
-            (ledger_df["amount"] < stl["amount"])  # any single component must be less than the combined total
-        ]
-        if len(bucket) < 2:
-            continue
-        for group_size in range(2, MAX_GROUP_SIZE + 1):
-            for combo in combinations(bucket.itertuples(), group_size):
-                combined = sum(c.amount for c in combo)
-                if _within_tolerance(combined, stl["amount"]):
-                    ledger_ids = tuple(sorted(c.ledger_id for c in combo))
-                    diff = round(abs(combined - stl["amount"]), 4)
-                    candidates.append(StructuralCandidate(
-                        ledger_ids=ledger_ids,
-                        settlement_ids=(stl["settlement_id"],),
-                        relationship_type_candidate="many_to_one",
-                        group_size=group_size,
-                        combined_ledger_amount=round(combined, 2),
-                        combined_settlement_amount=round(stl["amount"], 2),
-                        group_amount_difference=diff,
-                        group_relative_amount_difference=round(diff / max(combined, 1e-9), 6),
-                    ))
-    return candidates
+    """N ledger records (2-3) to one settlement record."""
+    return _search_direction(ledger_df, "ledger_id", settlement_df, "settlement_id", "many_to_one", "before")
 
 
 def generate_one_to_many_candidates(ledger_df: pd.DataFrame, settlement_df: pd.DataFrame) -> list[StructuralCandidate]:
-    """1 ledger record -> N settlement records (2..MAX_GROUP_SIZE)."""
-    ledger_df = ledger_df.copy()
-    ledger_df["date_"] = pd.to_datetime(ledger_df["txn_date"])
-    settlement_df = settlement_df.copy()
-    settlement_df["date_"] = pd.to_datetime(settlement_df["txn_date"])
-
-    candidates = []
-    for led in ledger_df.itertuples():
-        bucket = settlement_df[
-            (settlement_df["date_"] >= led.date_) &
-            (settlement_df["date_"] <= led.date_ + pd.Timedelta(days=DATE_WINDOW_DAYS)) &
-            (settlement_df["amount"] < led.amount)
-        ]
-        if len(bucket) < 2:
-            continue
-        for group_size in range(2, MAX_GROUP_SIZE + 1):
-            for combo in combinations(bucket.itertuples(), group_size):
-                combined = sum(c.amount for c in combo)
-                if _within_tolerance(combined, led.amount):
-                    settlement_ids = tuple(sorted(c.settlement_id for c in combo))
-                    diff = round(abs(combined - led.amount), 4)
-                    candidates.append(StructuralCandidate(
-                        ledger_ids=(led.ledger_id,),
-                        settlement_ids=settlement_ids,
-                        relationship_type_candidate="one_to_many",
-                        group_size=group_size,
-                        combined_ledger_amount=round(led.amount, 2),
-                        combined_settlement_amount=round(combined, 2),
-                        group_amount_difference=diff,
-                        group_relative_amount_difference=round(diff / max(led.amount, 1e-9), 6),
-                    ))
-    return candidates
+    """One ledger record to N settlement records (2-3)."""
+    return _search_direction(settlement_df, "settlement_id", ledger_df, "ledger_id", "one_to_many", "after")
 
 
 def generate_structural_candidates(ledger_df: pd.DataFrame, settlement_df: pd.DataFrame) -> list[StructuralCandidate]:
-    return (generate_many_to_one_candidates(ledger_df, settlement_df) +
-            generate_one_to_many_candidates(ledger_df, settlement_df))
+    return (generate_many_to_one_candidates(ledger_df, settlement_df)
+            + generate_one_to_many_candidates(ledger_df, settlement_df))

@@ -65,11 +65,11 @@ describe("interpretCompetition", () => {
   it("is strong with zero competing candidates", () => {
     expect(interpretCompetition(0).strength).toBe("strong");
   });
-  it("is moderate below the high-competition threshold (5)", () => {
+  it("is moderate for nonzero competition without duplicating the server's dynamic threshold", () => {
     expect(interpretCompetition(2).strength).toBe("moderate");
   });
-  it("is weak at or above the high-competition threshold (5) — matches risk.py's HIGH_COMPETITION_THRESHOLD", () => {
-    expect(interpretCompetition(5).strength).toBe("weak");
-    expect(interpretCompetition(10).strength).toBe("weak");
+  it("leaves dynamic threshold classification to the backend risk flag", () => {
+    expect(interpretCompetition(5).strength).toBe("moderate");
+    expect(interpretCompetition(10).strength).toBe("moderate");
   });
 });

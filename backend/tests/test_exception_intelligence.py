@@ -40,10 +40,11 @@ def test_structural_ambiguity_maps_to_structural_match_failure():
 
 def test_high_competition_maps_to_weak_match_evidence():
     analysis = analyze_exception(
-        "HIGH_COMPETITION", _features(competing_candidate_count=12), "EXCEPTION", True
+        "HIGH_COMPETITION", _features(competing_candidate_count=12), "EXCEPTION", True, 9.0
     )
     assert analysis.primary_root_cause == "WEAK_MATCH_EVIDENCE"
     assert "12" in analysis.observed[0]
+    assert "9" in analysis.observed[0]
 
 
 def test_amount_discrepancy_detected_and_named_correctly():

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "classification": "Historical documentation inventory; not a model metric.",
+  "historical_metric_documents": [
+    {
+      "path": "docs/api.md",
+      "historical_metric_claim_lines": 9
+    },
+    {
+      "path": "docs/architecture.md",
+      "historical_metric_claim_lines": 12
+    },
+    {
+      "path": "docs/feature_catalog.md",
+      "historical_metric_claim_lines": 1
+    },
+    {
+      "path": "docs/frontend.md",
+      "historical_metric_claim_lines": 5
+    },
+    {
+      "path": "docs/interview_prep.md",
+      "historical_metric_claim_lines": 12
+    },
+    {
+      "path": "docs/know_your_project.md",
+      "historical_metric_claim_lines": 9
+    },
+    {
+      "path": "docs/model_baseline.md",
+      "historical_metric_claim_lines": 8
+    },
+    {
+      "path": "docs/model_comparison.md",
+      "historical_metric_claim_lines": 13
+    },
+    {
+      "path": "docs/risk_policy.md",
+      "historical_metric_claim_lines": 5
+    },
+    {
+      "path": "docs/structural_matching.md",
+      "historical_metric_claim_lines": 2
+    },
+    {
+      "path": "docs/submission.md",
+      "historical_metric_claim_lines": 16
+    },
+    {
+      "path": "docs/threshold_policy.md",
+      "historical_metric_claim_lines": 7
+    }
+  ],
+  "unlabeled_documents": []
+}

@@ -55,7 +55,7 @@ export function ConfidenceDistributionChart({ decisions }: { decisions: Decision
           <BarChart data={buckets} margin={{ left: 8, right: 8 }}>
             <XAxis dataKey="bucket" tick={{ fontSize: 10 }} interval={1} />
             <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-            <Tooltip formatter={(v: number) => [`${v}`, "decisions"]} />
+            <Tooltip formatter={(v) => [String(v ?? 0), "decisions"]} />
             <ReferenceLine
               x={buckets[Math.min(9, Math.floor(low / BUCKET_WIDTH))].bucket}
               stroke="#f59e0b"

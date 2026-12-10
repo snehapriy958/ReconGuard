@@ -1,0 +1,498 @@
+{
+  "seed": 42,
+  "date_generation": "ground-truth date = 2026-01-01 + randrange(0, 180); settlement dates may lag or extend the span",
+  "fixed_density_sizes": [
+    {
+      "n_transactions": 600,
+      "dataset_mode": "legacy",
+      "date_span_days": 181,
+      "first_date": "2026-01-01",
+      "last_date": "2026-06-30",
+      "observed_days": 179,
+      "total_source_records": 1193,
+      "mean_records_per_calendar_day": 6.5912,
+      "daily_record_count": {
+        "mean_active_day": 6.6648,
+        "p50": 6.0,
+        "p95": 12.099999999999994,
+        "max": 22
+      },
+      "ledger_daily": {
+        "total_records": 586,
+        "observed_days": 173,
+        "mean_active_day": 3.3873,
+        "p50": 3.0,
+        "p95": 7.0,
+        "max": 12
+      },
+      "settlement_daily": {
+        "total_records": 607,
+        "observed_days": 173,
+        "mean_active_day": 3.5087,
+        "p50": 3.0,
+        "p95": 7.400000000000006,
+        "max": 10
+      },
+      "many_to_one_date_window": {
+        "targets": 607,
+        "source_records_per_target_window": {
+          "mean": 17.0807,
+          "p50": 17.0,
+          "p95": 26.0,
+          "max": 27
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 586,
+        "source_records_per_target_window": {
+          "mean": 17.6928,
+          "p50": 18.0,
+          "p95": 26.0,
+          "max": 32
+        }
+      }
+    },
+    {
+      "n_transactions": 5000,
+      "dataset_mode": "four_split_realistic_share_0.14",
+      "date_span_days": 183,
+      "first_date": "2026-01-01",
+      "last_date": "2026-07-02",
+      "observed_days": 183,
+      "total_source_records": 10105,
+      "mean_records_per_calendar_day": 55.2186,
+      "daily_record_count": {
+        "mean_active_day": 55.2186,
+        "p50": 56.0,
+        "p95": 70.0,
+        "max": 85
+      },
+      "ledger_daily": {
+        "total_records": 5000,
+        "observed_days": 182,
+        "mean_active_day": 27.4725,
+        "p50": 27.0,
+        "p95": 37.0,
+        "max": 40
+      },
+      "settlement_daily": {
+        "total_records": 5105,
+        "observed_days": 183,
+        "mean_active_day": 27.8962,
+        "p50": 28.0,
+        "p95": 37.0,
+        "max": 45
+      },
+      "many_to_one_date_window": {
+        "targets": 5105,
+        "source_records_per_target_window": {
+          "mean": 138.0768,
+          "p50": 139.0,
+          "p95": 161.0,
+          "max": 175
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 5000,
+        "source_records_per_target_window": {
+          "mean": 140.9764,
+          "p50": 142.0,
+          "p95": 163.0,
+          "max": 179
+        }
+      }
+    },
+    {
+      "n_transactions": 20000,
+      "dataset_mode": "four_split_realistic_share_0.14",
+      "date_span_days": 183,
+      "first_date": "2026-01-01",
+      "last_date": "2026-07-02",
+      "observed_days": 183,
+      "total_source_records": 40342,
+      "mean_records_per_calendar_day": 220.4481,
+      "daily_record_count": {
+        "mean_active_day": 220.4481,
+        "p50": 222.0,
+        "p95": 251.0,
+        "max": 274
+      },
+      "ledger_daily": {
+        "total_records": 20000,
+        "observed_days": 183,
+        "mean_active_day": 109.2896,
+        "p50": 110.0,
+        "p95": 126.0,
+        "max": 139
+      },
+      "settlement_daily": {
+        "total_records": 20342,
+        "observed_days": 183,
+        "mean_active_day": 111.1585,
+        "p50": 112.0,
+        "p95": 129.9,
+        "max": 140
+      },
+      "many_to_one_date_window": {
+        "targets": 20342,
+        "source_records_per_target_window": {
+          "mean": 550.1248,
+          "p50": 556.0,
+          "p95": 585.0,
+          "max": 598
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 20000,
+        "source_records_per_target_window": {
+          "mean": 559.5319,
+          "p50": 565.0,
+          "p95": 597.0,
+          "max": 626
+        }
+      }
+    }
+  ],
+  "constant_density_sizes": [
+    {
+      "n_transactions": 1000,
+      "records_per_day_parameter": 3,
+      "date_span_days": 335,
+      "first_date": "2026-01-01",
+      "last_date": "2026-12-01",
+      "observed_days": 322,
+      "total_source_records": 2038,
+      "mean_records_per_calendar_day": 6.0836,
+      "daily_record_count": {
+        "mean_active_day": 6.3292,
+        "p50": 6.0,
+        "p95": 13.0,
+        "max": 16
+      },
+      "ledger_daily": {
+        "total_records": 1000,
+        "observed_days": 310,
+        "mean_active_day": 3.2258,
+        "p50": 3.0,
+        "p95": 6.550000000000011,
+        "max": 9
+      },
+      "settlement_daily": {
+        "total_records": 1038,
+        "observed_days": 310,
+        "mean_active_day": 3.3484,
+        "p50": 3.0,
+        "p95": 6.0,
+        "max": 9
+      },
+      "many_to_one_date_window": {
+        "targets": 1038,
+        "source_records_per_target_window": {
+          "mean": 16.2322,
+          "p50": 16.0,
+          "p95": 26.0,
+          "max": 31
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 1000,
+        "source_records_per_target_window": {
+          "mean": 16.849,
+          "p50": 16.0,
+          "p95": 27.0,
+          "max": 31
+        }
+      }
+    },
+    {
+      "n_transactions": 2000,
+      "records_per_day_parameter": 3,
+      "date_span_days": 668,
+      "first_date": "2026-01-01",
+      "last_date": "2027-10-30",
+      "observed_days": 654,
+      "total_source_records": 4047,
+      "mean_records_per_calendar_day": 6.0584,
+      "daily_record_count": {
+        "mean_active_day": 6.1881,
+        "p50": 6.0,
+        "p95": 13.0,
+        "max": 20
+      },
+      "ledger_daily": {
+        "total_records": 2000,
+        "observed_days": 631,
+        "mean_active_day": 3.1696,
+        "p50": 3.0,
+        "p95": 7.0,
+        "max": 12
+      },
+      "settlement_daily": {
+        "total_records": 2047,
+        "observed_days": 637,
+        "mean_active_day": 3.2135,
+        "p50": 3.0,
+        "p95": 7.0,
+        "max": 10
+      },
+      "many_to_one_date_window": {
+        "targets": 2047,
+        "source_records_per_target_window": {
+          "mean": 16.0806,
+          "p50": 16.0,
+          "p95": 23.0,
+          "max": 29
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 2000,
+        "source_records_per_target_window": {
+          "mean": 16.4585,
+          "p50": 16.0,
+          "p95": 24.0,
+          "max": 34
+        }
+      }
+    },
+    {
+      "n_transactions": 4000,
+      "records_per_day_parameter": 3,
+      "date_span_days": 1335,
+      "first_date": "2026-01-01",
+      "last_date": "2029-08-27",
+      "observed_days": 1304,
+      "total_source_records": 8083,
+      "mean_records_per_calendar_day": 6.0547,
+      "daily_record_count": {
+        "mean_active_day": 6.1986,
+        "p50": 6.0,
+        "p95": 12.0,
+        "max": 21
+      },
+      "ledger_daily": {
+        "total_records": 4000,
+        "observed_days": 1274,
+        "mean_active_day": 3.1397,
+        "p50": 3.0,
+        "p95": 6.0,
+        "max": 11
+      },
+      "settlement_daily": {
+        "total_records": 4083,
+        "observed_days": 1268,
+        "mean_active_day": 3.22,
+        "p50": 3.0,
+        "p95": 7.0,
+        "max": 14
+      },
+      "many_to_one_date_window": {
+        "targets": 4083,
+        "source_records_per_target_window": {
+          "mean": 16.1034,
+          "p50": 16.0,
+          "p95": 23.0,
+          "max": 29
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 4000,
+        "source_records_per_target_window": {
+          "mean": 16.4375,
+          "p50": 16.0,
+          "p95": 24.0,
+          "max": 30
+        }
+      }
+    },
+    {
+      "n_transactions": 8000,
+      "records_per_day_parameter": 3,
+      "date_span_days": 2667,
+      "first_date": "2026-01-01",
+      "last_date": "2033-04-20",
+      "observed_days": 2613,
+      "total_source_records": 16142,
+      "mean_records_per_calendar_day": 6.0525,
+      "daily_record_count": {
+        "mean_active_day": 6.1776,
+        "p50": 6.0,
+        "p95": 12.0,
+        "max": 23
+      },
+      "ledger_daily": {
+        "total_records": 8000,
+        "observed_days": 2535,
+        "mean_active_day": 3.1558,
+        "p50": 3.0,
+        "p95": 6.0,
+        "max": 10
+      },
+      "settlement_daily": {
+        "total_records": 8142,
+        "observed_days": 2528,
+        "mean_active_day": 3.2207,
+        "p50": 3.0,
+        "p95": 7.0,
+        "max": 14
+      },
+      "many_to_one_date_window": {
+        "targets": 8142,
+        "source_records_per_target_window": {
+          "mean": 16.0561,
+          "p50": 16.0,
+          "p95": 23.0,
+          "max": 31
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 8000,
+        "source_records_per_target_window": {
+          "mean": 16.3411,
+          "p50": 16.0,
+          "p95": 24.0,
+          "max": 30
+        }
+      }
+    },
+    {
+      "n_transactions": 20000,
+      "records_per_day_parameter": 3,
+      "date_span_days": 6668,
+      "first_date": "2026-01-01",
+      "last_date": "2044-04-03",
+      "observed_days": 6528,
+      "total_source_records": 40400,
+      "mean_records_per_calendar_day": 6.0588,
+      "daily_record_count": {
+        "mean_active_day": 6.1887,
+        "p50": 6.0,
+        "p95": 12.0,
+        "max": 20
+      },
+      "ledger_daily": {
+        "total_records": 20000,
+        "observed_days": 6304,
+        "mean_active_day": 3.1726,
+        "p50": 3.0,
+        "p95": 6.0,
+        "max": 12
+      },
+      "settlement_daily": {
+        "total_records": 20400,
+        "observed_days": 6317,
+        "mean_active_day": 3.2294,
+        "p50": 3.0,
+        "p95": 6.0,
+        "max": 11
+      },
+      "many_to_one_date_window": {
+        "targets": 20400,
+        "source_records_per_target_window": {
+          "mean": 15.9641,
+          "p50": 16.0,
+          "p95": 23.0,
+          "max": 29
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 20000,
+        "source_records_per_target_window": {
+          "mean": 16.2834,
+          "p50": 16.0,
+          "p95": 23.0,
+          "max": 33
+        }
+      }
+    },
+    {
+      "n_transactions": 50000,
+      "records_per_day_parameter": 3,
+      "date_span_days": 16670,
+      "first_date": "2026-01-01",
+      "last_date": "2071-08-22",
+      "observed_days": 16312,
+      "total_source_records": 100553,
+      "mean_records_per_calendar_day": 6.032,
+      "daily_record_count": {
+        "mean_active_day": 6.1644,
+        "p50": 6.0,
+        "p95": 12.0,
+        "max": 24
+      },
+      "ledger_daily": {
+        "total_records": 50000,
+        "observed_days": 15787,
+        "mean_active_day": 3.1672,
+        "p50": 3.0,
+        "p95": 6.0,
+        "max": 14
+      },
+      "settlement_daily": {
+        "total_records": 50553,
+        "observed_days": 15762,
+        "mean_active_day": 3.2073,
+        "p50": 3.0,
+        "p95": 6.0,
+        "max": 13
+      },
+      "many_to_one_date_window": {
+        "targets": 50553,
+        "source_records_per_target_window": {
+          "mean": 16.0509,
+          "p50": 16.0,
+          "p95": 23.0,
+          "max": 33
+        }
+      },
+      "one_to_many_date_window": {
+        "targets": 50000,
+        "source_records_per_target_window": {
+          "mean": 16.2284,
+          "p50": 16.0,
+          "p95": 24.0,
+          "max": 34
+        }
+      }
+    }
+  ],
+  "candidate_growth_sizes": [
+    {
+      "n_transactions": 500,
+      "candidate_count": 5453,
+      "by_type_and_group_size": {
+        "one_to_many_size_2": 1056,
+        "one_to_many_size_3": 2467,
+        "many_to_one_size_2": 703,
+        "many_to_one_size_3": 1227
+      }
+    },
+    {
+      "n_transactions": 1000,
+      "candidate_count": 65991,
+      "by_type_and_group_size": {
+        "one_to_many_size_2": 7165,
+        "one_to_many_size_3": 34950,
+        "many_to_one_size_2": 5201,
+        "many_to_one_size_3": 18675
+      },
+      "growth_exponent_from_previous_size": {
+        "2": 2.813552,
+        "3": 3.85965
+      }
+    },
+    {
+      "n_transactions": 2000,
+      "candidate_count": 963789,
+      "by_type_and_group_size": {
+        "one_to_many_size_2": 58830,
+        "one_to_many_size_3": 570044,
+        "many_to_one_size_2": 40870,
+        "many_to_one_size_3": 294045
+      },
+      "growth_exponent_from_previous_size": {
+        "2": 3.011215,
+        "3": 4.010202
+      }
+    }
+  ]
+}

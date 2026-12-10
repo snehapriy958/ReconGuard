@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "scope": "Risk flag measurement only; threshold fit from TRAIN candidate rows, never from validation/test.",
+  "artifact": "models\\reconguard_a2_realistic_seed42_ngram_v1.joblib",
+  "risk_policy": {
+    "high_competition_percentile": 0.95,
+    "high_competition_threshold": 199.0,
+    "high_competition_comparison": ">=",
+    "high_competition_fit_split": "train",
+    "high_competition_fit_candidate_rows": 148527,
+    "high_competition_quantile_method": "linear"
+  },
+  "fresh_test_batches": {
+    "realistic": {
+      "candidate_groups": 77303,
+      "flagged_groups": 774,
+      "firing_rate": 0.010012548025303028,
+      "firing_rate_ci95_anchor_id": [
+        0.006759643882856465,
+        0.014396449879292873
+      ],
+      "competing_candidate_count": {
+        "mean": 83.04725560456903,
+        "p50": 77.0,
+        "p95": 161.0,
+        "max": 270.0
+      },
+      "bootstrap": {
+        "resamples": 1000,
+        "unit": "anchor transaction ID",
+        "seed": 20261209
+      }
+    },
+    "structural_enriched": {
+      "candidate_groups": 86171,
+      "flagged_groups": 5620,
+      "firing_rate": 0.06521915725708186,
+      "firing_rate_ci95_anchor_id": [
+        0.052568076608805234,
+        0.07873595064764904
+      ],
+      "competing_candidate_count": {
+        "mean": 100.08108296294577,
+        "p50": 89.0,
+        "p95": 214.0,
+        "max": 337.0
+      },
+      "bootstrap": {
+        "resamples": 1000,
+        "unit": "anchor transaction ID",
+        "seed": 20261210
+      }
+    }
+  }
+}

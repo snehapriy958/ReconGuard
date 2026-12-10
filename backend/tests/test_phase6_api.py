@@ -8,6 +8,14 @@ from backend.app.db import Base, engine, SessionLocal
 from backend.app.pipeline import process_batch
 
 
+@pytest.fixture(autouse=True)
+def clear_global_app_overrides():
+    from backend.app.api.main import app
+    app.dependency_overrides.clear()
+    yield
+    app.dependency_overrides.clear()
+
+
 @pytest.fixture()
 def db():
     from backend.app.models import batch, source_record, decision, evidence, review, exception, audit  # noqa
@@ -131,6 +139,17 @@ def test_decision_detail_includes_real_risk_flag_explanations(db):
 
 def test_exceptions_endpoint_includes_relationship_type_and_probability(db):
     b1 = _real_batch(db)
+    from backend.app.models.decision import ReconciliationDecision
+    from backend.app.models.exception import ExceptionRecord
+    # This endpoint contract test is about serializing linked decision fields.
+    # The frozen model can route every candidate out of LIKELY_NO_MATCH, so
+    # seed a deterministic linked exception if the real fixture creates none.
+    if db.query(ExceptionRecord).count() == 0:
+        decision = db.query(ReconciliationDecision).filter_by(batch_id=b1.id).first()
+        assert decision is not None
+        db.add(ExceptionRecord(decision_id=decision.id, category="LOW_MATCH_CONFIDENCE",
+                               reason="endpoint serialization fixture", evidence_snapshot=[]))
+        db.commit()
     from backend.app.api.main import app
     from backend.app.db import get_db
     app.dependency_overrides[get_db] = lambda: db

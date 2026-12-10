@@ -6,35 +6,62 @@ import { useApi } from "@/lib/use-api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoadingState, ErrorState, EmptyState } from "@/components/dashboard/states";
 import { BatchStatusBadge } from "@/components/dashboard/batch-status-badge";
+import { DemoScenarioSelector } from "@/components/upload/demo-scenario-selector";
 
 export default function Home() {
   const state = useApi(() => listBatches(), []);
 
   return (
     <main className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-1 text-xl font-semibold text-slate-900">ReconGuard</h1>
-      <p className="mb-6 text-sm text-slate-500">
-        Select a batch to see how it was reconciled, or open the{" "}
-        <Link href="/reviews" className="underline hover:text-slate-700">
-          review queue
-        </Link>{" "}
-        or{" "}
-        <Link href="/exceptions" className="underline hover:text-slate-700">
-          exception intelligence
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="mb-1 text-xl font-semibold text-slate-900">ReconGuard</h1>
+          <p className="text-sm text-slate-500">
+            Select a batch to see how it was reconciled, or open the{" "}
+            <Link href="/reviews" className="underline hover:text-slate-700">
+              review queue
+            </Link>{" "}
+            or{" "}
+            <Link href="/exceptions" className="underline hover:text-slate-700">
+              exception intelligence
+            </Link>
+            .
+          </p>
+        </div>
+        <Link
+          href="/upload"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800"
+        >
+          Upload Batch
         </Link>
-        .
-      </p>
+      </div>
 
       {state.status === "loading" && <LoadingState label="Loading batches…" />}
       {state.status === "error" && (
         <ErrorState error={state.error} onRetry={state.refetch} />
       )}
       {state.status === "success" && state.data.batches.length === 0 && (
-        <EmptyState>
-          No batches have been processed yet. Submit one via{" "}
-          <code className="rounded bg-slate-100 px-1">POST /batches</code> to
-          see it here.
-        </EmptyState>
+        <div className="space-y-6">
+          <EmptyState>
+            No batches have been processed yet.{" "}
+            <Link href="/upload" className="underline font-medium hover:text-slate-900">
+              Upload CSV files
+            </Link>{" "}
+            or select a demonstration scenario below to run one immediately.
+          </EmptyState>
+
+          <div className="pt-2">
+            <div className="mb-4">
+              <h2 className="text-base font-semibold text-slate-900">
+                Or Quick-Start with a Demonstration Scenario
+              </h2>
+              <p className="text-xs text-slate-500">
+                Run a curated reconciliation batch without uploading your own CSV files.
+              </p>
+            </div>
+            <DemoScenarioSelector />
+          </div>
+        </div>
       )}
 
       {state.status === "success" && state.data.batches.length > 0 && (

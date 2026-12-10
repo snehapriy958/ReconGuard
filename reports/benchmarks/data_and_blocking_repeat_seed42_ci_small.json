@@ -1,0 +1,577 @@
+{
+  "seed": 42,
+  "noise_level": 1.0,
+  "structural_share": 0.14,
+  "records_per_day": 3,
+  "timeout_seconds_per_case": 120,
+  "bootstrap": {
+    "confidence": 0.95,
+    "resamples": 1000,
+    "seed_rule": "benchmark seed + dataset size + relationship index"
+  },
+  "runtime_environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "cases": [
+    {
+      "cohort": "constant_density",
+      "n": 1000,
+      "structural_share": 0.14,
+      "records_per_day": 3,
+      "seed": 42,
+      "noise_level": 1.0,
+      "generation": {
+        "n_ground_truth_txns": 1000,
+        "n_ledger_records": 1000,
+        "n_settlement_records": 1038,
+        "structural_type_counts": {
+          "one_to_one": 873,
+          "batched_settlement": 82,
+          "split_settlement": 45
+        },
+        "split_counts": {
+          "train": 550,
+          "test": 250,
+          "calibration": 100,
+          "val": 100
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 90,
+            "batched_settlement": 5,
+            "split_settlement": 5
+          },
+          "test": {
+            "one_to_one": 219,
+            "batched_settlement": 19,
+            "split_settlement": 12
+          },
+          "train": {
+            "one_to_one": 475,
+            "batched_settlement": 49,
+            "split_settlement": 26
+          },
+          "val": {
+            "one_to_one": 89,
+            "batched_settlement": 9,
+            "split_settlement": 2
+          }
+        }
+      },
+      "blocking_counts": {
+        "v1": {
+          "candidate_count": 1984,
+          "max_candidates_per_record": 8,
+          "mean_candidates_per_record_including_zero": 1.947007,
+          "mean_candidates_per_record_ci95": [
+            1.890088,
+            2.004428
+          ],
+          "mean_candidates_per_record_n": 2038,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 1912
+        },
+        "v2": {
+          "candidate_count": 15365,
+          "max_candidates_per_record": 195,
+          "mean_candidates_per_record_including_zero": 28.010304,
+          "mean_candidates_per_record_ci95": [
+            26.784617,
+            29.242468
+          ],
+          "mean_candidates_per_record_n": 2038,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 2024
+        },
+        "combined_candidate_count": 17349,
+        "cross_join_pairs": 1038000,
+        "reduction_factor": 59.830538,
+        "combined_candidates_per_record": {
+          "candidate_count": 17349,
+          "max_candidates_per_record": 197,
+          "mean_candidates_per_record_including_zero": 29.957311,
+          "mean_candidates_per_record_ci95": [
+            28.742959,
+            31.243045
+          ],
+          "mean_candidates_per_record_n": 2038,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 2038
+        }
+      },
+      "test_recall_by_relationship_type": {
+        "one_to_one": {
+          "n_positive_groups": 226,
+          "recovered": 226,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "one_to_many": {
+          "n_positive_groups": 12,
+          "recovered": 12,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "many_to_one": {
+          "n_positive_groups": 6,
+          "recovered": 6,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        }
+      },
+      "missed_true_groups_when_recall_below_95": {},
+      "deterministic_signature_sha256": "62311a3feeee73c7177684af0544151759a6805c7b56e9fa04ec94e75bf2614a",
+      "runtime_seconds": {
+        "v1": 1.927962,
+        "v2_indexed": 0.601233
+      },
+      "peak_working_set_mb": {
+        "v1": 87.566,
+        "v2_indexed": 93.41
+      },
+      "candidate_explosion_warnings": {
+        "v1": [],
+        "v2": []
+      }
+    },
+    {
+      "cohort": "constant_density",
+      "n": 2000,
+      "structural_share": 0.14,
+      "records_per_day": 3,
+      "seed": 42,
+      "noise_level": 1.0,
+      "generation": {
+        "n_ground_truth_txns": 2000,
+        "n_ledger_records": 2000,
+        "n_settlement_records": 2047,
+        "structural_type_counts": {
+          "one_to_one": 1740,
+          "batched_settlement": 174,
+          "split_settlement": 86
+        },
+        "split_counts": {
+          "train": 1100,
+          "test": 500,
+          "val": 200,
+          "calibration": 200
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 172,
+            "batched_settlement": 20,
+            "split_settlement": 8
+          },
+          "test": {
+            "one_to_one": 445,
+            "batched_settlement": 37,
+            "split_settlement": 18
+          },
+          "train": {
+            "one_to_one": 941,
+            "batched_settlement": 108,
+            "split_settlement": 51
+          },
+          "val": {
+            "one_to_one": 182,
+            "batched_settlement": 9,
+            "split_settlement": 9
+          }
+        }
+      },
+      "blocking_counts": {
+        "v1": {
+          "candidate_count": 3885,
+          "max_candidates_per_record": 8,
+          "mean_candidates_per_record_including_zero": 1.919941,
+          "mean_candidates_per_record_ci95": [
+            1.882876,
+            1.957746
+          ],
+          "mean_candidates_per_record_n": 4047,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 3765
+        },
+        "v2": {
+          "candidate_count": 26935,
+          "max_candidates_per_record": 243,
+          "mean_candidates_per_record_including_zero": 24.575735,
+          "mean_candidates_per_record_ci95": [
+            23.911743,
+            25.278811
+          ],
+          "mean_candidates_per_record_n": 4047,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 4010
+        },
+        "combined_candidate_count": 30820,
+        "cross_join_pairs": 4094000,
+        "reduction_factor": 132.835821,
+        "combined_candidates_per_record": {
+          "candidate_count": 30820,
+          "max_candidates_per_record": 247,
+          "mean_candidates_per_record_including_zero": 26.495676,
+          "mean_candidates_per_record_ci95": [
+            25.834346,
+            27.160773
+          ],
+          "mean_candidates_per_record_n": 4047,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 4047
+        }
+      },
+      "test_recall_by_relationship_type": {
+        "one_to_one": {
+          "n_positive_groups": 454,
+          "recovered": 454,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "one_to_many": {
+          "n_positive_groups": 18,
+          "recovered": 18,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "many_to_one": {
+          "n_positive_groups": 13,
+          "recovered": 12,
+          "recall": 0.923077,
+          "ci95": [
+            0.769231,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        }
+      },
+      "missed_true_groups_when_recall_below_95": {
+        "many_to_one": [
+          {
+            "relationship_type": "many_to_one",
+            "ledger_ids": [
+              "LED-000045",
+              "LED-001340",
+              "LED-001831"
+            ],
+            "settlement_ids": [
+              "STL-BATCH-000045-001340-001831"
+            ],
+            "reason": "outside_date_window"
+          }
+        ]
+      },
+      "deterministic_signature_sha256": "31bbbab30450e3de99a84113bdafbde302f79b3775f2d5c3675cd93adb4712b5",
+      "runtime_seconds": {
+        "v1": 3.697873,
+        "v2_indexed": 1.199823
+      },
+      "peak_working_set_mb": {
+        "v1": 90.562,
+        "v2_indexed": 100.27
+      },
+      "candidate_explosion_warnings": {
+        "v1": [],
+        "v2": []
+      }
+    },
+    {
+      "cohort": "constant_density",
+      "n": 4000,
+      "structural_share": 0.14,
+      "records_per_day": 3,
+      "seed": 42,
+      "noise_level": 1.0,
+      "generation": {
+        "n_ground_truth_txns": 4000,
+        "n_ledger_records": 4000,
+        "n_settlement_records": 4083,
+        "structural_type_counts": {
+          "one_to_one": 3476,
+          "batched_settlement": 349,
+          "split_settlement": 175
+        },
+        "split_counts": {
+          "train": 2200,
+          "test": 1000,
+          "val": 400,
+          "calibration": 400
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 349,
+            "batched_settlement": 37,
+            "split_settlement": 14
+          },
+          "test": {
+            "one_to_one": 863,
+            "batched_settlement": 90,
+            "split_settlement": 47
+          },
+          "train": {
+            "one_to_one": 1911,
+            "batched_settlement": 188,
+            "split_settlement": 101
+          },
+          "val": {
+            "one_to_one": 353,
+            "batched_settlement": 34,
+            "split_settlement": 13
+          }
+        }
+      },
+      "blocking_counts": {
+        "v1": {
+          "candidate_count": 7947,
+          "max_candidates_per_record": 9,
+          "mean_candidates_per_record_including_zero": 1.966349,
+          "mean_candidates_per_record_ci95": [
+            1.937393,
+            1.994928
+          ],
+          "mean_candidates_per_record_n": 8083,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 7542
+        },
+        "v2": {
+          "candidate_count": 54661,
+          "max_candidates_per_record": 201,
+          "mean_candidates_per_record_including_zero": 24.966844,
+          "mean_candidates_per_record_ci95": [
+            24.488776,
+            25.461345
+          ],
+          "mean_candidates_per_record_n": 8083,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 8003
+        },
+        "combined_candidate_count": 62608,
+        "cross_join_pairs": 16332000,
+        "reduction_factor": 260.861232,
+        "combined_candidates_per_record": {
+          "candidate_count": 62608,
+          "max_candidates_per_record": 202,
+          "mean_candidates_per_record_including_zero": 26.933193,
+          "mean_candidates_per_record_ci95": [
+            26.492258,
+            27.422025
+          ],
+          "mean_candidates_per_record_n": 8083,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 8083
+        }
+      },
+      "test_recall_by_relationship_type": {
+        "one_to_one": {
+          "n_positive_groups": 871,
+          "recovered": 871,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "one_to_many": {
+          "n_positive_groups": 47,
+          "recovered": 47,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "many_to_one": {
+          "n_positive_groups": 35,
+          "recovered": 35,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        }
+      },
+      "missed_true_groups_when_recall_below_95": {},
+      "deterministic_signature_sha256": "e1c22610a939e7b33d20cb075603599054a70a87674377ded5bc83449b8102bd",
+      "runtime_seconds": {
+        "v1": 7.889335,
+        "v2_indexed": 4.260258
+      },
+      "peak_working_set_mb": {
+        "v1": 93.406,
+        "v2_indexed": 118.488
+      },
+      "candidate_explosion_warnings": {
+        "v1": [],
+        "v2": []
+      }
+    },
+    {
+      "cohort": "constant_density",
+      "n": 8000,
+      "structural_share": 0.14,
+      "records_per_day": 3,
+      "seed": 42,
+      "noise_level": 1.0,
+      "generation": {
+        "n_ground_truth_txns": 8000,
+        "n_ledger_records": 8000,
+        "n_settlement_records": 8142,
+        "structural_type_counts": {
+          "one_to_one": 6903,
+          "batched_settlement": 723,
+          "split_settlement": 374
+        },
+        "split_counts": {
+          "train": 4400,
+          "test": 2000,
+          "calibration": 800,
+          "val": 800
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 689,
+            "batched_settlement": 73,
+            "split_settlement": 38
+          },
+          "test": {
+            "one_to_one": 1737,
+            "batched_settlement": 164,
+            "split_settlement": 99
+          },
+          "train": {
+            "one_to_one": 3800,
+            "batched_settlement": 411,
+            "split_settlement": 189
+          },
+          "val": {
+            "one_to_one": 677,
+            "batched_settlement": 75,
+            "split_settlement": 48
+          }
+        }
+      },
+      "blocking_counts": {
+        "v1": {
+          "candidate_count": 15633,
+          "max_candidates_per_record": 11,
+          "mean_candidates_per_record_including_zero": 1.936935,
+          "mean_candidates_per_record_ci95": [
+            1.919209,
+            1.957818
+          ],
+          "mean_candidates_per_record_n": 16142,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 14961
+        },
+        "v2": {
+          "candidate_count": 108271,
+          "max_candidates_per_record": 366,
+          "mean_candidates_per_record_including_zero": 24.832858,
+          "mean_candidates_per_record_ci95": [
+            24.528601,
+            25.148248
+          ],
+          "mean_candidates_per_record_n": 16142,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 16034
+        },
+        "combined_candidate_count": 123904,
+        "cross_join_pairs": 65136000,
+        "reduction_factor": 525.697314,
+        "combined_candidates_per_record": {
+          "candidate_count": 123904,
+          "max_candidates_per_record": 366,
+          "mean_candidates_per_record_including_zero": 26.769793,
+          "mean_candidates_per_record_ci95": [
+            26.478382,
+            27.076852
+          ],
+          "mean_candidates_per_record_n": 16142,
+          "mean_candidates_per_record_bootstrap_resamples": 1000,
+          "records_with_at_least_one_candidate": 16142
+        }
+      },
+      "test_recall_by_relationship_type": {
+        "one_to_one": {
+          "n_positive_groups": 1744,
+          "recovered": 1744,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "one_to_many": {
+          "n_positive_groups": 99,
+          "recovered": 99,
+          "recall": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        },
+        "many_to_one": {
+          "n_positive_groups": 64,
+          "recovered": 63,
+          "recall": 0.984375,
+          "ci95": [
+            0.953125,
+            1.0
+          ],
+          "bootstrap_resamples": 1000,
+          "bootstrap_unit": "ground-truth positive group"
+        }
+      },
+      "missed_true_groups_when_recall_below_95": {},
+      "deterministic_signature_sha256": "c4f5415f1a846631da36be261b03781a79a20d5a6c09e9931a6a424151db2d48",
+      "runtime_seconds": {
+        "v1": 14.327015,
+        "v2_indexed": 12.775304
+      },
+      "peak_working_set_mb": {
+        "v1": 103.957,
+        "v2_indexed": 152.266
+      },
+      "candidate_explosion_warnings": {
+        "v1": [],
+        "v2": []
+      }
+    }
+  ]
+}

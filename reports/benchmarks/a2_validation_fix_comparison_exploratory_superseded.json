@@ -1,0 +1,1133 @@
+{
+  "scope": "TRAIN/CALIBRATION/VALIDATION only. Test data and test reports were not read.",
+  "seed": 4219,
+  "bootstrap_resamples": 1000,
+  "costs": {
+    "FP": 10,
+    "FN": 3,
+    "review": 1
+  },
+  "decisions": {
+    "realistic": {
+      "validation_n": 45914,
+      "positives": 2828,
+      "negatives": 43086,
+      "source_records": 6060,
+      "options": {
+        "a_theoretical_0_90_1_3": {
+          "validation_candidate_groups": 45914,
+          "validation_source_records": 6060,
+          "false_positives": 0,
+          "false_negatives": 48,
+          "reviews": 96,
+          "auto_matches": 2713,
+          "total_cost_units": 240,
+          "cost_per_1000_source_records": 39.603960396039604,
+          "cost_per_1000_candidate_groups": 5.22716382802631,
+          "auto_match_rate": 0.059088731105980744,
+          "review_rate": 0.002090865531210524,
+          "auto_match_precision": 1.0,
+          "per_type_recall": {
+            "one_to_one": 0.9918351477449455,
+            "one_to_many": 0.6197183098591549,
+            "many_to_one": 0.6491228070175439
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "one_to_many": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "many_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                32.508250825082506,
+                47.02970297029703
+              ],
+              "auto_match_rate": [
+                0.0570641354282437,
+                0.061375587179003
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0016560168203654867,
+                0.00255146843631773
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                31.683168316831683,
+                47.36386138613861
+              ],
+              "auto_match_rate": [
+                0.05378280815656541,
+                0.065192302100128
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0016303837670746165,
+                0.00251343855956561
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                31.683168316831683,
+                47.36386138613861
+              ],
+              "auto_match_rate": [
+                0.05378280815656541,
+                0.065192302100128
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0016303837670746165,
+                0.00255146843631773
+              ]
+            }
+          }
+        },
+        "b_per_type_sigmoid_theoretical_thresholds": {
+          "validation_candidate_groups": 45914,
+          "validation_source_records": 6060,
+          "false_positives": 3,
+          "false_negatives": 46,
+          "reviews": 83,
+          "auto_matches": 2731,
+          "total_cost_units": 251,
+          "cost_per_1000_source_records": 41.41914191419142,
+          "cost_per_1000_candidate_groups": 5.466742170144182,
+          "auto_match_rate": 0.05948076839308272,
+          "review_rate": 0.0018077274905257655,
+          "auto_match_precision": 0.9989015012815818,
+          "per_type_recall": {
+            "one_to_one": 0.9957231726283048,
+            "one_to_many": 0.6338028169014085,
+            "many_to_one": 0.6754385964912281
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "one_to_many": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "many_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                32.83415841584158,
+                50.66006600660066
+              ],
+              "auto_match_rate": [
+                0.057426356676394834,
+                0.06178323421482098
+              ],
+              "auto_match_precision": [
+                0.9974423850835458,
+                1.0
+              ],
+              "review_rate": [
+                0.0014203804655642592,
+                0.0021986047145838364
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                31.67904290429043,
+                50.82508250825082
+              ],
+              "auto_match_rate": [
+                0.0539706850478235,
+                0.06552555263647367
+              ],
+              "auto_match_precision": [
+                0.9974953705248407,
+                1.0
+              ],
+              "review_rate": [
+                0.001435886093527211,
+                0.0022299345075670017
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                31.67904290429043,
+                50.82508250825082
+              ],
+              "auto_match_rate": [
+                0.0539706850478235,
+                0.06552555263647367
+              ],
+              "auto_match_precision": [
+                0.9974423850835458,
+                1.0
+              ],
+              "review_rate": [
+                0.0014203804655642592,
+                0.0022299345075670017
+              ]
+            }
+          },
+          "calibrators": {
+            "one_to_one": {
+              "calibration_n": 9856,
+              "calibration_positives": 4280,
+              "calibration_negatives": 5576,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.255809776642666,
+                0.31448373768379
+              ]
+            },
+            "one_to_many": {
+              "calibration_n": 36008,
+              "calibration_positives": 231,
+              "calibration_negatives": 35777,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.1459522395968447,
+                -0.11294635555115524
+              ]
+            },
+            "many_to_one": {
+              "calibration_n": 30243,
+              "calibration_positives": 191,
+              "calibration_negatives": 30052,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.1399795136245845,
+                0.545672183502441
+              ]
+            }
+          }
+        },
+        "c_per_type_thresholds_raw_minilm": {
+          "validation_candidate_groups": 45914,
+          "validation_source_records": 6060,
+          "false_positives": 0,
+          "false_negatives": 251,
+          "reviews": 296,
+          "auto_matches": 2379,
+          "total_cost_units": 1049,
+          "cost_per_1000_source_records": 173.1023102310231,
+          "cost_per_1000_candidate_groups": 22.847061898331663,
+          "auto_match_rate": 0.051814261445310796,
+          "review_rate": 0.006446835387899115,
+          "auto_match_precision": 1.0,
+          "per_type_recall": {
+            "one_to_one": 0.9230171073094868,
+            "one_to_many": 0.028169014084507043,
+            "many_to_one": 0.008771929824561403
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.0017335236839691405,
+              "high": 0.9958060864147066
+            },
+            "one_to_many": {
+              "low": 0.999405834669113,
+              "high": 0.999405834669113
+            },
+            "many_to_one": {
+              "low": 0.9995585483035979,
+              "high": 0.9995585483035979
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                158.41584158415841,
+                188.44884488448844
+              ],
+              "auto_match_rate": [
+                0.0497139269472548,
+                0.053819800686622996
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.005713237164317096,
+                0.007163625917146183
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                157.09158415841586,
+                190.42904290429044
+              ],
+              "auto_match_rate": [
+                0.04716844797389187,
+                0.05764952911541816
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0056824193937880345,
+                0.007455186459588489
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                157.09158415841586,
+                190.42904290429044
+              ],
+              "auto_match_rate": [
+                0.04716844797389187,
+                0.05764952911541816
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0056824193937880345,
+                0.007455186459588489
+              ]
+            }
+          }
+        },
+        "b_plus_c_per_type_sigmoid_and_thresholds": {
+          "validation_candidate_groups": 45914,
+          "validation_source_records": 6060,
+          "false_positives": 0,
+          "false_negatives": 251,
+          "reviews": 296,
+          "auto_matches": 2379,
+          "total_cost_units": 1049,
+          "cost_per_1000_source_records": 173.1023102310231,
+          "cost_per_1000_candidate_groups": 22.847061898331663,
+          "auto_match_rate": 0.051814261445310796,
+          "review_rate": 0.006446835387899115,
+          "auto_match_precision": 1.0,
+          "per_type_recall": {
+            "one_to_one": 0.9230171073094868,
+            "one_to_many": 0.028169014084507043,
+            "many_to_one": 0.008771929824561403
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.00046767363072524183,
+              "high": 0.9992416840852233
+            },
+            "one_to_many": {
+              "low": 0.9997749381568649,
+              "high": 0.9997749381568649
+            },
+            "many_to_one": {
+              "low": 0.9999132171183645,
+              "high": 0.9999132171183645
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                158.4075907590759,
+                189.1089108910891
+              ],
+              "auto_match_rate": [
+                0.04975687261691053,
+                0.05399137851107319
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.005733520119397465,
+                0.007147942711409011
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                155.27640264026405,
+                191.7615511551155
+              ],
+              "auto_match_rate": [
+                0.047363306735798354,
+                0.057284872261506456
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.005674625964491767,
+                0.007406771126874997
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                155.27640264026405,
+                191.7615511551155
+              ],
+              "auto_match_rate": [
+                0.047363306735798354,
+                0.057284872261506456
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.005674625964491767,
+                0.007406771126874997
+              ]
+            }
+          },
+          "calibrators": {
+            "one_to_one": {
+              "calibration_n": 9856,
+              "calibration_positives": 4280,
+              "calibration_negatives": 5576,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.255809776642666,
+                0.31448373768379
+              ]
+            },
+            "one_to_many": {
+              "calibration_n": 36008,
+              "calibration_positives": 231,
+              "calibration_negatives": 35777,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.1459522395968447,
+                -0.11294635555115524
+              ]
+            },
+            "many_to_one": {
+              "calibration_n": 30243,
+              "calibration_positives": 191,
+              "calibration_negatives": 30052,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.1399795136245845,
+                0.545672183502441
+              ]
+            }
+          }
+        },
+        "d_enriched_train_realistic_calibration_validation": {
+          "validation_candidate_groups": 45914,
+          "validation_source_records": 6060,
+          "false_positives": 0,
+          "false_negatives": 532,
+          "reviews": 0,
+          "auto_matches": 2296,
+          "total_cost_units": 1596,
+          "cost_per_1000_source_records": 263.36633663366337,
+          "cost_per_1000_candidate_groups": 34.76063945637496,
+          "auto_match_rate": 0.050006533954785035,
+          "review_rate": 0.0,
+          "auto_match_precision": 1.0,
+          "per_type_recall": {
+            "one_to_one": 0.8576982892690513,
+            "one_to_many": 0.29577464788732394,
+            "many_to_one": 0.42105263157894735
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.9996359611060788,
+              "high": 0.9996359611060788
+            },
+            "one_to_many": {
+              "low": 0.9996359611060788,
+              "high": 0.9996359611060788
+            },
+            "many_to_one": {
+              "low": 0.9996359611060788,
+              "high": 0.9996359611060788
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                243.56435643564356,
+                284.15841584158414
+              ],
+              "auto_match_rate": [
+                0.04790323998192201,
+                0.05211523728487864
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                240.59405940594058,
+                287.1410891089109
+              ],
+              "auto_match_rate": [
+                0.045527669607199305,
+                0.05562344873930874
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                240.59405940594058,
+                287.1410891089109
+              ],
+              "auto_match_rate": [
+                0.045527669607199305,
+                0.05562344873930874
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "thresholds": {
+            "low": 0.9996359611060788,
+            "high": 0.9996359611060788
+          },
+          "calibration": {
+            "method": "global sigmoid",
+            "fit_split": "realistic calibration",
+            "calibration_n": 31560,
+            "positives": 1893,
+            "negatives": 29667
+          }
+        }
+      },
+      "embedding_paired_comparison_theoretical_thresholds": {
+        "pr_auc_point_difference_minilm_minus_ngram": -0.0001820284972311459,
+        "cost_point_difference_minilm_minus_ngram_per_1000_source_records": -1.4851485148514851,
+        "pr_auc_ci95": {
+          "anchor_transaction": [
+            -0.0003599395549392259,
+            -3.5291401859019475E-05
+          ],
+          "14_day_block": [
+            -0.0003527371378985067,
+            -3.052695213904834E-05
+          ]
+        },
+        "pr_auc_headline_wider_ci95": [
+          -0.0003599395549392259,
+          -3.052695213904834E-05
+        ],
+        "cost_per_1000_source_records_ci95": {
+          "anchor_transaction": [
+            -7.095709570957096,
+            2.8052805280528053
+          ],
+          "14_day_block": [
+            -7.260726072607261,
+            3.1353135313531353
+          ]
+        },
+        "cost_per_1000_source_records_headline_wider_ci95": [
+          -7.260726072607261,
+          3.1353135313531353
+        ]
+      }
+    },
+    "structural_enriched": {
+      "validation_n": 51531,
+      "positives": 2665,
+      "negatives": 48866,
+      "source_records": 6084,
+      "options": {
+        "a_theoretical_0_90_1_3": {
+          "validation_candidate_groups": 51531,
+          "validation_source_records": 6084,
+          "false_positives": 3,
+          "false_negatives": 80,
+          "reviews": 172,
+          "auto_matches": 2481,
+          "total_cost_units": 442,
+          "cost_per_1000_source_records": 72.64957264957265,
+          "cost_per_1000_candidate_groups": 8.577361200054336,
+          "auto_match_rate": 0.048145776328811785,
+          "review_rate": 0.0033377966660844928,
+          "auto_match_precision": 0.9987908101571947,
+          "per_type_recall": {
+            "one_to_one": 0.9968094804010939,
+            "one_to_many": 0.5229007633587787,
+            "many_to_one": 0.7368421052631579
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "one_to_many": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "many_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                61.30834976988823,
+                84.32363576594345
+              ],
+              "auto_match_rate": [
+                0.046249332332303814,
+                0.050270681993370744
+              ],
+              "auto_match_precision": [
+                0.9971886985239995,
+                1.0
+              ],
+              "review_rate": [
+                0.002820687293012099,
+                0.003902614323468368
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                61.801446416831034,
+                84.32774490466797
+              ],
+              "auto_match_rate": [
+                0.04310818741685231,
+                0.054008142801308945
+              ],
+              "auto_match_precision": [
+                0.9974946760162718,
+                1.0
+              ],
+              "review_rate": [
+                0.002818555639826339,
+                0.00397785402699493
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                61.30834976988823,
+                84.32774490466797
+              ],
+              "auto_match_rate": [
+                0.04310818741685231,
+                0.054008142801308945
+              ],
+              "auto_match_precision": [
+                0.9971886985239995,
+                1.0
+              ],
+              "review_rate": [
+                0.002818555639826339,
+                0.00397785402699493
+              ]
+            }
+          }
+        },
+        "b_per_type_sigmoid_theoretical_thresholds": {
+          "validation_candidate_groups": 51531,
+          "validation_source_records": 6084,
+          "false_positives": 4,
+          "false_negatives": 85,
+          "reviews": 143,
+          "auto_matches": 2505,
+          "total_cost_units": 438,
+          "cost_per_1000_source_records": 71.99211045364892,
+          "cost_per_1000_candidate_groups": 8.499738021773302,
+          "auto_match_rate": 0.04861151539849799,
+          "review_rate": 0.002775028623546991,
+          "auto_match_precision": 0.9984031936127744,
+          "per_type_recall": {
+            "one_to_one": 0.9981768459434822,
+            "one_to_many": 0.5763358778625954,
+            "many_to_one": 0.7655502392344498
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "one_to_many": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            },
+            "many_to_one": {
+              "low": 0.3333333333333333,
+              "high": 0.9
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                61.1439842209073,
+                84.48389217619987
+              ],
+              "auto_match_rate": [
+                0.04648865376362316,
+                0.05076090545214985
+              ],
+              "auto_match_precision": [
+                0.9967973416809599,
+                0.9996049303718569
+              ],
+              "review_rate": [
+                0.0022531136662856466,
+                0.0032753565786009637
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                60.486522024983564,
+                84.81673241288625
+              ],
+              "auto_match_rate": [
+                0.04329786468786168,
+                0.0547393409694794
+              ],
+              "auto_match_precision": [
+                0.9967558470657328,
+                0.9996115221987315
+              ],
+              "review_rate": [
+                0.002305382029625695,
+                0.003300658966906662
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                60.486522024983564,
+                84.81673241288625
+              ],
+              "auto_match_rate": [
+                0.04329786468786168,
+                0.0547393409694794
+              ],
+              "auto_match_precision": [
+                0.9967558470657328,
+                0.9996115221987315
+              ],
+              "review_rate": [
+                0.0022531136662856466,
+                0.003300658966906662
+              ]
+            }
+          },
+          "calibrators": {
+            "one_to_one": {
+              "calibration_n": 9856,
+              "calibration_positives": 4280,
+              "calibration_negatives": 5576,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.1332206310724777,
+                0.01076785226993393
+              ]
+            },
+            "one_to_many": {
+              "calibration_n": 36008,
+              "calibration_positives": 231,
+              "calibration_negatives": 35777,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.2080556989385962,
+                -0.08130463182764355
+              ]
+            },
+            "many_to_one": {
+              "calibration_n": 30243,
+              "calibration_positives": 191,
+              "calibration_negatives": 30052,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.216966440934697,
+                0.4829665443657779
+              ]
+            }
+          }
+        },
+        "c_per_type_thresholds_raw_minilm": {
+          "validation_candidate_groups": 51531,
+          "validation_source_records": 6084,
+          "false_positives": 0,
+          "false_negatives": 468,
+          "reviews": 255,
+          "auto_matches": 2048,
+          "total_cost_units": 1659,
+          "cost_per_1000_source_records": 272.6824457593688,
+          "cost_per_1000_candidate_groups": 32.19421319205915,
+          "auto_match_rate": 0.03974306727988978,
+          "review_rate": 0.004948477615415964,
+          "auto_match_precision": 1.0,
+          "per_type_recall": {
+            "one_to_one": 0.9320875113947129,
+            "one_to_many": 0.007633587786259542,
+            "many_to_one": 0.004784688995215311
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.0019473015329650833,
+              "high": 0.9960166147157955
+            },
+            "one_to_many": {
+              "low": 0.9994836284427105,
+              "high": 0.9994836284427105
+            },
+            "many_to_one": {
+              "low": 0.9995991181304111,
+              "high": 0.9995991181304111
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                252.62163050624588,
+                293.5609796186719
+              ],
+              "auto_match_rate": [
+                0.0378411688028172,
+                0.04160144477929919
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.0043102797635953885,
+                0.0056305916549370455
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                251.64365548980933,
+                294.21433267587116
+              ],
+              "auto_match_rate": [
+                0.0353473417680689,
+                0.04513364624878594
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.004163713037679378,
+                0.00592215595411661
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                251.64365548980933,
+                294.21433267587116
+              ],
+              "auto_match_rate": [
+                0.0353473417680689,
+                0.04513364624878594
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.004163713037679378,
+                0.00592215595411661
+              ]
+            }
+          }
+        },
+        "b_plus_c_per_type_sigmoid_and_thresholds": {
+          "validation_candidate_groups": 51531,
+          "validation_source_records": 6084,
+          "false_positives": 0,
+          "false_negatives": 468,
+          "reviews": 255,
+          "auto_matches": 2048,
+          "total_cost_units": 1659,
+          "cost_per_1000_source_records": 272.6824457593688,
+          "cost_per_1000_candidate_groups": 32.19421319205915,
+          "auto_match_rate": 0.03974306727988978,
+          "review_rate": 0.004948477615415964,
+          "auto_match_precision": 1.0,
+          "per_type_recall": {
+            "one_to_one": 0.9320875113947129,
+            "one_to_many": 0.007633587786259542,
+            "many_to_one": 0.004784688995215311
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.0008582184847603163,
+              "high": 0.9981075618933474
+            },
+            "one_to_many": {
+              "low": 0.9998839604251425,
+              "high": 0.9998839604251425
+            },
+            "many_to_one": {
+              "low": 0.9999546656388492,
+              "high": 0.9999546656388492
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                253.9447731755424,
+                292.7350427350427
+              ],
+              "auto_match_rate": [
+                0.037992610958922854,
+                0.04153972147742501
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.004336758332151929,
+                0.0055878955663102164
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                250.64513477975015,
+                296.0223537146614
+              ],
+              "auto_match_rate": [
+                0.03515348931680891,
+                0.045485411352218716
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.004152449861710557,
+                0.005881102054629778
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                250.64513477975015,
+                296.0223537146614
+              ],
+              "auto_match_rate": [
+                0.03515348931680891,
+                0.045485411352218716
+              ],
+              "auto_match_precision": [
+                1.0,
+                1.0
+              ],
+              "review_rate": [
+                0.004152449861710557,
+                0.005881102054629778
+              ]
+            }
+          },
+          "calibrators": {
+            "one_to_one": {
+              "calibration_n": 9856,
+              "calibration_positives": 4280,
+              "calibration_negatives": 5576,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.1332206310724777,
+                0.01076785226993393
+              ]
+            },
+            "one_to_many": {
+              "calibration_n": 36008,
+              "calibration_positives": 231,
+              "calibration_negatives": 35777,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.2080556989385962,
+                -0.08130463182764355
+              ]
+            },
+            "many_to_one": {
+              "calibration_n": 30243,
+              "calibration_positives": 191,
+              "calibration_negatives": 30052,
+              "method": "sigmoid on logit(raw probability)",
+              "parameters": [
+                1.216966440934697,
+                0.4829665443657779
+              ]
+            }
+          }
+        },
+        "d_enriched_train_realistic_calibration_validation": {
+          "validation_candidate_groups": 51531,
+          "validation_source_records": 6084,
+          "false_positives": 26,
+          "false_negatives": 114,
+          "reviews": 0,
+          "auto_matches": 2577,
+          "total_cost_units": 602,
+          "cost_per_1000_source_records": 98.94806048652202,
+          "cost_per_1000_candidate_groups": 11.682288331295725,
+          "auto_match_rate": 0.050008732607556616,
+          "review_rate": 0.0,
+          "auto_match_precision": 0.9899107489328677,
+          "per_type_recall": {
+            "one_to_one": 0.9990884229717412,
+            "one_to_many": 0.7366412213740458,
+            "many_to_one": 0.7942583732057417
+          },
+          "per_type_thresholds": {
+            "one_to_one": {
+              "low": 0.6525597091447785,
+              "high": 0.6525597091447785
+            },
+            "one_to_many": {
+              "low": 0.6525597091447785,
+              "high": 0.6525597091447785
+            },
+            "many_to_one": {
+              "low": 0.6525597091447785,
+              "high": 0.6525597091447785
+            }
+          },
+          "bootstrap_ci95": {
+            "anchor_transaction": {
+              "cost_per_1000_source_records": [
+                80.86785009861933,
+                118.36785009861931
+              ],
+              "auto_match_rate": [
+                0.04806083622866901,
+                0.0518955528889133
+              ],
+              "auto_match_precision": [
+                0.9857742913766512,
+                0.9936622251989696
+              ],
+              "review_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "14_day_block": {
+              "cost_per_1000_source_records": [
+                79.8775476660092,
+                115.87771203155819
+              ],
+              "auto_match_rate": [
+                0.04490152467755097,
+                0.05589722810297525
+              ],
+              "auto_match_precision": [
+                0.986428398963652,
+                0.9936956049687623
+              ],
+              "review_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "headline_wider": {
+              "cost_per_1000_source_records": [
+                79.8775476660092,
+                118.36785009861931
+              ],
+              "auto_match_rate": [
+                0.04490152467755097,
+                0.05589722810297525
+              ],
+              "auto_match_precision": [
+                0.9857742913766512,
+                0.9936956049687623
+              ],
+              "review_rate": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "thresholds": {
+            "low": 0.6525597091447785,
+            "high": 0.6525597091447785
+          },
+          "calibration": {
+            "method": "global sigmoid",
+            "fit_split": "realistic calibration",
+            "calibration_n": 37403,
+            "positives": 1798,
+            "negatives": 35605
+          }
+        }
+      },
+      "embedding_paired_comparison_theoretical_thresholds": {
+        "pr_auc_point_difference_minilm_minus_ngram": -0.00025871439303082333,
+        "cost_point_difference_minilm_minus_ngram_per_1000_source_records": 1.1505588428665352,
+        "pr_auc_ci95": {
+          "anchor_transaction": [
+            -0.0005631206837536373,
+            6.863282259702553E-05
+          ],
+          "14_day_block": [
+            -0.0005858438246543696,
+            9.119111527663425E-05
+          ]
+        },
+        "pr_auc_headline_wider_ci95": [
+          -0.0005858438246543696,
+          9.119111527663425E-05
+        ],
+        "cost_per_1000_source_records_ci95": {
+          "anchor_transaction": [
+            -3.4516765285996054,
+            5.259697567389875
+          ],
+          "14_day_block": [
+            -3.780407626561473,
+            5.263806706114394
+          ]
+        },
+        "cost_per_1000_source_records_headline_wider_ci95": [
+          -3.780407626561473,
+          5.263806706114394
+        ]
+      }
+    }
+  },
+  "status": "Exploratory run superseded by dense threshold search; validation-only; not used to evaluate fresh test data."
+}

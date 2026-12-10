@@ -48,7 +48,7 @@ export function OutcomeDistributionChart({ summary }: { summary: BatchSummary })
             <BarChart data={data} layout="vertical" margin={{ left: 16, right: 16 }}>
               <XAxis type="number" allowDecimals={false} />
               <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(v: number) => [`${v}`, "count"]} />
+              <Tooltip formatter={(v) => [String(v ?? 0), "count"]} />
               <Bar dataKey="value" radius={[0, 4, 4, 0]}>
                 {data.map((d) => (
                   <Cell key={d.name} fill={COLORS[d.name]} />

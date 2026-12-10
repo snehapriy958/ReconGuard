@@ -1,0 +1,531 @@
+{
+  "seed": 42,
+  "records_per_day": 3,
+  "timeout_seconds_per_dataset": 900,
+  "model_retrained": false,
+  "feature_count_expected": 22,
+  "embedding_backend_pinned": "fallback_ngram_hash",
+  "cases": [
+    {
+      "name": "realistic_20000",
+      "size": 20000,
+      "seed": 42,
+      "noise_level": 1.0,
+      "records_per_day": 3,
+      "structural_share": 0.14,
+      "share_search_trials": [],
+      "data_dir": "C:\\Developers\\Sneha\\Projects\\ReconGuard\\data\\benchmarks\\a2_realistic_20k_seed42",
+      "persisted": true,
+      "generation": {
+        "n_ground_truth_txns": 20000,
+        "n_ledger_records": 20000,
+        "n_settlement_records": 20400,
+        "structural_type_counts": {
+          "one_to_one": 17136,
+          "batched_settlement": 1881,
+          "split_settlement": 983
+        },
+        "split_counts": {
+          "train": 11000,
+          "test": 5000,
+          "val": 2000,
+          "calibration": 2000
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 1727,
+            "batched_settlement": 167,
+            "split_settlement": 106
+          },
+          "test": {
+            "one_to_one": 4292,
+            "batched_settlement": 463,
+            "split_settlement": 245
+          },
+          "train": {
+            "one_to_one": 9399,
+            "batched_settlement": 1055,
+            "split_settlement": 546
+          },
+          "val": {
+            "one_to_one": 1718,
+            "batched_settlement": 196,
+            "split_settlement": 86
+          }
+        }
+      },
+      "ground_truth_positive_groups_by_split_and_type": {
+        "train": {
+          "one_to_one": 9406,
+          "one_to_many": 546,
+          "many_to_one": 419
+        },
+        "calibration": {
+          "one_to_one": 1733,
+          "one_to_many": 106,
+          "many_to_one": 67
+        },
+        "val": {
+          "one_to_one": 1727,
+          "one_to_many": 86,
+          "many_to_one": 75
+        },
+        "test": {
+          "one_to_one": 4296,
+          "one_to_many": 245,
+          "many_to_one": 186
+        }
+      },
+      "blocking": {
+        "v1_candidates": 38757,
+        "v2_candidates": 266309,
+        "combined_candidates": 305066
+      },
+      "candidate_class_balance": {
+        "by_split_and_type": {
+          "train": {
+            "one_to_one": {
+              "candidate_groups": 15897,
+              "positive": 9406,
+              "negative": 6491,
+              "positive_fraction": 0.59168397
+            },
+            "one_to_many": {
+              "candidate_groups": 18442,
+              "positive": 543,
+              "negative": 17899,
+              "positive_fraction": 0.02944366
+            },
+            "many_to_one": {
+              "candidate_groups": 15162,
+              "positive": 403,
+              "negative": 14759,
+              "positive_fraction": 0.02657961
+            }
+          },
+          "calibration": {
+            "one_to_one": {
+              "candidate_groups": 1927,
+              "positive": 1733,
+              "negative": 194,
+              "positive_fraction": 0.89932538
+            },
+            "one_to_many": {
+              "candidate_groups": 235,
+              "positive": 105,
+              "negative": 130,
+              "positive_fraction": 0.44680851
+            },
+            "many_to_one": {
+              "candidate_groups": 146,
+              "positive": 64,
+              "negative": 82,
+              "positive_fraction": 0.43835616
+            }
+          },
+          "val": {
+            "one_to_one": {
+              "candidate_groups": 1948,
+              "positive": 1727,
+              "negative": 221,
+              "positive_fraction": 0.88655031
+            },
+            "one_to_many": {
+              "candidate_groups": 190,
+              "positive": 86,
+              "negative": 104,
+              "positive_fraction": 0.45263158
+            },
+            "many_to_one": {
+              "candidate_groups": 171,
+              "positive": 72,
+              "negative": 99,
+              "positive_fraction": 0.42105263
+            }
+          },
+          "test": {
+            "one_to_one": {
+              "candidate_groups": 5658,
+              "positive": 4296,
+              "negative": 1362,
+              "positive_fraction": 0.7592789
+            },
+            "one_to_many": {
+              "candidate_groups": 1656,
+              "positive": 245,
+              "negative": 1411,
+              "positive_fraction": 0.14794686
+            },
+            "many_to_one": {
+              "candidate_groups": 1369,
+              "positive": 181,
+              "negative": 1188,
+              "positive_fraction": 0.13221329
+            }
+          }
+        },
+        "cross_split_excluded_from_split_class_balance": {
+          "one_to_one": {
+            "positive": 0,
+            "negative": 13327
+          },
+          "one_to_many": {
+            "positive": 0,
+            "negative": 126251
+          },
+          "many_to_one": {
+            "positive": 0,
+            "negative": 102687
+          }
+        }
+      },
+      "feature_count_for_model": 22,
+      "extracted_dataframe_column_count_including_ids": 26,
+      "feature_names": [
+        "abs_amount_diff",
+        "amount_ratio",
+        "candidate_count_for_ledger",
+        "candidate_count_for_settlement",
+        "competing_candidate_count",
+        "date_diff_days",
+        "description_embedding_cosine_similarity",
+        "group_size",
+        "is_potential_many_to_one",
+        "is_potential_one_to_many",
+        "reference_both_missing",
+        "reference_exact_match",
+        "reference_missing_ledger",
+        "reference_similarity",
+        "reference_substring_overlap",
+        "relative_amount_diff",
+        "vendor_embedding_cosine_similarity",
+        "vendor_exact_normalized_match",
+        "vendor_jaro_winkler_similarity",
+        "vendor_levenshtein_similarity",
+        "vendor_token_set_similarity",
+        "vendor_token_sort_similarity"
+      ],
+      "embedding_backend": "fallback_ngram_hash",
+      "scored_candidates": 305066,
+      "model_retrained": false,
+      "blocking_complete": true,
+      "feature_extraction_complete": true,
+      "timings_and_memory": {
+        "v1_blocking_seconds": 31.330515,
+        "v1_peak_working_set_mb": 149.391,
+        "v2_blocking_seconds": 4.572769,
+        "v2_peak_working_set_mb": 264.34,
+        "feature_extraction_seconds": 509.048367,
+        "feature_extraction_peak_working_set_mb": 995.289,
+        "lightgbm_scoring_seconds": 1.011013,
+        "lightgbm_peak_working_set_mb": 967.633,
+        "feature_extraction_seconds_per_10k_candidates": 16.6865,
+        "lightgbm_scoring_seconds_per_10k_candidates": 0.033141,
+        "feature_plus_scoring_seconds": 510.05938,
+        "generation_blocking_features_scoring_seconds": 546.599653,
+        "whole_process_peak_working_set_mb": 995.289
+      }
+    },
+    {
+      "name": "structural_enriched_20000",
+      "size": 20000,
+      "seed": 42,
+      "noise_level": 1.0,
+      "records_per_day": 3,
+      "structural_share": 0.23,
+      "share_search_trials": [
+        {
+          "structural_share": 0.14,
+          "test_positive_groups": {
+            "one_to_one": 4296,
+            "one_to_many": 245,
+            "many_to_one": 186
+          }
+        },
+        {
+          "structural_share": 0.15,
+          "test_positive_groups": {
+            "one_to_one": 4247,
+            "one_to_many": 261,
+            "many_to_one": 200
+          }
+        },
+        {
+          "structural_share": 0.16,
+          "test_positive_groups": {
+            "one_to_one": 4198,
+            "one_to_many": 276,
+            "many_to_one": 207
+          }
+        },
+        {
+          "structural_share": 0.17,
+          "test_positive_groups": {
+            "one_to_one": 4138,
+            "one_to_many": 298,
+            "many_to_one": 226
+          }
+        },
+        {
+          "structural_share": 0.18,
+          "test_positive_groups": {
+            "one_to_one": 4091,
+            "one_to_many": 319,
+            "many_to_one": 231
+          }
+        },
+        {
+          "structural_share": 0.19,
+          "test_positive_groups": {
+            "one_to_one": 4036,
+            "one_to_many": 337,
+            "many_to_one": 253
+          }
+        },
+        {
+          "structural_share": 0.2,
+          "test_positive_groups": {
+            "one_to_one": 3999,
+            "one_to_many": 356,
+            "many_to_one": 253
+          }
+        },
+        {
+          "structural_share": 0.21,
+          "test_positive_groups": {
+            "one_to_one": 3950,
+            "one_to_many": 370,
+            "many_to_one": 269
+          }
+        },
+        {
+          "structural_share": 0.22,
+          "test_positive_groups": {
+            "one_to_one": 3891,
+            "one_to_many": 385,
+            "many_to_one": 286
+          }
+        },
+        {
+          "structural_share": 0.23,
+          "test_positive_groups": {
+            "one_to_one": 3828,
+            "one_to_many": 401,
+            "many_to_one": 307
+          }
+        }
+      ],
+      "data_dir": "C:\\Developers\\Sneha\\Projects\\ReconGuard\\data\\benchmarks\\a2_structural_enriched_20k_seed42",
+      "persisted": true,
+      "generation": {
+        "n_ground_truth_txns": 20000,
+        "n_ledger_records": 20000,
+        "n_settlement_records": 20551,
+        "structural_type_counts": {
+          "one_to_one": 15287,
+          "batched_settlement": 3109,
+          "split_settlement": 1604
+        },
+        "split_counts": {
+          "train": 11000,
+          "test": 5000,
+          "val": 2000,
+          "calibration": 2000
+        },
+        "split_by_structural_type": {
+          "calibration": {
+            "one_to_one": 1537,
+            "batched_settlement": 292,
+            "split_settlement": 171
+          },
+          "test": {
+            "one_to_one": 3821,
+            "batched_settlement": 778,
+            "split_settlement": 401
+          },
+          "train": {
+            "one_to_one": 8397,
+            "batched_settlement": 1729,
+            "split_settlement": 874
+          },
+          "val": {
+            "one_to_one": 1532,
+            "batched_settlement": 310,
+            "split_settlement": 158
+          }
+        }
+      },
+      "ground_truth_positive_groups_by_split_and_type": {
+        "train": {
+          "one_to_one": 8409,
+          "one_to_many": 874,
+          "many_to_one": 687
+        },
+        "calibration": {
+          "one_to_one": 1546,
+          "one_to_many": 171,
+          "many_to_one": 117
+        },
+        "val": {
+          "one_to_one": 1536,
+          "one_to_many": 158,
+          "many_to_one": 120
+        },
+        "test": {
+          "one_to_one": 3828,
+          "one_to_many": 401,
+          "many_to_one": 307
+        }
+      },
+      "blocking": {
+        "v1_candidates": 35568,
+        "v2_candidates": 298381,
+        "combined_candidates": 333949
+      },
+      "candidate_class_balance": {
+        "by_split_and_type": {
+          "train": {
+            "one_to_one": {
+              "candidate_groups": 14533,
+              "positive": 8409,
+              "negative": 6124,
+              "positive_fraction": 0.57861419
+            },
+            "one_to_many": {
+              "candidate_groups": 21794,
+              "positive": 867,
+              "negative": 20927,
+              "positive_fraction": 0.03978159
+            },
+            "many_to_one": {
+              "candidate_groups": 16253,
+              "positive": 660,
+              "negative": 15593,
+              "positive_fraction": 0.04060789
+            }
+          },
+          "calibration": {
+            "one_to_one": {
+              "candidate_groups": 1735,
+              "positive": 1546,
+              "negative": 189,
+              "positive_fraction": 0.89106628
+            },
+            "one_to_many": {
+              "candidate_groups": 318,
+              "positive": 168,
+              "negative": 150,
+              "positive_fraction": 0.52830189
+            },
+            "many_to_one": {
+              "candidate_groups": 231,
+              "positive": 113,
+              "negative": 118,
+              "positive_fraction": 0.48917749
+            }
+          },
+          "val": {
+            "one_to_one": {
+              "candidate_groups": 1745,
+              "positive": 1536,
+              "negative": 209,
+              "positive_fraction": 0.88022923
+            },
+            "one_to_many": {
+              "candidate_groups": 290,
+              "positive": 158,
+              "negative": 132,
+              "positive_fraction": 0.54482759
+            },
+            "many_to_one": {
+              "candidate_groups": 244,
+              "positive": 111,
+              "negative": 133,
+              "positive_fraction": 0.45491803
+            }
+          },
+          "test": {
+            "one_to_one": {
+              "candidate_groups": 5131,
+              "positive": 3828,
+              "negative": 1303,
+              "positive_fraction": 0.7460534
+            },
+            "one_to_many": {
+              "candidate_groups": 2091,
+              "positive": 399,
+              "negative": 1692,
+              "positive_fraction": 0.19081779
+            },
+            "many_to_one": {
+              "candidate_groups": 1674,
+              "positive": 297,
+              "negative": 1377,
+              "positive_fraction": 0.17741935
+            }
+          }
+        },
+        "cross_split_excluded_from_split_class_balance": {
+          "one_to_one": {
+            "positive": 0,
+            "negative": 12424
+          },
+          "one_to_many": {
+            "positive": 0,
+            "negative": 145585
+          },
+          "many_to_one": {
+            "positive": 0,
+            "negative": 109901
+          }
+        }
+      },
+      "feature_count_for_model": 22,
+      "extracted_dataframe_column_count_including_ids": 26,
+      "feature_names": [
+        "abs_amount_diff",
+        "amount_ratio",
+        "candidate_count_for_ledger",
+        "candidate_count_for_settlement",
+        "competing_candidate_count",
+        "date_diff_days",
+        "description_embedding_cosine_similarity",
+        "group_size",
+        "is_potential_many_to_one",
+        "is_potential_one_to_many",
+        "reference_both_missing",
+        "reference_exact_match",
+        "reference_missing_ledger",
+        "reference_similarity",
+        "reference_substring_overlap",
+        "relative_amount_diff",
+        "vendor_embedding_cosine_similarity",
+        "vendor_exact_normalized_match",
+        "vendor_jaro_winkler_similarity",
+        "vendor_levenshtein_similarity",
+        "vendor_token_set_similarity",
+        "vendor_token_sort_similarity"
+      ],
+      "embedding_backend": "fallback_ngram_hash",
+      "scored_candidates": 333949,
+      "model_retrained": false,
+      "blocking_complete": true,
+      "feature_extraction_complete": true,
+      "timings_and_memory": {
+        "v1_blocking_seconds": 30.359585,
+        "v1_peak_working_set_mb": 152.547,
+        "v2_blocking_seconds": 5.055489,
+        "v2_peak_working_set_mb": 276.984,
+        "feature_extraction_seconds": 620.445073,
+        "feature_extraction_peak_working_set_mb": 1150.074,
+        "lightgbm_scoring_seconds": 1.13025,
+        "lightgbm_peak_working_set_mb": 1068.473,
+        "feature_extraction_seconds_per_10k_candidates": 18.579037,
+        "lightgbm_scoring_seconds_per_10k_candidates": 0.033845,
+        "feature_plus_scoring_seconds": 621.575323,
+        "generation_blocking_features_scoring_seconds": 657.669969,
+        "whole_process_peak_working_set_mb": 1150.074
+      }
+    }
+  ]
+}

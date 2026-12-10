@@ -1,0 +1,157 @@
+{
+  "seed": 42,
+  "constant_density_records_per_day": 3,
+  "embedding_backend": "fallback_ngram_hash (pinned to existing feature report)",
+  "results": [
+    {
+      "dataset": "original_600",
+      "ledger_records": 586,
+      "settlement_records": 607,
+      "v1_candidates": 1142,
+      "v2_candidates": 9838,
+      "total_candidates": 10980,
+      "feature_distributions": {
+        "candidate_count_for_ledger": {
+          "n": 10980,
+          "mean": 49.408379,
+          "p50": 40.0,
+          "p95": 114.0
+        },
+        "candidate_count_for_settlement": {
+          "n": 10980,
+          "mean": 61.179599,
+          "p50": 52.0,
+          "p95": 173.0
+        },
+        "competing_candidate_count": {
+          "n": 10980,
+          "mean": 108.587978,
+          "p50": 94.0,
+          "p95": 264.0
+        }
+      }
+    },
+    {
+      "dataset": "constant_density_5000",
+      "ledger_records": 5000,
+      "settlement_records": 5074,
+      "v1_candidates": 9690,
+      "v2_candidates": 67207,
+      "total_candidates": 76897,
+      "feature_distributions": {
+        "candidate_count_for_ledger": {
+          "n": 76897,
+          "mean": 42.272702,
+          "p50": 36.0,
+          "p95": 98.0
+        },
+        "candidate_count_for_settlement": {
+          "n": 76897,
+          "mean": 47.355853,
+          "p50": 40.0,
+          "p95": 110.0
+        },
+        "competing_candidate_count": {
+          "n": 76897,
+          "mean": 87.628555,
+          "p50": 77.0,
+          "p95": 185.0
+        }
+      },
+      "transfer_check_only_not_headline": {
+        "model_artifact": "models/reconlens_phase4_final.joblib",
+        "model_artifact_sha256": "9ff82c1ed40fac2c35a36a46badc62337db9daed5b9b0d92392698924d27e313",
+        "no_retraining": true,
+        "threshold": 0.5,
+        "test_candidates": 2101,
+        "by_relationship_type": {
+          "one_to_one": {
+            "n_candidates": 1436,
+            "n_positive": 1082,
+            "precision": {
+              "n": 1436,
+              "estimate": 0.999075,
+              "ci95": [
+                0.997255,
+                1.0
+              ],
+              "resamples": 1000,
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 1144,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
+            },
+            "recall": {
+              "n": 1436,
+              "estimate": 0.998152,
+              "ci95": [
+                0.995375,
+                1.0
+              ],
+              "resamples": 1000,
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 1144,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
+            }
+          },
+          "one_to_many": {
+            "n_candidates": 395,
+            "n_positive": 57,
+            "precision": {
+              "n": 395,
+              "estimate": 0.875,
+              "ci95": [
+                0.797096,
+                0.942321
+              ],
+              "resamples": 1000,
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 493,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
+            },
+            "recall": {
+              "n": 395,
+              "estimate": 0.982456,
+              "ci95": [
+                0.941147,
+                1.0
+              ],
+              "resamples": 1000,
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 493,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
+            }
+          },
+          "many_to_one": {
+            "n_candidates": 270,
+            "n_positive": 46,
+            "precision": {
+              "n": 270,
+              "estimate": 0.944444,
+              "ci95": [
+                0.896541,
+                0.985789
+              ],
+              "resamples": 1000,
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 473,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
+            },
+            "recall": {
+              "n": 270,
+              "estimate": 0.73913,
+              "ci95": [
+                0.654074,
+                0.821171
+              ],
+              "resamples": 1000,
+              "bootstrap_unit": "ground-truth transaction ID",
+              "n_ground_truth_transactions": 473,
+              "multi_transaction_candidate_weight": "mean bootstrap multiplicity across member transaction IDs"
+            }
+          }
+        },
+        "note": "Transfer check on synthetic constant-density distribution; not used for model or threshold selection."
+      }
+    }
+  ]
+}

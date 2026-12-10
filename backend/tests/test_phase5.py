@@ -96,11 +96,61 @@ def test_one_to_one_does_not_get_structural_flags():
     assert "STRUCTURAL_MATCH" not in flags
     assert "KNOWN_LOW_GENERALIZATION" not in flags
 
-def test_many_to_one_flags_insufficient_validation_sample():
+def test_many_to_one_no_longer_flags_sufficient_validation_as_insufficient():
     flags = compute_risk_flags({"competing_candidate_count": 0, "reference_exact_match": 1,
                                   "reference_substring_overlap": 1, "reference_similarity": 1.0,
                                   "reference_both_missing": 0}, "many_to_one")
-    assert "INSUFFICIENT_VALIDATION_SAMPLE" in flags
+    assert "INSUFFICIENT_VALIDATION_SAMPLE" not in flags
+
+def test_high_competition_uses_artifact_supplied_train_percentile():
+    base = {"reference_exact_match": 1, "reference_substring_overlap": 1,
+            "reference_similarity": 1.0, "reference_both_missing": 0}
+    assert "HIGH_COMPETITION" not in compute_risk_flags({**base, "competing_candidate_count": 8},
+                                                         "one_to_one", 9.0)
+    assert "HIGH_COMPETITION" in compute_risk_flags({**base, "competing_candidate_count": 9},
+                                                    "one_to_one", 9.0)
+
+def test_active_artifact_competition_threshold_matches_benchmark_json():
+    import joblib
+    from pathlib import Path
+    import json
+
+    root = Path(__file__).resolve().parents[2]
+    bundle = joblib.load(root / "models/reconguard_a2_realistic_seed42_ngram_v1.joblib")
+    risk_policy = bundle["risk_policy"]
+    benchmark = json.loads((root / "reports/benchmarks/phase_s2_risk_flags.json").read_text())
+    assert risk_policy["high_competition_threshold"] == benchmark["risk_policy"]["high_competition_threshold"]
+    assert risk_policy["high_competition_fit_split"] == "train"
+    assert risk_policy["high_competition_fit_candidate_rows"] == benchmark["risk_policy"]["high_competition_fit_candidate_rows"]
+
+
+@pytest.mark.needs_cache
+def test_active_artifact_competition_threshold_matches_train_percentile():
+    import joblib
+    import numpy as np
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    features_path = root / "data/benchmarks/a2_realistic_seed42_ngram/train/features.parquet"
+    if not features_path.is_file():
+        pytest.skip(f"requires locally generated benchmark cache: {features_path}")
+    bundle = joblib.load(root / "models/reconguard_a2_realistic_seed42_ngram_v1.joblib")
+    train = __import__("pandas").read_parquet(features_path)
+    risk_policy = bundle["risk_policy"]
+    expected = float(train.competing_candidate_count.quantile(.95, interpolation="linear"))
+    assert np.isclose(risk_policy["high_competition_threshold"], expected)
+    assert risk_policy["high_competition_fit_split"] == "train"
+    assert risk_policy["high_competition_fit_candidate_rows"] == len(train)
+
+def test_known_low_generalization_cites_current_generated_recall_interval():
+    from backend.app.workflow.risk import risk_explanation
+    from pathlib import Path
+    import json
+    result = json.loads((Path(__file__).resolve().parents[2] / "reports/benchmarks/baselines.json").read_text())
+    row = result["datasets"]["realistic"]["systems"]["chosen_a2"]["by_relationship_type"]["one_to_many"]
+    message = risk_explanation("KNOWN_LOW_GENERALIZATION", "one_to_many")
+    assert f"{row['recall']:.1%}" in message
+    assert f"{row['ci95']['recall']['headline_wider'][0]:.1%}" in message
 
 def test_risk_flags_never_alter_probability_semantics():
     """Risk is metadata, never a probability override — spec section 10."""

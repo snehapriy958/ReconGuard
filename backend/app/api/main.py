@@ -5,14 +5,33 @@ here; this layer is orchestration, persistence, and human oversight.
 """
 from typing import Optional
 import logging
+import os
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
+from backend.app.csv_validator import validate_and_parse_csv
+from backend.app.demo_datasets import (
+    list_demo_datasets,
+    get_demo_dataset_metadata,
+    get_demo_dataset_records,
+    get_demo_dataset_file_path,
+)
+from backend.app.model_evaluation import get_model_evaluation_data
+from backend.app.export import (
+    generate_matched_export_csv,
+    generate_exceptions_export_csv,
+    generate_reconciliation_statement,
+    BatchNotFoundError,
+    BatchNotCompletedError,
+)
+from backend.app.portfolio import get_portfolio_analytics
+
 from backend.app.db import get_db, init_db
-from backend.app.pipeline import process_batch
+from backend.app.pipeline import process_batch, get_high_competition_threshold
 from backend.app.review_actions import approve_review, reject_review, ReviewNotFoundError, ReviewAlreadyResolvedError
 from backend.app.audit import get_audit_trail, get_decision_audit_trail
 from backend.app.models.batch import Batch
@@ -33,9 +52,15 @@ logger = logging.getLogger("reconlens")
 # Scoped to local dev origins only — this is a local demonstration project,
 # not a deployed multi-tenant service, so a permissive-but-explicit list is
 # appropriate rather than a wildcard.
+_configured_cors_origins = os.environ.get("RECONGUARD_CORS_ORIGINS")
+_allowed_cors_origins = (
+    [origin.strip() for origin in _configured_cors_origins.split(",") if origin.strip()]
+    if _configured_cors_origins is not None
+    else ["http://localhost:3000", "http://127.0.0.1:3000"]
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=_allowed_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -146,6 +171,30 @@ def create_batch(payload: BatchIn, db: Session = Depends(get_db)):
     return {"batch_id": batch.id, "status": batch.status, "summary": batch.summary}
 
 
+@app.post("/batches/upload")
+async def upload_batch(
+    ledger_file: UploadFile = File(..., description="Ledger CSV file"),
+    settlement_file: UploadFile = File(..., description="Settlement CSV file"),
+    db: Session = Depends(get_db),
+):
+    ledger_bytes = await ledger_file.read()
+    settlement_bytes = await settlement_file.read()
+
+    ledger_records, ledger_errors = validate_and_parse_csv(ledger_bytes, "ledger")
+    settlement_records, settlement_errors = validate_and_parse_csv(settlement_bytes, "settlement")
+
+    all_errors = ledger_errors + settlement_errors
+    if all_errors:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "CSV validation failed", "errors": all_errors},
+        )
+
+    batch = process_batch(db, ledger_records, settlement_records)
+    return {"batch_id": batch.id, "status": batch.status, "summary": batch.summary}
+
+
+
 @app.get("/batches/{batch_id}")
 def get_batch(batch_id: str, db: Session = Depends(get_db)):
     batch = db.query(Batch).filter(Batch.id == batch_id).first()
@@ -216,7 +265,7 @@ def get_decision(decision_id: str, db: Session = Depends(get_db)):
     # reasons — reused here rather than duplicated in the frontend, so a
     # wording change only ever needs to happen in one place.
     payload["risk_flag_explanations"] = {
-        flag: risk_explanation(flag, d.relationship_type) for flag in d.risk_flags
+        flag: risk_explanation(flag, d.relationship_type, get_high_competition_threshold()) for flag in d.risk_flags
     }
     payload["all_features"] = features
 
@@ -355,7 +404,8 @@ def get_exception(exception_id: str, db: Session = Depends(get_db)):
     d = e.decision
 
     features, all_present, _ = _recompute_full_features(d, db) if d else (None, False, {})
-    analysis = analyze_exception(e.category, features, d.workflow_state if d else "FAILED", all_present)
+    analysis = analyze_exception(e.category, features, d.workflow_state if d else "FAILED", all_present,
+                                 get_high_competition_threshold())
 
     return {
         "exception_id": e.id, "decision_id": e.decision_id,
@@ -395,3 +445,111 @@ def audit_trail(entity_type: str, entity_id: str, db: Session = Depends(get_db))
                         "previous_state": e.previous_state, "new_state": e.new_state,
                         "payload": e.payload, "timestamp": e.timestamp.isoformat()}
                        for e in events]}
+
+
+# ---------------- model evaluation ----------------
+
+@app.get("/model/evaluation")
+def get_model_evaluation():
+    return get_model_evaluation_data()
+
+
+# ---------------- demo datasets ----------------
+
+@app.get("/demo-datasets")
+def get_demo_datasets():
+    """List all available preconfigured demo reconciliation scenarios."""
+    return {"datasets": list_demo_datasets()}
+
+
+@app.post("/demo-datasets/{dataset_id}/process")
+def process_demo_dataset_batch(dataset_id: str, db: Session = Depends(get_db)):
+    """Process an allowlisted demo scenario through the reconciliation pipeline."""
+    meta = get_demo_dataset_metadata(dataset_id)
+    if meta is None:
+        raise HTTPException(status_code=404, detail=f"Demo dataset '{dataset_id}' not found")
+
+    try:
+        ledger_records, settlement_records = get_demo_dataset_records(dataset_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Demo dataset '{dataset_id}' not found")
+    except Exception as e:
+        logger.exception("Failed to load demo dataset records for %s", dataset_id)
+        raise HTTPException(status_code=500, detail=f"Failed to load demo dataset: {e}")
+
+    batch = process_batch(db, ledger_records, settlement_records)
+    return {
+        "batch_id": batch.id,
+        "status": batch.status,
+        "summary": batch.summary,
+    }
+
+
+@app.get("/demo-datasets/{dataset_id}/files/{file_type}")
+def download_demo_dataset_file(dataset_id: str, file_type: str):
+    """Download the raw CSV file for a given demo dataset and file type (ledger or settlement)."""
+    if get_demo_dataset_metadata(dataset_id) is None:
+        raise HTTPException(status_code=404, detail=f"Demo dataset '{dataset_id}' not found")
+    try:
+        path = get_demo_dataset_file_path(dataset_id, file_type)
+        return FileResponse(
+            path=str(path),
+            media_type="text/csv",
+            filename=f"{dataset_id}_{file_type}.csv",
+        )
+    except (KeyError, ValueError, FileNotFoundError):
+        raise HTTPException(status_code=404, detail="Requested file not found")
+
+
+# ---------------- export & close package ----------------
+
+@app.get("/batches/{batch_id}/export/matched")
+def export_matched_reconciliation(batch_id: str, db: Session = Depends(get_db)):
+    """Export reconciled matched pairs (auto-matched and approved) as CSV."""
+    try:
+        csv_text = generate_matched_export_csv(db, batch_id)
+        return Response(
+            content=csv_text,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="reconguard_{batch_id}_matched.csv"'},
+        )
+    except BatchNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except BatchNotCompletedError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/batches/{batch_id}/export/exceptions")
+def export_exceptions(batch_id: str, db: Session = Depends(get_db)):
+    """Export unresolved exception records as CSV."""
+    try:
+        csv_text = generate_exceptions_export_csv(db, batch_id)
+        return Response(
+            content=csv_text,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="reconguard_{batch_id}_exceptions.csv"'},
+        )
+    except BatchNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except BatchNotCompletedError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/batches/{batch_id}/export/statement")
+def export_statement(batch_id: str, db: Session = Depends(get_db)):
+    """Export reconciliation closing statement and verified financial invariants as JSON."""
+    try:
+        return generate_reconciliation_statement(db, batch_id)
+    except BatchNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except BatchNotCompletedError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ---------------- portfolio analytics ----------------
+
+@app.get("/analytics/portfolio")
+def get_portfolio_analytics_endpoint(db: Session = Depends(get_db)):
+    """Retrieve cross-batch portfolio reconciliation metrics and history."""
+    return get_portfolio_analytics(db)
+

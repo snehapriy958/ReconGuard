@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "timeouts": [
+    {
+      "timestamp_utc": "2026-12-09T12:11:58.264302+00:00",
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "timeout_seconds": 1,
+      "elapsed_seconds": 1.0482554000045639,
+      "process_tree_terminated": true,
+      "log": "logs\\phase_c2_timeout_report_proof.log"
+    }
+  ]
+}

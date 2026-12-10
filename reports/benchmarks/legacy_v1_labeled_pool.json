@@ -1,0 +1,144 @@
+{
+  "label": "v1 (labeled pool, class-imbalanced)",
+  "source": "reports/phase4/final_held_out_test_evaluation.json",
+  "n": 100,
+  "positives": 77,
+  "negatives": 23,
+  "thresholds": {
+    "high": 0.85,
+    "low": 0.5
+  },
+  "metric_threshold": 0.5,
+  "metrics": {
+    "precision": {
+      "value": 1.0,
+      "anchor_transaction_ci95": [
+        1.0,
+        1.0
+      ],
+      "date_block_ci95": [
+        1.0,
+        1.0
+      ],
+      "headline_ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 100,
+      "bootstrap_resamples": 1000
+    },
+    "recall": {
+      "value": 0.961038961038961,
+      "anchor_transaction_ci95": [
+        0.9090909090909091,
+        1.0
+      ],
+      "date_block_ci95": [
+        0.9230769230769231,
+        1.0
+      ],
+      "headline_ci95": [
+        0.9090909090909091,
+        1.0
+      ],
+      "n": 100,
+      "bootstrap_resamples": 1000
+    },
+    "f1": {
+      "value": 0.9801324503311257,
+      "anchor_transaction_ci95": [
+        0.9523809523809523,
+        1.0
+      ],
+      "date_block_ci95": [
+        0.9600000000000001,
+        1.0
+      ],
+      "headline_ci95": [
+        0.9523809523809523,
+        1.0
+      ],
+      "n": 100,
+      "bootstrap_resamples": 1000
+    },
+    "roc_auc": {
+      "value": 0.9983060417843027,
+      "anchor_transaction_ci95": [
+        0.9930026869682043,
+        1.0
+      ],
+      "date_block_ci95": [
+        0.9949330828059073,
+        1.0
+      ],
+      "headline_ci95": [
+        0.9930026869682043,
+        1.0
+      ],
+      "n": 100,
+      "bootstrap_resamples": 1000
+    },
+    "pr_auc": {
+      "value": 0.9994939555773459,
+      "anchor_transaction_ci95": [
+        0.9976281168819477,
+        1.0
+      ],
+      "date_block_ci95": [
+        0.9986601279595745,
+        1.0
+      ],
+      "headline_ci95": [
+        0.9976281168819477,
+        1.0
+      ],
+      "n": 100,
+      "bootstrap_resamples": 1000
+    },
+    "brier": {
+      "value": 0.020292901897638202,
+      "anchor_transaction_ci95": [
+        0.006270066589147088,
+        0.03860515317532442
+      ],
+      "date_block_ci95": [
+        0.008050968734055274,
+        0.035123159571456515
+      ],
+      "headline_ci95": [
+        0.006270066589147088,
+        0.03860515317532442
+      ],
+      "n": 100,
+      "bootstrap_resamples": 1000
+    },
+    "ece": {
+      "value": 0.05771389742408161,
+      "anchor_transaction_ci95": [
+        0.03494455478293832,
+        0.08529793054327711
+      ],
+      "date_block_ci95": [
+        0.038014654829494246,
+        0.08218103731609464
+      ],
+      "headline_ci95": [
+        0.03494455478293832,
+        0.08529793054327711
+      ],
+      "n": 100,
+      "bootstrap_resamples": 1000
+    }
+  },
+  "bootstrap_units": {
+    "anchor": "ledger-side ground-truth transaction ID",
+    "date_block": "contiguous 14-day date bands",
+    "date_block_count": 13
+  },
+  "auto_match": {
+    "n": 71,
+    "false_positives": 0,
+    "true_positives": 71,
+    "exact_precision_lower_95_one_sided": 0.9586843412930905
+  }
+}

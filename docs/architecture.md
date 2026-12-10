@@ -1,4 +1,7 @@
 # ReconLens — Architecture Notes
+> **Historical (v1, labeled pool, class-imbalanced): this document includes archived numeric examples. Current evidence is in [RESULTS_SUMMARY.md](RESULTS_SUMMARY.md).**
+
+
 
 Living document, updated at the end of each build phase with what was built and why.
 This is what you'll draw from for the 5-minute video and for interview follow-ups.
@@ -159,7 +162,7 @@ Brier score of 0.0. Switched to sigmoid (Platt) scaling: 121 distinct
 values, smooth 0.01-0.99 range, honestly higher Brier (0.00714) that
 reflects real calibration rather than a broken step function.
 
-**Threshold policy:** cost-sensitive three-way policy (HIGH=0.85, LOW=0.50)
+**Archived Phase 4 policy:** cost-sensitive three-way policy (HIGH=0.85, LOW=0.50)
 selected on validation; naive grid search first produced a degenerate
 zero-review-band policy (traced directly to the isotonic collapse above,
 fixed by the calibration fix). Final policy demonstrates genuine bounded
@@ -204,10 +207,11 @@ docs/workflow.md).
 
 **Risk layer built as genuinely separate metadata**, verified structurally:
 `compute_risk_flags()` returns only `list[str]`, with no code path that can
-touch a probability or decision value. Surfaces Phase 4's measured
-limitations (one-to-many `KNOWN_LOW_GENERALIZATION`, many-to-one
-`INSUFFICIENT_VALIDATION_SAMPLE`) as operational metadata rather than
-silently changing thresholds, per spec section 29's explicit instruction.
+touch a probability or decision value. `KNOWN_LOW_GENERALIZATION` cites
+current A2 per-type recall and its wider interval. The obsolete
+`INSUFFICIENT_VALIDATION_SAMPLE` flag was retired after current validation
+contained positive examples of both structural types. `HIGH_COMPETITION`
+uses the active artifact's TRAIN-fitted 95th-percentile feature threshold.
 
 **Real end-to-end batch run against Postgres:** 130 records -> 72
 candidates -> 57 auto-matched / 1 review / 14 exceptions / 9 structural

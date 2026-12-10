@@ -1,0 +1,3112 @@
+{
+  "dataset": "realistic",
+  "seed": 42,
+  "embedding_backend": "sentence-transformers/all-MiniLM-L6-v2",
+  "calibration_fit_split": "calibration",
+  "validation_selection_split": "val",
+  "calibration_candidates": 31560,
+  "validation_candidates": 45914,
+  "validation_positives": 2828,
+  "validation_negatives": 43086,
+  "ece_bins": 15,
+  "validation_calibration_comparison": {
+    "none": {
+      "n": 45914,
+      "positives": 2828,
+      "negatives": 43086,
+      "brier": 0.0013204753390710204,
+      "log_loss": 0.00530232217026605,
+      "ece": 0.0005834077432351391,
+      "ece_bins": 15,
+      "reliability_curve": [
+        {
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.06666666666666667,
+          "n": 42921,
+          "weighted_n": 42921.0,
+          "mean_probability": 0.0005788797228561779,
+          "observed_positive_rate": 0.0005125696046224459
+        },
+        {
+          "bin": 1,
+          "lower": 0.06666666666666667,
+          "upper": 0.13333333333333333,
+          "n": 94,
+          "weighted_n": 94.0,
+          "mean_probability": 0.09563778428780022,
+          "observed_positive_rate": 0.07446808510638298
+        },
+        {
+          "bin": 2,
+          "lower": 0.13333333333333333,
+          "upper": 0.2,
+          "n": 46,
+          "weighted_n": 46.0,
+          "mean_probability": 0.16069874685054014,
+          "observed_positive_rate": 0.1956521739130435
+        },
+        {
+          "bin": 3,
+          "lower": 0.2,
+          "upper": 0.26666666666666666,
+          "n": 22,
+          "weighted_n": 22.0,
+          "mean_probability": 0.23331911381580656,
+          "observed_positive_rate": 0.18181818181818182
+        },
+        {
+          "bin": 4,
+          "lower": 0.26666666666666666,
+          "upper": 0.3333333333333333,
+          "n": 22,
+          "weighted_n": 22.0,
+          "mean_probability": 0.3056799973042836,
+          "observed_positive_rate": 0.2727272727272727
+        },
+        {
+          "bin": 5,
+          "lower": 0.3333333333333333,
+          "upper": 0.4,
+          "n": 13,
+          "weighted_n": 13.0,
+          "mean_probability": 0.3649259429621994,
+          "observed_positive_rate": 0.23076923076923078
+        },
+        {
+          "bin": 6,
+          "lower": 0.4,
+          "upper": 0.4666666666666667,
+          "n": 11,
+          "weighted_n": 11.0,
+          "mean_probability": 0.43088513617219687,
+          "observed_positive_rate": 0.6363636363636364
+        },
+        {
+          "bin": 7,
+          "lower": 0.4666666666666667,
+          "upper": 0.5333333333333333,
+          "n": 7,
+          "weighted_n": 7.0,
+          "mean_probability": 0.4848062814586886,
+          "observed_positive_rate": 0.5714285714285714
+        },
+        {
+          "bin": 8,
+          "lower": 0.5333333333333333,
+          "upper": 0.6,
+          "n": 8,
+          "weighted_n": 8.0,
+          "mean_probability": 0.5588323216872977,
+          "observed_positive_rate": 0.75
+        },
+        {
+          "bin": 9,
+          "lower": 0.6,
+          "upper": 0.6666666666666666,
+          "n": 12,
+          "weighted_n": 12.0,
+          "mean_probability": 0.6411882270768928,
+          "observed_positive_rate": 0.8333333333333334
+        },
+        {
+          "bin": 10,
+          "lower": 0.6666666666666666,
+          "upper": 0.7333333333333333,
+          "n": 10,
+          "weighted_n": 10.0,
+          "mean_probability": 0.6896140935973573,
+          "observed_positive_rate": 0.6
+        },
+        {
+          "bin": 11,
+          "lower": 0.7333333333333333,
+          "upper": 0.8,
+          "n": 7,
+          "weighted_n": 7.0,
+          "mean_probability": 0.7684303886660785,
+          "observed_positive_rate": 0.8571428571428571
+        },
+        {
+          "bin": 12,
+          "lower": 0.8,
+          "upper": 0.8666666666666667,
+          "n": 15,
+          "weighted_n": 15.0,
+          "mean_probability": 0.8396634825841538,
+          "observed_positive_rate": 1.0
+        },
+        {
+          "bin": 13,
+          "lower": 0.8666666666666667,
+          "upper": 0.9333333333333333,
+          "n": 29,
+          "weighted_n": 29.0,
+          "mean_probability": 0.9006452833516291,
+          "observed_positive_rate": 0.896551724137931
+        },
+        {
+          "bin": 14,
+          "lower": 0.9333333333333333,
+          "upper": 1.0,
+          "n": 2697,
+          "weighted_n": 2697.0,
+          "mean_probability": 0.9977760222321508,
+          "observed_positive_rate": 1.0
+        }
+      ],
+      "brier_ci95": [
+        0.0010554674564549403,
+        0.0015926072599033694
+      ],
+      "brier_bootstrap_resamples": 1000,
+      "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+      "brier_anchor_transaction_ci95": [
+        0.0010554674564549403,
+        0.0015926072599033694
+      ],
+      "brier_date_block_ci95": [
+        0.0010759130931494512,
+        0.0015891065176448973
+      ],
+      "brier_headline_ci95": [
+        0.0010554674564549403,
+        0.0015926072599033694
+      ],
+      "brier_date_block_bootstrap_resamples": 1000,
+      "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "log_loss_ci95": [
+        0.004367089324917848,
+        0.006345145923522319
+      ],
+      "log_loss_bootstrap_resamples": 1000,
+      "log_loss_bootstrap_unit": "anchor ground-truth transaction ID",
+      "log_loss_anchor_transaction_ci95": [
+        0.004367089324917848,
+        0.006345145923522319
+      ],
+      "log_loss_date_block_ci95": [
+        0.004422114759098158,
+        0.0063184859241125525
+      ],
+      "log_loss_headline_ci95": [
+        0.004367089324917848,
+        0.006345145923522319
+      ],
+      "log_loss_date_block_bootstrap_resamples": 1000,
+      "log_loss_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "ece_ci95": [
+        0.0005439272032207008,
+        0.0010181653451936125
+      ],
+      "ece_bootstrap_resamples": 1000,
+      "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+      "ece_anchor_transaction_ci95": [
+        0.0005439272032207008,
+        0.0010181653451936125
+      ],
+      "ece_date_block_ci95": [
+        0.0004913805782467606,
+        0.00101996729261669
+      ],
+      "ece_headline_ci95": [
+        0.0004913805782467606,
+        0.00101996729261669
+      ],
+      "ece_date_block_bootstrap_resamples": 1000,
+      "ece_date_block_bootstrap_unit": "contiguous 14-day date band"
+    },
+    "sigmoid": {
+      "n": 45914,
+      "positives": 2828,
+      "negatives": 43086,
+      "brier": 0.001327757793415649,
+      "log_loss": 0.005215234969263819,
+      "ece": 0.0005256062688803512,
+      "ece_bins": 15,
+      "reliability_curve": [
+        {
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.06666666666666667,
+          "n": 42932,
+          "weighted_n": 42932.0,
+          "mean_probability": 0.0003516639385856291,
+          "observed_positive_rate": 0.0005357309233206
+        },
+        {
+          "bin": 1,
+          "lower": 0.06666666666666667,
+          "upper": 0.13333333333333333,
+          "n": 72,
+          "weighted_n": 72.0,
+          "mean_probability": 0.097142673398005,
+          "observed_positive_rate": 0.05555555555555555
+        },
+        {
+          "bin": 2,
+          "lower": 0.13333333333333333,
+          "upper": 0.2,
+          "n": 43,
+          "weighted_n": 43.0,
+          "mean_probability": 0.1658580887918397,
+          "observed_positive_rate": 0.18604651162790697
+        },
+        {
+          "bin": 3,
+          "lower": 0.2,
+          "upper": 0.26666666666666666,
+          "n": 19,
+          "weighted_n": 19.0,
+          "mean_probability": 0.23113893229669752,
+          "observed_positive_rate": 0.21052631578947367
+        },
+        {
+          "bin": 4,
+          "lower": 0.26666666666666666,
+          "upper": 0.3333333333333333,
+          "n": 13,
+          "weighted_n": 13.0,
+          "mean_probability": 0.29974367004196184,
+          "observed_positive_rate": 0.23076923076923078
+        },
+        {
+          "bin": 5,
+          "lower": 0.3333333333333333,
+          "upper": 0.4,
+          "n": 12,
+          "weighted_n": 12.0,
+          "mean_probability": 0.3621717718193629,
+          "observed_positive_rate": 0.25
+        },
+        {
+          "bin": 6,
+          "lower": 0.4,
+          "upper": 0.4666666666666667,
+          "n": 16,
+          "weighted_n": 16.0,
+          "mean_probability": 0.42762203787550546,
+          "observed_positive_rate": 0.25
+        },
+        {
+          "bin": 7,
+          "lower": 0.4666666666666667,
+          "upper": 0.5333333333333333,
+          "n": 11,
+          "weighted_n": 11.0,
+          "mean_probability": 0.49713878665085043,
+          "observed_positive_rate": 0.18181818181818182
+        },
+        {
+          "bin": 8,
+          "lower": 0.5333333333333333,
+          "upper": 0.6,
+          "n": 10,
+          "weighted_n": 10.0,
+          "mean_probability": 0.575342337182474,
+          "observed_positive_rate": 0.6
+        },
+        {
+          "bin": 9,
+          "lower": 0.6,
+          "upper": 0.6666666666666666,
+          "n": 8,
+          "weighted_n": 8.0,
+          "mean_probability": 0.6403822590538264,
+          "observed_positive_rate": 0.625
+        },
+        {
+          "bin": 10,
+          "lower": 0.6666666666666666,
+          "upper": 0.7333333333333333,
+          "n": 4,
+          "weighted_n": 4.0,
+          "mean_probability": 0.7085875140144686,
+          "observed_positive_rate": 0.75
+        },
+        {
+          "bin": 11,
+          "lower": 0.7333333333333333,
+          "upper": 0.8,
+          "n": 8,
+          "weighted_n": 8.0,
+          "mean_probability": 0.7641575553568942,
+          "observed_positive_rate": 0.625
+        },
+        {
+          "bin": 12,
+          "lower": 0.8,
+          "upper": 0.8666666666666667,
+          "n": 17,
+          "weighted_n": 17.0,
+          "mean_probability": 0.8311185832256371,
+          "observed_positive_rate": 0.8235294117647058
+        },
+        {
+          "bin": 13,
+          "lower": 0.8666666666666667,
+          "upper": 0.9333333333333333,
+          "n": 11,
+          "weighted_n": 11.0,
+          "mean_probability": 0.906267194408974,
+          "observed_positive_rate": 0.8181818181818182
+        },
+        {
+          "bin": 14,
+          "lower": 0.9333333333333333,
+          "upper": 1.0,
+          "n": 2738,
+          "weighted_n": 2738.0,
+          "mean_probability": 0.9991514242834928,
+          "observed_positive_rate": 0.9989043097151206
+        }
+      ],
+      "brier_ci95": [
+        0.0010539949305500707,
+        0.001615985728720331
+      ],
+      "brier_bootstrap_resamples": 1000,
+      "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+      "brier_anchor_transaction_ci95": [
+        0.0010539949305500707,
+        0.001615985728720331
+      ],
+      "brier_date_block_ci95": [
+        0.001069100530957057,
+        0.0016086237180997494
+      ],
+      "brier_headline_ci95": [
+        0.0010539949305500707,
+        0.001615985728720331
+      ],
+      "brier_date_block_bootstrap_resamples": 1000,
+      "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "log_loss_ci95": [
+        0.004200542360664773,
+        0.0064225832520716925
+      ],
+      "log_loss_bootstrap_resamples": 1000,
+      "log_loss_bootstrap_unit": "anchor ground-truth transaction ID",
+      "log_loss_anchor_transaction_ci95": [
+        0.004200542360664773,
+        0.0064225832520716925
+      ],
+      "log_loss_date_block_ci95": [
+        0.00419908375970127,
+        0.0063398856497666285
+      ],
+      "log_loss_headline_ci95": [
+        0.00419908375970127,
+        0.0064225832520716925
+      ],
+      "log_loss_date_block_bootstrap_resamples": 1000,
+      "log_loss_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "ece_ci95": [
+        0.0004649291663292896,
+        0.0010111404638457552
+      ],
+      "ece_bootstrap_resamples": 1000,
+      "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+      "ece_anchor_transaction_ci95": [
+        0.0004649291663292896,
+        0.0010111404638457552
+      ],
+      "ece_date_block_ci95": [
+        0.00046106166150883336,
+        0.0009809053522946837
+      ],
+      "ece_headline_ci95": [
+        0.00046106166150883336,
+        0.0010111404638457552
+      ],
+      "ece_date_block_bootstrap_resamples": 1000,
+      "ece_date_block_bootstrap_unit": "contiguous 14-day date band"
+    },
+    "isotonic": {
+      "n": 45914,
+      "positives": 2828,
+      "negatives": 43086,
+      "brier": 0.0013477455912335487,
+      "log_loss": 0.006533900475378037,
+      "ece": 0.0005359146270346133,
+      "ece_bins": 15,
+      "reliability_curve": [
+        {
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.06666666666666667,
+          "n": 42971,
+          "weighted_n": 42971.0,
+          "mean_probability": 0.00042089605918614977,
+          "observed_positive_rate": 0.0006050592259896209
+        },
+        {
+          "bin": 1,
+          "lower": 0.06666666666666667,
+          "upper": 0.13333333333333333,
+          "n": 1,
+          "weighted_n": 1.0,
+          "mean_probability": 0.11268002567724547,
+          "observed_positive_rate": 0.0
+        },
+        {
+          "bin": 2,
+          "lower": 0.13333333333333333,
+          "upper": 0.2,
+          "n": 91,
+          "weighted_n": 91.0,
+          "mean_probability": 0.16193784277022538,
+          "observed_positive_rate": 0.14285714285714285
+        },
+        {
+          "bin": 3,
+          "lower": 0.2,
+          "upper": 0.26666666666666666,
+          "n": 14,
+          "weighted_n": 14.0,
+          "mean_probability": 0.2467389310166776,
+          "observed_positive_rate": 0.21428571428571427
+        },
+        {
+          "bin": 4,
+          "lower": 0.26666666666666666,
+          "upper": 0.3333333333333333,
+          "n": 0,
+          "weighted_n": 0.0,
+          "mean_probability": null,
+          "observed_positive_rate": null
+        },
+        {
+          "bin": 5,
+          "lower": 0.3333333333333333,
+          "upper": 0.4,
+          "n": 22,
+          "weighted_n": 22.0,
+          "mean_probability": 0.3567478236508473,
+          "observed_positive_rate": 0.18181818181818182
+        },
+        {
+          "bin": 6,
+          "lower": 0.4,
+          "upper": 0.4666666666666667,
+          "n": 1,
+          "weighted_n": 1.0,
+          "mean_probability": 0.4576223770729092,
+          "observed_positive_rate": 0.0
+        },
+        {
+          "bin": 7,
+          "lower": 0.4666666666666667,
+          "upper": 0.5333333333333333,
+          "n": 28,
+          "weighted_n": 28.0,
+          "mean_probability": 0.5,
+          "observed_positive_rate": 0.39285714285714285
+        },
+        {
+          "bin": 8,
+          "lower": 0.5333333333333333,
+          "upper": 0.6,
+          "n": 1,
+          "weighted_n": 1.0,
+          "mean_probability": 0.5682187489403041,
+          "observed_positive_rate": 1.0
+        },
+        {
+          "bin": 9,
+          "lower": 0.6,
+          "upper": 0.6666666666666666,
+          "n": 0,
+          "weighted_n": 0.0,
+          "mean_probability": null,
+          "observed_positive_rate": null
+        },
+        {
+          "bin": 10,
+          "lower": 0.6666666666666666,
+          "upper": 0.7333333333333333,
+          "n": 7,
+          "weighted_n": 7.0,
+          "mean_probability": 0.6666666666666666,
+          "observed_positive_rate": 0.5714285714285714
+        },
+        {
+          "bin": 11,
+          "lower": 0.7333333333333333,
+          "upper": 0.8,
+          "n": 0,
+          "weighted_n": 0.0,
+          "mean_probability": null,
+          "observed_positive_rate": null
+        },
+        {
+          "bin": 12,
+          "lower": 0.8,
+          "upper": 0.8666666666666667,
+          "n": 0,
+          "weighted_n": 0.0,
+          "mean_probability": null,
+          "observed_positive_rate": null
+        },
+        {
+          "bin": 13,
+          "lower": 0.8666666666666667,
+          "upper": 0.9333333333333333,
+          "n": 62,
+          "weighted_n": 62.0,
+          "mean_probability": 0.902974915126401,
+          "observed_positive_rate": 0.8225806451612904
+        },
+        {
+          "bin": 14,
+          "lower": 0.9333333333333333,
+          "upper": 1.0,
+          "n": 2716,
+          "weighted_n": 2716.0,
+          "mean_probability": 0.9999999899999997,
+          "observed_positive_rate": 0.9996318114874816
+        }
+      ],
+      "brier_ci95": [
+        0.0010707667271971338,
+        0.00164116659699365
+      ],
+      "brier_bootstrap_resamples": 1000,
+      "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+      "brier_anchor_transaction_ci95": [
+        0.0010707667271971338,
+        0.00164116659699365
+      ],
+      "brier_date_block_ci95": [
+        0.001086030753727059,
+        0.0016404928891303528
+      ],
+      "brier_headline_ci95": [
+        0.0010707667271971338,
+        0.00164116659699365
+      ],
+      "brier_date_block_bootstrap_resamples": 1000,
+      "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "log_loss_ci95": [
+        0.004772408370827294,
+        0.008679851429542529
+      ],
+      "log_loss_bootstrap_resamples": 1000,
+      "log_loss_bootstrap_unit": "anchor ground-truth transaction ID",
+      "log_loss_anchor_transaction_ci95": [
+        0.004772408370827294,
+        0.008679851429542529
+      ],
+      "log_loss_date_block_ci95": [
+        0.00494688094919534,
+        0.008396161988361246
+      ],
+      "log_loss_headline_ci95": [
+        0.004772408370827294,
+        0.008679851429542529
+      ],
+      "log_loss_date_block_bootstrap_resamples": 1000,
+      "log_loss_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "ece_ci95": [
+        0.00033083099437085606,
+        0.0009092308107198145
+      ],
+      "ece_bootstrap_resamples": 1000,
+      "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+      "ece_anchor_transaction_ci95": [
+        0.00033083099437085606,
+        0.0009092308107198145
+      ],
+      "ece_date_block_ci95": [
+        0.00033756874799457015,
+        0.0008928705066168277
+      ],
+      "ece_headline_ci95": [
+        0.00033083099437085606,
+        0.0009092308107198145
+      ],
+      "ece_date_block_bootstrap_resamples": 1000,
+      "ece_date_block_bootstrap_unit": "contiguous 14-day date band"
+    },
+    "v1_biased_pool_calibrator": {
+      "n": 45914,
+      "positives": 2828,
+      "negatives": 43086,
+      "brier": 0.004644784670645835,
+      "log_loss": 0.0396124994400096,
+      "ece": 0.033430999783625195,
+      "ece_bins": 15,
+      "reliability_curve": [
+        {
+          "bin": 0,
+          "lower": 0.0,
+          "upper": 0.06666666666666667,
+          "n": 39377,
+          "weighted_n": 39377.0,
+          "mean_probability": 0.02399945668405547,
+          "observed_positive_rate": 5.0791070929730556e-05
+        },
+        {
+          "bin": 1,
+          "lower": 0.06666666666666667,
+          "upper": 0.13333333333333333,
+          "n": 2224,
+          "weighted_n": 2224.0,
+          "mean_probability": 0.09266690437808607,
+          "observed_positive_rate": 0.0022482014388489208
+        },
+        {
+          "bin": 2,
+          "lower": 0.13333333333333333,
+          "upper": 0.2,
+          "n": 740,
+          "weighted_n": 740.0,
+          "mean_probability": 0.16212814833998274,
+          "observed_positive_rate": 0.006756756756756757
+        },
+        {
+          "bin": 3,
+          "lower": 0.2,
+          "upper": 0.26666666666666666,
+          "n": 290,
+          "weighted_n": 290.0,
+          "mean_probability": 0.22639125445498962,
+          "observed_positive_rate": 0.010344827586206896
+        },
+        {
+          "bin": 4,
+          "lower": 0.26666666666666666,
+          "upper": 0.3333333333333333,
+          "n": 177,
+          "weighted_n": 177.0,
+          "mean_probability": 0.29878155213615837,
+          "observed_positive_rate": 0.04519774011299435
+        },
+        {
+          "bin": 5,
+          "lower": 0.3333333333333333,
+          "upper": 0.4,
+          "n": 87,
+          "weighted_n": 87.0,
+          "mean_probability": 0.3694817302045283,
+          "observed_positive_rate": 0.08045977011494253
+        },
+        {
+          "bin": 6,
+          "lower": 0.4,
+          "upper": 0.4666666666666667,
+          "n": 74,
+          "weighted_n": 74.0,
+          "mean_probability": 0.4291312778578415,
+          "observed_positive_rate": 0.12162162162162163
+        },
+        {
+          "bin": 7,
+          "lower": 0.4666666666666667,
+          "upper": 0.5333333333333333,
+          "n": 65,
+          "weighted_n": 65.0,
+          "mean_probability": 0.5036450472931382,
+          "observed_positive_rate": 0.16923076923076924
+        },
+        {
+          "bin": 8,
+          "lower": 0.5333333333333333,
+          "upper": 0.6,
+          "n": 44,
+          "weighted_n": 44.0,
+          "mean_probability": 0.5671640618167476,
+          "observed_positive_rate": 0.20454545454545456
+        },
+        {
+          "bin": 9,
+          "lower": 0.6,
+          "upper": 0.6666666666666666,
+          "n": 32,
+          "weighted_n": 32.0,
+          "mean_probability": 0.633336444173194,
+          "observed_positive_rate": 0.25
+        },
+        {
+          "bin": 10,
+          "lower": 0.6666666666666666,
+          "upper": 0.7333333333333333,
+          "n": 34,
+          "weighted_n": 34.0,
+          "mean_probability": 0.6994959674605099,
+          "observed_positive_rate": 0.5
+        },
+        {
+          "bin": 11,
+          "lower": 0.7333333333333333,
+          "upper": 0.8,
+          "n": 27,
+          "weighted_n": 27.0,
+          "mean_probability": 0.7693677911179331,
+          "observed_positive_rate": 0.5925925925925926
+        },
+        {
+          "bin": 12,
+          "lower": 0.8,
+          "upper": 0.8666666666666667,
+          "n": 64,
+          "weighted_n": 64.0,
+          "mean_probability": 0.840290552655016,
+          "observed_positive_rate": 0.796875
+        },
+        {
+          "bin": 13,
+          "lower": 0.8666666666666667,
+          "upper": 0.9333333333333333,
+          "n": 176,
+          "weighted_n": 176.0,
+          "mean_probability": 0.9106315584821396,
+          "observed_positive_rate": 0.9886363636363636
+        },
+        {
+          "bin": 14,
+          "lower": 0.9333333333333333,
+          "upper": 1.0,
+          "n": 2503,
+          "weighted_n": 2503.0,
+          "mean_probability": 0.983061237650378,
+          "observed_positive_rate": 1.0
+        }
+      ],
+      "brier_ci95": [
+        0.004285864663964756,
+        0.005004719598155236
+      ],
+      "brier_bootstrap_resamples": 1000,
+      "brier_bootstrap_unit": "anchor ground-truth transaction ID",
+      "brier_anchor_transaction_ci95": [
+        0.004285864663964756,
+        0.005004719598155236
+      ],
+      "brier_date_block_ci95": [
+        0.0042288573818197485,
+        0.005106638492441446
+      ],
+      "brier_headline_ci95": [
+        0.0042288573818197485,
+        0.005106638492441446
+      ],
+      "brier_date_block_bootstrap_resamples": 1000,
+      "brier_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "log_loss_ci95": [
+        0.03842875033787812,
+        0.04076569622807212
+      ],
+      "log_loss_bootstrap_resamples": 1000,
+      "log_loss_bootstrap_unit": "anchor ground-truth transaction ID",
+      "log_loss_anchor_transaction_ci95": [
+        0.03842875033787812,
+        0.04076569622807212
+      ],
+      "log_loss_date_block_ci95": [
+        0.037879944102147935,
+        0.04147070831574498
+      ],
+      "log_loss_headline_ci95": [
+        0.037879944102147935,
+        0.04147070831574498
+      ],
+      "log_loss_date_block_bootstrap_resamples": 1000,
+      "log_loss_date_block_bootstrap_unit": "contiguous 14-day date band",
+      "ece_ci95": [
+        0.03267438974852796,
+        0.03427280106035345
+      ],
+      "ece_bootstrap_resamples": 1000,
+      "ece_bootstrap_unit": "anchor ground-truth transaction ID",
+      "ece_anchor_transaction_ci95": [
+        0.03267438974852796,
+        0.03427280106035345
+      ],
+      "ece_date_block_ci95": [
+        0.03203887044306581,
+        0.03475624171651723
+      ],
+      "ece_headline_ci95": [
+        0.03203887044306581,
+        0.03475624171651723
+      ],
+      "ece_date_block_bootstrap_resamples": 1000,
+      "ece_date_block_bootstrap_unit": "contiguous 14-day date band"
+    }
+  },
+  "selection_metric": "lowest validation Brier among none, sigmoid, isotonic",
+  "selected_calibration": "none",
+  "v1_calibrator_note": "Existing v1 calibrator was fit on the biased labeled pool; evaluated here on MiniLM new validation features.",
+  "costs": {
+    "FP": 10,
+    "FN": 3,
+    "review": 1
+  },
+  "threshold_grid_points": 23,
+  "threshold_cost_curve": [
+    {
+      "low": 0.0,
+      "high": 0.0,
+      "false_positives": 43086,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 430860
+    },
+    {
+      "low": 0.0,
+      "high": 2.0150692906603305e-05,
+      "false_positives": 43086,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 430860
+    },
+    {
+      "low": 0.0,
+      "high": 2.418275182696875e-05,
+      "false_positives": 42987,
+      "false_negatives": 0,
+      "reviews": 99,
+      "total_cost": 429969
+    },
+    {
+      "low": 0.0,
+      "high": 2.459242568790433e-05,
+      "false_positives": 39737,
+      "false_negatives": 0,
+      "reviews": 3349,
+      "total_cost": 400719
+    },
+    {
+      "low": 0.0,
+      "high": 2.5312449765273582e-05,
+      "false_positives": 36578,
+      "false_negatives": 0,
+      "reviews": 6508,
+      "total_cost": 372288
+    },
+    {
+      "low": 0.0,
+      "high": 2.574126105960985e-05,
+      "false_positives": 34052,
+      "false_negatives": 0,
+      "reviews": 9034,
+      "total_cost": 349554
+    },
+    {
+      "low": 0.0,
+      "high": 2.7314767705502525e-05,
+      "false_positives": 31627,
+      "false_negatives": 0,
+      "reviews": 11459,
+      "total_cost": 327729
+    },
+    {
+      "low": 0.0,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 13743,
+      "total_cost": 307173
+    },
+    {
+      "low": 0.0,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 16025,
+      "total_cost": 286635
+    },
+    {
+      "low": 0.0,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 18357,
+      "total_cost": 265647
+    },
+    {
+      "low": 0.0,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 20654,
+      "total_cost": 244974
+    },
+    {
+      "low": 0.0,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 22954,
+      "total_cost": 224274
+    },
+    {
+      "low": 0.0,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 25253,
+      "total_cost": 203583
+    },
+    {
+      "low": 0.0,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 27548,
+      "total_cost": 182928
+    },
+    {
+      "low": 0.0,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 29843,
+      "total_cost": 162273
+    },
+    {
+      "low": 0.0,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 32140,
+      "total_cost": 141600
+    },
+    {
+      "low": 0.0,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 34435,
+      "total_cost": 120945
+    },
+    {
+      "low": 0.0,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 36731,
+      "total_cost": 100281
+    },
+    {
+      "low": 0.0,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 39027,
+      "total_cost": 79617
+    },
+    {
+      "low": 0.0,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 41322,
+      "total_cost": 58962
+    },
+    {
+      "low": 0.0,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 43617,
+      "total_cost": 43617
+    },
+    {
+      "low": 0.0,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 45163,
+      "total_cost": 45163
+    },
+    {
+      "low": 0.0,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 45914,
+      "total_cost": 45914
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 2.0150692906603305e-05,
+      "false_positives": 43086,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 430860
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 2.418275182696875e-05,
+      "false_positives": 42987,
+      "false_negatives": 0,
+      "reviews": 99,
+      "total_cost": 429969
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 2.459242568790433e-05,
+      "false_positives": 39737,
+      "false_negatives": 0,
+      "reviews": 3349,
+      "total_cost": 400719
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 2.5312449765273582e-05,
+      "false_positives": 36578,
+      "false_negatives": 0,
+      "reviews": 6508,
+      "total_cost": 372288
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 2.574126105960985e-05,
+      "false_positives": 34052,
+      "false_negatives": 0,
+      "reviews": 9034,
+      "total_cost": 349554
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 2.7314767705502525e-05,
+      "false_positives": 31627,
+      "false_negatives": 0,
+      "reviews": 11459,
+      "total_cost": 327729
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 13743,
+      "total_cost": 307173
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 16025,
+      "total_cost": 286635
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 18357,
+      "total_cost": 265647
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 20654,
+      "total_cost": 244974
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 22954,
+      "total_cost": 224274
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 25253,
+      "total_cost": 203583
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 27548,
+      "total_cost": 182928
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 29843,
+      "total_cost": 162273
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 32140,
+      "total_cost": 141600
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 34435,
+      "total_cost": 120945
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 36731,
+      "total_cost": 100281
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 39027,
+      "total_cost": 79617
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 41322,
+      "total_cost": 58962
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 43617,
+      "total_cost": 43617
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 45163,
+      "total_cost": 45163
+    },
+    {
+      "low": 2.0150692906603305e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 45914,
+      "total_cost": 45914
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 2.418275182696875e-05,
+      "false_positives": 42987,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 429870
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 2.459242568790433e-05,
+      "false_positives": 39737,
+      "false_negatives": 0,
+      "reviews": 3250,
+      "total_cost": 400620
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 2.5312449765273582e-05,
+      "false_positives": 36578,
+      "false_negatives": 0,
+      "reviews": 6409,
+      "total_cost": 372189
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 2.574126105960985e-05,
+      "false_positives": 34052,
+      "false_negatives": 0,
+      "reviews": 8935,
+      "total_cost": 349455
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 2.7314767705502525e-05,
+      "false_positives": 31627,
+      "false_negatives": 0,
+      "reviews": 11360,
+      "total_cost": 327630
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 13644,
+      "total_cost": 307074
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 15926,
+      "total_cost": 286536
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 18258,
+      "total_cost": 265548
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 20555,
+      "total_cost": 244875
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 22855,
+      "total_cost": 224175
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 25154,
+      "total_cost": 203484
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 27449,
+      "total_cost": 182829
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 29744,
+      "total_cost": 162174
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 32041,
+      "total_cost": 141501
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 34336,
+      "total_cost": 120846
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 36632,
+      "total_cost": 100182
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 38928,
+      "total_cost": 79518
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 41223,
+      "total_cost": 58863
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 43518,
+      "total_cost": 43518
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 45064,
+      "total_cost": 45064
+    },
+    {
+      "low": 2.418275182696875e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 45815,
+      "total_cost": 45815
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 2.459242568790433e-05,
+      "false_positives": 39737,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 397370
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 2.5312449765273582e-05,
+      "false_positives": 36578,
+      "false_negatives": 0,
+      "reviews": 3159,
+      "total_cost": 368939
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 2.574126105960985e-05,
+      "false_positives": 34052,
+      "false_negatives": 0,
+      "reviews": 5685,
+      "total_cost": 346205
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 2.7314767705502525e-05,
+      "false_positives": 31627,
+      "false_negatives": 0,
+      "reviews": 8110,
+      "total_cost": 324380
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 10394,
+      "total_cost": 303824
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 12676,
+      "total_cost": 283286
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 15008,
+      "total_cost": 262298
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 17305,
+      "total_cost": 241625
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 19605,
+      "total_cost": 220925
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 21904,
+      "total_cost": 200234
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 24199,
+      "total_cost": 179579
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 26494,
+      "total_cost": 158924
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 28791,
+      "total_cost": 138251
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 31086,
+      "total_cost": 117596
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 33382,
+      "total_cost": 96932
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 35678,
+      "total_cost": 76268
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 37973,
+      "total_cost": 55613
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 40268,
+      "total_cost": 40268
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 41814,
+      "total_cost": 41814
+    },
+    {
+      "low": 2.459242568790433e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 42565,
+      "total_cost": 42565
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 2.5312449765273582e-05,
+      "false_positives": 36578,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 365780
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 2.574126105960985e-05,
+      "false_positives": 34052,
+      "false_negatives": 0,
+      "reviews": 2526,
+      "total_cost": 343046
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 2.7314767705502525e-05,
+      "false_positives": 31627,
+      "false_negatives": 0,
+      "reviews": 4951,
+      "total_cost": 321221
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 7235,
+      "total_cost": 300665
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 9517,
+      "total_cost": 280127
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 11849,
+      "total_cost": 259139
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 14146,
+      "total_cost": 238466
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 16446,
+      "total_cost": 217766
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 18745,
+      "total_cost": 197075
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 21040,
+      "total_cost": 176420
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 23335,
+      "total_cost": 155765
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 25632,
+      "total_cost": 135092
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 27927,
+      "total_cost": 114437
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 30223,
+      "total_cost": 93773
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 32519,
+      "total_cost": 73109
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 34814,
+      "total_cost": 52454
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 37109,
+      "total_cost": 37109
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 38655,
+      "total_cost": 38655
+    },
+    {
+      "low": 2.5312449765273582e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 39406,
+      "total_cost": 39406
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 2.574126105960985e-05,
+      "false_positives": 34052,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 340520
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 2.7314767705502525e-05,
+      "false_positives": 31627,
+      "false_negatives": 0,
+      "reviews": 2425,
+      "total_cost": 318695
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 4709,
+      "total_cost": 298139
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 6991,
+      "total_cost": 277601
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 9323,
+      "total_cost": 256613
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 11620,
+      "total_cost": 235940
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 13920,
+      "total_cost": 215240
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 16219,
+      "total_cost": 194549
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 18514,
+      "total_cost": 173894
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 20809,
+      "total_cost": 153239
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 23106,
+      "total_cost": 132566
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 25401,
+      "total_cost": 111911
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 27697,
+      "total_cost": 91247
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 29993,
+      "total_cost": 70583
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 32288,
+      "total_cost": 49928
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 34583,
+      "total_cost": 34583
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 36129,
+      "total_cost": 36129
+    },
+    {
+      "low": 2.574126105960985e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 36880,
+      "total_cost": 36880
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 2.7314767705502525e-05,
+      "false_positives": 31627,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 316270
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 2284,
+      "total_cost": 295714
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 4566,
+      "total_cost": 275176
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 6898,
+      "total_cost": 254188
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 9195,
+      "total_cost": 233515
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 11495,
+      "total_cost": 212815
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 13794,
+      "total_cost": 192124
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 16089,
+      "total_cost": 171469
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 18384,
+      "total_cost": 150814
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 20681,
+      "total_cost": 130141
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 22976,
+      "total_cost": 109486
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 25272,
+      "total_cost": 88822
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 27568,
+      "total_cost": 68158
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 29863,
+      "total_cost": 47503
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 32158,
+      "total_cost": 32158
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 33704,
+      "total_cost": 33704
+    },
+    {
+      "low": 2.7314767705502525e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 34455,
+      "total_cost": 34455
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 2.8865519028250892e-05,
+      "false_positives": 29343,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 293430
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 2282,
+      "total_cost": 272892
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 4614,
+      "total_cost": 251904
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 6911,
+      "total_cost": 231231
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 9211,
+      "total_cost": 210531
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 11510,
+      "total_cost": 189840
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 13805,
+      "total_cost": 169185
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 16100,
+      "total_cost": 148530
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 18397,
+      "total_cost": 127857
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 20692,
+      "total_cost": 107202
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 22988,
+      "total_cost": 86538
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 25284,
+      "total_cost": 65874
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 27579,
+      "total_cost": 45219
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 29874,
+      "total_cost": 29874
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 31420,
+      "total_cost": 31420
+    },
+    {
+      "low": 2.8865519028250892e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 32171,
+      "total_cost": 32171
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 3.167909737606301e-05,
+      "false_positives": 27061,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 270610
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 2332,
+      "total_cost": 249622
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 4629,
+      "total_cost": 228949
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 6929,
+      "total_cost": 208249
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 9228,
+      "total_cost": 187558
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 11523,
+      "total_cost": 166903
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 13818,
+      "total_cost": 146248
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 16115,
+      "total_cost": 125575
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 18410,
+      "total_cost": 104920
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 20706,
+      "total_cost": 84256
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 23002,
+      "total_cost": 63592
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 25297,
+      "total_cost": 42937
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 27592,
+      "total_cost": 27592
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 29138,
+      "total_cost": 29138
+    },
+    {
+      "low": 3.167909737606301e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 29889,
+      "total_cost": 29889
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 3.2955062690743254e-05,
+      "false_positives": 24729,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 247290
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 2297,
+      "total_cost": 226617
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 4597,
+      "total_cost": 205917
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 6896,
+      "total_cost": 185226
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 9191,
+      "total_cost": 164571
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 11486,
+      "total_cost": 143916
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 13783,
+      "total_cost": 123243
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 16078,
+      "total_cost": 102588
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 18374,
+      "total_cost": 81924
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 20670,
+      "total_cost": 61260
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 22965,
+      "total_cost": 40605
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 25260,
+      "total_cost": 25260
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 26806,
+      "total_cost": 26806
+    },
+    {
+      "low": 3.2955062690743254e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 27557,
+      "total_cost": 27557
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 3.8979211046792185e-05,
+      "false_positives": 22432,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 224320
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 2300,
+      "total_cost": 203620
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 4599,
+      "total_cost": 182929
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 6894,
+      "total_cost": 162274
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 9189,
+      "total_cost": 141619
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 11486,
+      "total_cost": 120946
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 13781,
+      "total_cost": 100291
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 16077,
+      "total_cost": 79627
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 18373,
+      "total_cost": 58963
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 20668,
+      "total_cost": 38308
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 22963,
+      "total_cost": 22963
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 24509,
+      "total_cost": 24509
+    },
+    {
+      "low": 3.8979211046792185e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 25260,
+      "total_cost": 25260
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 4.551261140956325e-05,
+      "false_positives": 20132,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 201320
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 2299,
+      "total_cost": 180629
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 4594,
+      "total_cost": 159974
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 6889,
+      "total_cost": 139319
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 9186,
+      "total_cost": 118646
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 11481,
+      "total_cost": 97991
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 13777,
+      "total_cost": 77327
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 16073,
+      "total_cost": 56663
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 18368,
+      "total_cost": 36008
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 20663,
+      "total_cost": 20663
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 22209,
+      "total_cost": 22209
+    },
+    {
+      "low": 4.551261140956325e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 22960,
+      "total_cost": 22960
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 5.446594251432659e-05,
+      "false_positives": 17833,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 178330
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 2295,
+      "total_cost": 157675
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 4590,
+      "total_cost": 137020
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 6887,
+      "total_cost": 116347
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 9182,
+      "total_cost": 95692
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 11478,
+      "total_cost": 75028
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 13774,
+      "total_cost": 54364
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 16069,
+      "total_cost": 33709
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 18364,
+      "total_cost": 18364
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 19910,
+      "total_cost": 19910
+    },
+    {
+      "low": 5.446594251432659e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 20661,
+      "total_cost": 20661
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 6.421234078707563e-05,
+      "false_positives": 15538,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 155380
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 2295,
+      "total_cost": 134725
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 4592,
+      "total_cost": 114052
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 6887,
+      "total_cost": 93397
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 9183,
+      "total_cost": 72733
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 11479,
+      "total_cost": 52069
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 13774,
+      "total_cost": 31414
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 16069,
+      "total_cost": 16069
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 17615,
+      "total_cost": 17615
+    },
+    {
+      "low": 6.421234078707563e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 18366,
+      "total_cost": 18366
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 7.730869773193745e-05,
+      "false_positives": 13243,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 132430
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 2297,
+      "total_cost": 111757
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 4592,
+      "total_cost": 91102
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 6888,
+      "total_cost": 70438
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 9184,
+      "total_cost": 49774
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 11479,
+      "total_cost": 29119
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 13774,
+      "total_cost": 13774
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 15320,
+      "total_cost": 15320
+    },
+    {
+      "low": 7.730869773193745e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 16071,
+      "total_cost": 16071
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 9.447575748199994e-05,
+      "false_positives": 10946,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 109460
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 2295,
+      "total_cost": 88805
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 4591,
+      "total_cost": 68141
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 6887,
+      "total_cost": 47477
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 9182,
+      "total_cost": 26822
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 11477,
+      "total_cost": 11477
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 13023,
+      "total_cost": 13023
+    },
+    {
+      "low": 9.447575748199994e-05,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 13774,
+      "total_cost": 13774
+    },
+    {
+      "low": 0.0001207365086386346,
+      "high": 0.0001207365086386346,
+      "false_positives": 8651,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 86510
+    },
+    {
+      "low": 0.0001207365086386346,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 2296,
+      "total_cost": 65846
+    },
+    {
+      "low": 0.0001207365086386346,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 4592,
+      "total_cost": 45182
+    },
+    {
+      "low": 0.0001207365086386346,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 6887,
+      "total_cost": 24527
+    },
+    {
+      "low": 0.0001207365086386346,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 9182,
+      "total_cost": 9182
+    },
+    {
+      "low": 0.0001207365086386346,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 10728,
+      "total_cost": 10728
+    },
+    {
+      "low": 0.0001207365086386346,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 11479,
+      "total_cost": 11479
+    },
+    {
+      "low": 0.00017210067409049873,
+      "high": 0.00017210067409049873,
+      "false_positives": 6355,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 63550
+    },
+    {
+      "low": 0.00017210067409049873,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 2296,
+      "total_cost": 42886
+    },
+    {
+      "low": 0.00017210067409049873,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 4591,
+      "total_cost": 22231
+    },
+    {
+      "low": 0.00017210067409049873,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 6886,
+      "total_cost": 6886
+    },
+    {
+      "low": 0.00017210067409049873,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 8432,
+      "total_cost": 8432
+    },
+    {
+      "low": 0.00017210067409049873,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 9183,
+      "total_cost": 9183
+    },
+    {
+      "low": 0.00035974315005647824,
+      "high": 0.00035974315005647824,
+      "false_positives": 4059,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 40590
+    },
+    {
+      "low": 0.00035974315005647824,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 2295,
+      "total_cost": 19935
+    },
+    {
+      "low": 0.00035974315005647824,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 4590,
+      "total_cost": 4590
+    },
+    {
+      "low": 0.00035974315005647824,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 6136,
+      "total_cost": 6136
+    },
+    {
+      "low": 0.00035974315005647824,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 6887,
+      "total_cost": 6887
+    },
+    {
+      "low": 0.0018932736272148714,
+      "high": 0.0018932736272148714,
+      "false_positives": 1764,
+      "false_negatives": 0,
+      "reviews": 0,
+      "total_cost": 17640
+    },
+    {
+      "low": 0.0018932736272148714,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 2295,
+      "total_cost": 2295
+    },
+    {
+      "low": 0.0018932736272148714,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 3841,
+      "total_cost": 3841
+    },
+    {
+      "low": 0.0018932736272148714,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "reviews": 4592,
+      "total_cost": 4592
+    },
+    {
+      "low": 0.9973324901216208,
+      "high": 0.9973324901216208,
+      "false_positives": 0,
+      "false_negatives": 531,
+      "reviews": 0,
+      "total_cost": 1593
+    },
+    {
+      "low": 0.9973324901216208,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 531,
+      "reviews": 1546,
+      "total_cost": 3139
+    },
+    {
+      "low": 0.9973324901216208,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 531,
+      "reviews": 2297,
+      "total_cost": 3890
+    },
+    {
+      "low": 0.9996519379255585,
+      "high": 0.9996519379255585,
+      "false_positives": 0,
+      "false_negatives": 2077,
+      "reviews": 0,
+      "total_cost": 6231
+    },
+    {
+      "low": 0.9996519379255585,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 2077,
+      "reviews": 751,
+      "total_cost": 6982
+    },
+    {
+      "low": 1.0,
+      "high": 1.0,
+      "false_positives": 0,
+      "false_negatives": 2828,
+      "reviews": 0,
+      "total_cost": 8484
+    }
+  ],
+  "selected_thresholds": {
+    "low": 0.9973324901216208,
+    "high": 0.9973324901216208,
+    "validation_cost": 1593,
+    "outcomes": {
+      "high_confidence_match": 2297,
+      "needs_review": 0,
+      "likely_no_match": 43617
+    },
+    "difference_from_v1": {
+      "low_delta_vs_0.50": 0.49733249012162084,
+      "high_delta_vs_0.85": 0.14733249012162086
+    }
+  },
+  "threshold_bootstrap": {
+    "resamples": 1000,
+    "unit": "anchor ground-truth transaction ID",
+    "low_ci95": [
+      0.9973324901216208,
+      0.9973324901216208
+    ],
+    "high_ci95": [
+      0.9973324901216208,
+      0.9973324901216208
+    ],
+    "cost_ci95": [
+      1476.0,
+      1713.0
+    ],
+    "exact_selected_pair_fraction": 1.0,
+    "date_block_unit": "contiguous 14-day date band",
+    "date_block_resamples": 1000,
+    "date_block_low_ci95": [
+      0.9973324901216208,
+      0.9973324901216208
+    ],
+    "date_block_high_ci95": [
+      0.9973324901216208,
+      0.9973324901216208
+    ],
+    "date_block_cost_ci95": [
+      1458.0,
+      1743.0749999999998
+    ],
+    "headline_low_ci95": [
+      0.9973324901216208,
+      0.9973324901216208
+    ],
+    "headline_high_ci95": [
+      0.9973324901216208,
+      0.9973324901216208
+    ]
+  },
+  "calibration_and_threshold_seconds": 84.56028609999339,
+  "model_retrained": false
+}
