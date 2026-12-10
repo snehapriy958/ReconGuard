@@ -169,8 +169,14 @@ def record_conservation(db, batch_id: str, ledger: list[dict], settlement: list[
     return results
 
 
-def worker_process(data_dir: Path, size: int, repeat: int, profile: bool = False) -> None:
-    os.environ["RECONLENS_TEST_SQLITE"] = "1"
+def worker_process(data_dir: Path, size: int, repeat: int, profile: bool = False,
+                   database: str = "sqlite") -> None:
+    if database == "sqlite":
+        os.environ["RECONLENS_TEST_SQLITE"] = "1"
+        os.environ.pop("DATABASE_URL", None)
+    else:
+        os.environ.pop("RECONLENS_TEST_SQLITE", None)
+        os.environ.setdefault("DATABASE_URL", "postgresql+psycopg2://postgres:reconlens@localhost:5432/reconguard_c3_bench")
     os.environ["RECONGUARD_EMBEDDING_BACKEND"] = "fallback_ngram_hash"
     os.environ["HF_HUB_OFFLINE"] = "1"; os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from backend.app.csv_validator import validate_and_parse_csv
@@ -276,6 +282,7 @@ def worker_process(data_dir: Path, size: int, repeat: int, profile: bool = False
                 "validation_seconds": validation,
                 "end_to_end_seconds": process_seconds + validation,
                 "records_per_second": (len(led) + len(stl)) / (process_seconds + validation),
+                "candidate_groups_per_second": summary["candidates_generated"] / (process_seconds + validation),
                 "stage_seconds": timings,
                 "sql_metrics": {**sql_metrics, "selects_per_candidate": sql_metrics["select_count"] / max(1, summary["candidates_generated"]),
                                 "possible_n_plus_one": sql_metrics["select_count"] > max(10, summary["candidates_generated"] * 0.1)},
@@ -306,6 +313,7 @@ def summarize_runs(runs: list[dict]) -> dict:
         "process_batch_seconds": stat("process_batch_seconds"),
         "end_to_end_seconds": stat("end_to_end_seconds"),
         "records_per_second": stat("records_per_second"),
+        "candidate_groups_per_second": stat("candidate_groups_per_second"),
         "peak_working_set_mb": stat("peak_working_set_mb"),
         "stage_seconds": {name: stat_from([
             r["validation_seconds"] if name == "validation" else
@@ -339,10 +347,20 @@ def assert_equivalence(before: dict, after: dict) -> dict:
 
 
 def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, seed: int,
-               resume: bool = False, phase_c2: bool = False) -> None:
+               resume: bool = False, phase_c2: bool = False, phase_c3: bool = False,
+               database: str = "sqlite") -> None:
     env = os.environ.copy()
-    env.update({"RECONLENS_TEST_SQLITE": "1", "RECONGUARD_EMBEDDING_BACKEND": "fallback_ngram_hash",
+    env.update({"RECONGUARD_EMBEDDING_BACKEND": "fallback_ngram_hash",
                 "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
+    if database == "sqlite":
+        env["RECONLENS_TEST_SQLITE"] = "1"
+        env.pop("DATABASE_URL", None)
+    else:
+        env.pop("RECONLENS_TEST_SQLITE", None)
+        env["DATABASE_URL"] = os.environ.get(
+            "RECONGUARD_C3_DATABASE_URL",
+            "postgresql+psycopg2://postgres:reconlens@localhost:5432/reconguard_c3_bench",
+        )
     report = json.loads(OUT.read_text()) if OUT.exists() else {
         "schema_version": 1, "scope": "Warm-process_batch; synthetic generated batches; n-gram serving backend; SQLite in-memory persistence.",
         "seed": seed, "records_per_day": 3, "structural_share": .14,
@@ -351,7 +369,7 @@ def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, se
     report["seed"] = seed
     report["repeat_count_requested"] = repeats
     report["per_worker_timeout_seconds"] = timeout
-    matrix_args = ("--phase-c2 " if phase_c2 else "")
+    matrix_args = ("--phase-c2 " if phase_c2 else "") + ("--phase-c3 " if phase_c3 else "")
     report["reproduction"] = {
         "command": ("python benchmarks/run_bounded.py --timeout-seconds 21600 "
                     "--log logs/phase_c_systems_reproduction.log -- "
@@ -370,13 +388,22 @@ def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, se
             "change": "Compute the benchmark-backed KNOWN_LOW_GENERALIZATION explanation only when that flag is requested.",
             "scope": "One implementation iteration; model, thresholds, policy and decisions unchanged.",
         })
-    mode_key = (f"phase_c2_{mode}" if phase_c2 else
-                (f"{mode}_baseline" if mode == "before" else "after_optimization"))
+    mode_key = (f"phase_c3_bulk_{database}_{mode}" if phase_c3 else
+                (f"phase_c2_{mode}" if phase_c2 else
+                 (f"{mode}_baseline" if mode == "before" else "after_optimization")))
     if phase_c2:
         report["phase_c2_method"] = {
             "database": "SQLite in-memory", "timeouts_enforced": True,
             "timeout_implementation": "Windows Job Object kill-on-close with taskkill fallback; POSIX process group kill",
             "scope": "C2 before/after process_batch throughput attribution and equivalence",
+        }
+    if phase_c3:
+        report["phase_c3_bulk_method"] = {
+            "database": database,
+            "postgresql_database": "reconguard_c3_bench" if database == "postgresql" else None,
+            "baseline": "The frozen C2 optimized output snapshot for the same generated dataset.",
+            "timeout_seconds_per_worker": timeout,
+            "bulk_insert_chunk_size": 2000,
         }
     for size in sizes:
         target = DATA / str(size)
@@ -387,13 +414,23 @@ def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, se
         existing = report.get("runs", {}).get(str(size), {}).get(mode_key, {}) if resume else {}
         runs = list(existing.get("per_repeat", []))
         if len(runs) >= repeats:
+            if mode == "after" and phase_c3:
+                reference_runs = report.get("runs", {}).get(str(size), {}).get("phase_c2_after", {}).get("per_repeat", [])
+                if not reference_runs:
+                    raise RuntimeError(f"Missing frozen C2 output snapshot for {size} records")
+                report["runs"][str(size)][mode_key]["equivalence_checks"] = [
+                    assert_equivalence(reference_runs[0], run) for run in runs]
+                OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             print(f"Already have {len(runs)} {mode} repeats at size={size}; resume skips it.", flush=True)
             continue
         for repeat in range(len(runs) + 1, repeats + 1):
             log_prefix = "systems_c2" if phase_c2 else "systems"
+            if phase_c3:
+                log_prefix = f"systems_c3_bulk_{database}"
             log = ROOT / "logs" / f"{log_prefix}_{mode}_{size}_rep{repeat}.log"
             cmd = [sys.executable, str(Path(__file__).resolve()), "--worker-process",
-                   "--data-dir", str(target), "--size", str(size), "--repeat", str(repeat)]
+                   "--data-dir", str(target), "--size", str(size), "--repeat", str(repeat),
+                   "--database", database]
             try:
                 with log.open("w", encoding="utf-8") as stream:
                     run_with_timeout(cmd, cwd=ROOT, env=env, stdout=stream,
@@ -420,7 +457,13 @@ def run_matrix(mode: str, sizes: tuple[int, ...], repeats: int, timeout: int, se
                 "logs": [f"logs/{log_prefix}_{mode}_{size}_rep{i}.log" for i in range(1, repeat+1)]}
             before_key = "phase_c2_before" if phase_c2 else "before_baseline"
             before = report["runs"][str(size)].get(before_key)
-            if mode == "after" and before:
+            if mode == "after" and phase_c3:
+                reference_runs = report.get("runs", {}).get(str(size), {}).get("phase_c2_after", {}).get("per_repeat", [])
+                if not reference_runs:
+                    raise RuntimeError(f"Missing frozen C2 output snapshot for {size} records")
+                report["runs"][str(size)][mode_key]["equivalence_checks"] = [
+                    assert_equivalence(reference_runs[0], run) for run in runs]
+            elif mode == "after" and before:
                 comparable_before = next((row for row in before["per_repeat"]
                                           if row.get("feature_sha256") and row.get("supporting_content")), None)
                 outputs = []
@@ -600,11 +643,13 @@ def main() -> None:
     p.add_argument("--rebuild-summaries", action="store_true")
     p.add_argument("--resume", action="store_true", help="Continue after already successful repeats in systems.json")
     p.add_argument("--phase-c2", action="store_true", help="Store results separately from prior Phase C runs")
+    p.add_argument("--phase-c3", action="store_true", help="Store bulk-persistence results against frozen C2 snapshots")
+    p.add_argument("--database", choices=("sqlite", "postgresql"), default="sqlite")
     p.add_argument("--record-interruption", nargs=2, type=int, metavar=("SIZE", "REPEAT"),
                    help="Record an operator-stopped worker in systems.json from its log timestamps")
     a = p.parse_args()
     if a.worker_process:
-        worker_process(a.data_dir, a.size, a.repeat, a.profile_worker); return
+        worker_process(a.data_dir, a.size, a.repeat, a.profile_worker, a.database); return
     if a.conservation_worker:
         worker_conservation(a.conservation_worker, a.seed); return
     if a.conservation_count:
@@ -681,7 +726,7 @@ def main() -> None:
     if not a.mode:
         p.error("--mode is required unless --api-load or --conservation-count is used")
     run_matrix(a.mode, tuple(int(x) for x in a.sizes.split(",")), a.repeats,
-               a.worker_timeout_seconds, a.seed, a.resume, a.phase_c2)
+               a.worker_timeout_seconds, a.seed, a.resume, a.phase_c2, a.phase_c3, a.database)
 
 
 if __name__ == "__main__":

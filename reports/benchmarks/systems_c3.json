@@ -1,0 +1,4145 @@
+{
+  "schema_version": 1,
+  "classification": "Phase C3 bulk persistence benchmark; generated from systems.json worker results.",
+  "model_features_thresholds_policy_changed": false,
+  "database_scopes": {
+    "sqlite": "SQLite in-memory isolated benchmark database.",
+    "postgresql": "PostgreSQL 16 isolated reconguard_c3_bench database from docker-compose.yml."
+  },
+  "bulk_persistence": {
+    "api": "SQLAlchemy Core insert(table).inline() via Session.execute list-of-mappings executemany.",
+    "chunk_size_rows": 2000,
+    "transaction": "One transaction and one successful commit per batch; failure rolls back batch outputs and commits only FAILED batch/audit state.",
+    "audit": "Rows built through record_event, generated event IDs/timestamps at call time, inserted in creation order; audit table remains append-only."
+  },
+  "c2_diagnostic_orm_insert_attempt": {
+    "status": "superseded; excluded from headline C3 results",
+    "reason": "The audit table used one cursor execution per row despite chunked input; the executemany test caught this and the final Core inline insert path fixes it.",
+    "worker_runs": [
+      {
+        "database": "sqlite",
+        "source_records": {
+          "ledger": 20000,
+          "settlement": 20383
+        },
+        "candidate_groups": 304071,
+        "decision_counts": {
+          "high": 18106,
+          "review": 701,
+          "exception": 285264
+        },
+        "record_conservation": {
+          "ledger": {
+            "matched": 18827,
+            "review": 550,
+            "exception": 623,
+            "total": 20000,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 18873,
+            "review": 938,
+            "exception": 572,
+            "total": 20383,
+            "holds": true
+          }
+        },
+        "process_batch_seconds": 697.244924300001,
+        "validation_seconds": 0.5031339999986812,
+        "end_to_end_seconds": 697.7480582999997,
+        "records_per_second": 57.876191154712124,
+        "candidate_groups_per_second": 435.7891023600146,
+        "stage_seconds": {
+          "report_reads_seconds": 0.0,
+          "json_serialization_seconds": 13.302312716084998,
+          "input_preparation_seconds": 0.1057442000019364,
+          "idempotency_query_seconds": 0.015059199999086559,
+          "audit_event_api_seconds": 29.373033186566317,
+          "batch_status_transition_seconds": 8.899980457499623e-06,
+          "batch_setup_seconds": 0.00030620000325143337,
+          "source_record_persistence_seconds": 0.014579499984392896,
+          "dataframe_preparation_seconds": 0.047828299982938915,
+          "blocking_v1": 31.571284400008153,
+          "blocking_v2": 4.485311399999773,
+          "candidate_group_assembly_seconds": 0.49774940000497736,
+          "feature_extraction": 302.0158917000226,
+          "model_scoring": 1.1992354999820236,
+          "evidence_shap": 31.139802101417445,
+          "shap_computation_seconds": 15.43802939998568,
+          "risk_flags_seconds": 32.56495190120768,
+          "decision_orm_construction_seconds": 21.987465703568887,
+          "evidence_row_construction_seconds": 9.97575010327273,
+          "evidence_row_preparation_seconds": 15.701772701431764,
+          "financial_aggregation_seconds": 1.4550238953670487,
+          "exception_record_construction_seconds": 56.41760689282091,
+          "review_task_construction_seconds": 0.05205109986127354,
+          "candidate_processing_loop_seconds": 222.55865419999463,
+          "db_writes": 0.046401900035561994,
+          "orm_flush_seconds": 0.0052013000240549445,
+          "bulk_insert_source_records_seconds": 0.6457575999957044,
+          "bulk_insert_decisions_seconds": 11.180215100001078,
+          "bulk_insert_evidence_records_seconds": 15.11523070000112,
+          "bulk_insert_review_tasks_seconds": 0.02616050001233816,
+          "bulk_insert_exception_records_seconds": 12.921765699982643,
+          "bulk_insert_audit_events_seconds": 77.19955359998858,
+          "orm_commit_seconds": 0.04120060001150705,
+          "batch_finalization_seconds": 117.15337600000203
+        },
+        "sql_metrics": {
+          "statement_count": 609225,
+          "select_count": 1,
+          "by_table": {
+            "batches": {
+              "statements": 2,
+              "seconds": 0.00046900002053007483,
+              "by_operation": {
+                "SELECT": 1,
+                "INSERT": 1
+              }
+            },
+            "source_records": {
+              "statements": 21,
+              "seconds": 0.17634130007354543,
+              "by_operation": {
+                "INSERT": 21
+              }
+            },
+            "decisions": {
+              "statements": 153,
+              "seconds": 2.214005300134886,
+              "by_operation": {
+                "INSERT": 153
+              }
+            },
+            "evidence_records": {
+              "statements": 761,
+              "seconds": 4.96137889981037,
+              "by_operation": {
+                "INSERT": 761
+              }
+            },
+            "review_tasks": {
+              "statements": 1,
+              "seconds": 0.0034536999883130193,
+              "by_operation": {
+                "INSERT": 1
+              }
+            },
+            "exception_records": {
+              "statements": 143,
+              "seconds": 2.544082699896535,
+              "by_operation": {
+                "INSERT": 143
+              }
+            },
+            "audit_events": {
+              "statements": 608144,
+              "seconds": 12.905543399770977,
+              "by_operation": {
+                "INSERT": 608144
+              }
+            }
+          },
+          "selects_per_candidate": 3.28870559836354e-06,
+          "possible_n_plus_one": false
+        },
+        "unattributed_process_seconds": 2.1418749000295065,
+        "peak_working_set_mb": 2847.15625,
+        "decision_sha256": "b5f1e8041f938ca873325fee81fdcd821c5a3fa1b8867322ac6ea418f3dbb19c",
+        "feature_sha256": "b265b0ac848098bb967d1776223918ac14a875cf735e0feaf9989f2d0a3aa629",
+        "supporting_content": {
+          "evidence_rows": 1520355,
+          "evidence_sha256": "9894ed593c077aff79088dc03436b83ada5dd57e53af99e05cd3310d2ad5400c",
+          "review_rows": 701,
+          "review_sha256": "a2eff918caaf0f8615af4eadee8613b3270ebddaeafd0cd22c072b3b2fbd3df8",
+          "exception_rows": 285264,
+          "exception_sha256": "4938f12754ce3dfb61b0b735704b35f512fadc5f28922f82d423f86dceb6414d",
+          "audit_event_types": {
+            "AUTO_MATCH_CREATED": 18106,
+            "BATCH_COMPLETED": 1,
+            "BATCH_CREATED": 1,
+            "EXCEPTION_CREATED": 285264,
+            "MODEL_EVALUATED": 304071,
+            "PROCESSING_STARTED": 1,
+            "REVIEW_TASK_CREATED": 701
+          }
+        }
+      },
+      {
+        "database": "sqlite",
+        "source_records": {
+          "ledger": 20000,
+          "settlement": 20383
+        },
+        "candidate_groups": 304071,
+        "decision_counts": {
+          "high": 18106,
+          "review": 701,
+          "exception": 285264
+        },
+        "record_conservation": {
+          "ledger": {
+            "matched": 18827,
+            "review": 550,
+            "exception": 623,
+            "total": 20000,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 18873,
+            "review": 938,
+            "exception": 572,
+            "total": 20383,
+            "holds": true
+          }
+        },
+        "process_batch_seconds": 515.3840348999947,
+        "validation_seconds": 0.7445043999759946,
+        "end_to_end_seconds": 516.1285392999707,
+        "records_per_second": 78.24213722955872,
+        "candidate_groups_per_second": 589.1381251895389,
+        "stage_seconds": {
+          "report_reads_seconds": 0.0,
+          "json_serialization_seconds": 13.82737659176928,
+          "input_preparation_seconds": 0.1601782999932766,
+          "idempotency_query_seconds": 0.02138280001236126,
+          "audit_event_api_seconds": 17.117913483147277,
+          "batch_status_transition_seconds": 5.099980626255274e-06,
+          "batch_setup_seconds": 0.00032599997939541936,
+          "source_record_persistence_seconds": 0.0219175000092946,
+          "dataframe_preparation_seconds": 0.07848209998337552,
+          "blocking_v1": 45.14955370000098,
+          "blocking_v2": 6.813413600000786,
+          "candidate_group_assembly_seconds": 0.5755356000154279,
+          "feature_extraction": 189.86770849997993,
+          "model_scoring": 1.0794115999888163,
+          "evidence_shap": 23.65912380401278,
+          "shap_computation_seconds": 14.531937800027663,
+          "risk_flags_seconds": 19.020647804107284,
+          "decision_orm_construction_seconds": 12.94143269554479,
+          "evidence_row_construction_seconds": 5.738356906600529,
+          "evidence_row_preparation_seconds": 9.127186003985116,
+          "financial_aggregation_seconds": 0.902116699522594,
+          "exception_record_construction_seconds": 35.209144394262694,
+          "review_task_construction_seconds": 0.03481830010423437,
+          "candidate_processing_loop_seconds": 130.02483629999915,
+          "db_writes": 0.03668559997458942,
+          "orm_flush_seconds": 0.0049183999944943935,
+          "bulk_insert_source_records_seconds": 0.7094369999831542,
+          "bulk_insert_decisions_seconds": 13.404219399992144,
+          "bulk_insert_evidence_records_seconds": 15.54113420000067,
+          "bulk_insert_review_tasks_seconds": 0.03163050001603551,
+          "bulk_insert_exception_records_seconds": 9.844619000010425,
+          "bulk_insert_audit_events_seconds": 85.1290839999856,
+          "orm_commit_seconds": 0.03176719998009503,
+          "batch_finalization_seconds": 124.72395509999478
+        },
+        "sql_metrics": {
+          "statement_count": 609225,
+          "select_count": 1,
+          "by_table": {
+            "batches": {
+              "statements": 2,
+              "seconds": 0.0012308000004850328,
+              "by_operation": {
+                "SELECT": 1,
+                "INSERT": 1
+              }
+            },
+            "source_records": {
+              "statements": 21,
+              "seconds": 0.1823824000020977,
+              "by_operation": {
+                "INSERT": 21
+              }
+            },
+            "decisions": {
+              "statements": 153,
+              "seconds": 2.2753591000218876,
+              "by_operation": {
+                "INSERT": 153
+              }
+            },
+            "evidence_records": {
+              "statements": 761,
+              "seconds": 4.944540300144581,
+              "by_operation": {
+                "INSERT": 761
+              }
+            },
+            "review_tasks": {
+              "statements": 1,
+              "seconds": 0.003915399982361123,
+              "by_operation": {
+                "INSERT": 1
+              }
+            },
+            "exception_records": {
+              "statements": 143,
+              "seconds": 2.295543199958047,
+              "by_operation": {
+                "INSERT": 143
+              }
+            },
+            "audit_events": {
+              "statements": 608144,
+              "seconds": 14.64126420384855,
+              "by_operation": {
+                "INSERT": 608144
+              }
+            }
+          },
+          "selects_per_candidate": 3.28870559836354e-06,
+          "possible_n_plus_one": false
+        },
+        "unattributed_process_seconds": 2.3353960000094958,
+        "peak_working_set_mb": 2923.46875,
+        "decision_sha256": "b5f1e8041f938ca873325fee81fdcd821c5a3fa1b8867322ac6ea418f3dbb19c",
+        "feature_sha256": "b265b0ac848098bb967d1776223918ac14a875cf735e0feaf9989f2d0a3aa629",
+        "supporting_content": {
+          "evidence_rows": 1520355,
+          "evidence_sha256": "9894ed593c077aff79088dc03436b83ada5dd57e53af99e05cd3310d2ad5400c",
+          "review_rows": 701,
+          "review_sha256": "a2eff918caaf0f8615af4eadee8613b3270ebddaeafd0cd22c072b3b2fbd3df8",
+          "exception_rows": 285264,
+          "exception_sha256": "4938f12754ce3dfb61b0b735704b35f512fadc5f28922f82d423f86dceb6414d",
+          "audit_event_types": {
+            "AUTO_MATCH_CREATED": 18106,
+            "BATCH_COMPLETED": 1,
+            "BATCH_CREATED": 1,
+            "EXCEPTION_CREATED": 285264,
+            "MODEL_EVALUATED": 304071,
+            "PROCESSING_STARTED": 1,
+            "REVIEW_TASK_CREATED": 701
+          }
+        }
+      },
+      {
+        "database": "sqlite",
+        "source_records": {
+          "ledger": 20000,
+          "settlement": 20383
+        },
+        "candidate_groups": 304071,
+        "decision_counts": {
+          "high": 18106,
+          "review": 701,
+          "exception": 285264
+        },
+        "record_conservation": {
+          "ledger": {
+            "matched": 18827,
+            "review": 550,
+            "exception": 623,
+            "total": 20000,
+            "holds": true
+          },
+          "settlement": {
+            "matched": 18873,
+            "review": 938,
+            "exception": 572,
+            "total": 20383,
+            "holds": true
+          }
+        },
+        "process_batch_seconds": 641.5158340999915,
+        "validation_seconds": 0.573855900001945,
+        "end_to_end_seconds": 642.0896899999934,
+        "records_per_second": 62.89308274051311,
+        "candidate_groups_per_second": 473.5646822175312,
+        "stage_seconds": {
+          "report_reads_seconds": 0.0,
+          "json_serialization_seconds": 14.620715299621224,
+          "input_preparation_seconds": 0.10731959997792728,
+          "idempotency_query_seconds": 0.0129849000077229,
+          "audit_event_api_seconds": 27.95029388164403,
+          "batch_status_transition_seconds": 3.9000005926936865e-06,
+          "batch_setup_seconds": 0.00021860000560991466,
+          "source_record_persistence_seconds": 0.014215200004400685,
+          "dataframe_preparation_seconds": 0.05075530000613071,
+          "blocking_v1": 46.989621099986834,
+          "blocking_v2": 7.444948699994711,
+          "candidate_group_assembly_seconds": 0.7016266999999061,
+          "feature_extraction": 231.97270060001756,
+          "model_scoring": 1.3178563000110444,
+          "evidence_shap": 31.488884994061664,
+          "shap_computation_seconds": 17.58575500000734,
+          "risk_flags_seconds": 28.724510702915723,
+          "decision_orm_construction_seconds": 19.984420294873416,
+          "evidence_row_construction_seconds": 8.678473902080441,
+          "evidence_row_preparation_seconds": 13.903129994054325,
+          "financial_aggregation_seconds": 1.37853070453275,
+          "exception_record_construction_seconds": 48.18186609764234,
+          "review_task_construction_seconds": 0.05159510002704337,
+          "candidate_processing_loop_seconds": 197.1086854999885,
+          "db_writes": 0.05702209996525198,
+          "orm_flush_seconds": 0.006273599981795996,
+          "bulk_insert_source_records_seconds": 0.6546542999858502,
+          "bulk_insert_decisions_seconds": 12.58278299999074,
+          "bulk_insert_evidence_records_seconds": 17.97031910001533,
+          "bulk_insert_review_tasks_seconds": 0.036166800011415035,
+          "bulk_insert_exception_records_seconds": 11.183699199988041,
+          "bulk_insert_audit_events_seconds": 93.04831040001591,
+          "orm_commit_seconds": 0.050748499983455986,
+          "batch_finalization_seconds": 135.56455589999678
+        },
+        "sql_metrics": {
+          "statement_count": 609225,
+          "select_count": 1,
+          "by_table": {
+            "batches": {
+              "statements": 2,
+              "seconds": 0.0007179999956861138,
+              "by_operation": {
+                "SELECT": 1,
+                "INSERT": 1
+              }
+            },
+            "source_records": {
+              "statements": 21,
+              "seconds": 0.1665923000255134,
+              "by_operation": {
+                "INSERT": 21
+              }
+            },
+            "decisions": {
+              "statements": 153,
+              "seconds": 2.134241900028428,
+              "by_operation": {
+                "INSERT": 153
+              }
+            },
+            "evidence_records": {
+              "statements": 761,
+              "seconds": 5.769150300242472,
+              "by_operation": {
+                "INSERT": 761
+              }
+            },
+            "review_tasks": {
+              "statements": 1,
+              "seconds": 0.004003599984571338,
+              "by_operation": {
+                "INSERT": 1
+              }
+            },
+            "exception_records": {
+              "statements": 143,
+              "seconds": 2.560315600101603,
+              "by_operation": {
+                "INSERT": 143
+              }
+            },
+            "audit_events": {
+              "statements": 608144,
+              "seconds": 16.23755429731682,
+              "by_operation": {
+                "INSERT": 608144
+              }
+            }
+          },
+          "selects_per_candidate": 3.28870559836354e-06,
+          "possible_n_plus_one": false
+        },
+        "unattributed_process_seconds": 2.6445906999870203,
+        "peak_working_set_mb": 2752.7890625,
+        "decision_sha256": "b5f1e8041f938ca873325fee81fdcd821c5a3fa1b8867322ac6ea418f3dbb19c",
+        "feature_sha256": "b265b0ac848098bb967d1776223918ac14a875cf735e0feaf9989f2d0a3aa629",
+        "supporting_content": {
+          "evidence_rows": 1520355,
+          "evidence_sha256": "9894ed593c077aff79088dc03436b83ada5dd57e53af99e05cd3310d2ad5400c",
+          "review_rows": 701,
+          "review_sha256": "a2eff918caaf0f8615af4eadee8613b3270ebddaeafd0cd22c072b3b2fbd3df8",
+          "exception_rows": 285264,
+          "exception_sha256": "4938f12754ce3dfb61b0b735704b35f512fadc5f28922f82d423f86dceb6414d",
+          "audit_event_types": {
+            "AUTO_MATCH_CREATED": 18106,
+            "BATCH_COMPLETED": 1,
+            "BATCH_CREATED": 1,
+            "EXCEPTION_CREATED": 285264,
+            "MODEL_EVALUATED": 304071,
+            "PROCESSING_STARTED": 1,
+            "REVIEW_TASK_CREATED": 701
+          }
+        }
+      }
+    ]
+  },
+  "matrices": {
+    "sqlite": {
+      "available": true,
+      "sizes": {
+        "1000": {
+          "database": "sqlite",
+          "dataset": {
+            "n_ground_truth_transactions": 1000,
+            "ledger_records": 1000,
+            "settlement_records": 1023,
+            "structural_type_counts": {
+              "one_to_one": 873,
+              "batched_settlement": 82,
+              "split_settlement": 45
+            }
+          },
+          "candidate_groups": 16947,
+          "source_records_per_second": {
+            "p50": 52.22757972428288,
+            "p95": 54.134669425198865,
+            "min": 51.85953381531818,
+            "max": 54.3465682808562,
+            "repeat_n": 3
+          },
+          "candidate_groups_per_second": {
+            "p50": 437.518929108958,
+            "p95": 453.4949296830673,
+            "min": 434.43574867434364,
+            "max": 455.27004085796835,
+            "repeat_n": 3
+          },
+          "process_batch_seconds": {
+            "p50": 38.67436040000757,
+            "p95": 38.92690498998854,
+            "min": 37.177546499995515,
+            "max": 38.95496549998643,
+            "repeat_n": 3
+          },
+          "end_to_end_seconds": {
+            "p50": 38.734324100019876,
+            "p95": 38.98173103998706,
+            "min": 37.22406149999006,
+            "max": 39.009220699983416,
+            "repeat_n": 3
+          },
+          "peak_working_set_mb": {
+            "p50": 365.82421875,
+            "p95": 366.225,
+            "min": 365.453125,
+            "max": 366.26953125,
+            "repeat_n": 3
+          },
+          "stage_seconds": {
+            "audit_event_api_seconds": {
+              "p50": 1.3143047017219942,
+              "p95": 1.5360135786642786,
+              "min": 1.302851097920211,
+              "max": 1.5606478983245324,
+              "repeat_n": 3
+            },
+            "batch_finalization_seconds": {
+              "p50": 2.010405700013507,
+              "p95": 2.1612610899872378,
+              "min": 2.008574600011343,
+              "max": 2.178022799984319,
+              "repeat_n": 3
+            },
+            "batch_setup_seconds": {
+              "p50": 0.000437700015027076,
+              "p95": 0.0008198400173569098,
+              "min": 0.00030849999166093767,
+              "max": 0.0008623000176157802,
+              "repeat_n": 3
+            },
+            "batch_status_transition_seconds": {
+              "p50": 5.999987479299307e-06,
+              "p95": 6.809993647038937e-06,
+              "min": 5.3000112529844046e-06,
+              "max": 6.89999433234334e-06,
+              "repeat_n": 3
+            },
+            "blocking_v1": {
+              "p50": 1.9648345000168774,
+              "p95": 2.0800722099869744,
+              "min": 1.7776262999977916,
+              "max": 2.092876399983652,
+              "repeat_n": 3
+            },
+            "blocking_v2": {
+              "p50": 0.3047604000021238,
+              "p95": 0.33136098002432846,
+              "min": 0.21971790000679903,
+              "max": 0.33431660002679564,
+              "repeat_n": 3
+            },
+            "bulk_insert_audit_events_seconds": {
+              "p50": 0.7134725000069011,
+              "p95": 0.7808787200105144,
+              "min": 0.6576382000057492,
+              "max": 0.7883683000109158,
+              "repeat_n": 3
+            },
+            "bulk_insert_decisions_seconds": {
+              "p50": 0.37964940001256764,
+              "p95": 0.3830744400038384,
+              "min": 0.3785706000053324,
+              "max": 0.3834550000028685,
+              "repeat_n": 3
+            },
+            "bulk_insert_evidence_records_seconds": {
+              "p50": 0.48744010002701543,
+              "p95": 0.5690939499996602,
+              "min": 0.4669753999914974,
+              "max": 0.5781665999966208,
+              "repeat_n": 3
+            },
+            "bulk_insert_exception_records_seconds": {
+              "p50": 0.42144740000367165,
+              "p95": 0.48461192000540904,
+              "min": 0.3675111000193283,
+              "max": 0.4916302000056021,
+              "repeat_n": 3
+            },
+            "bulk_insert_review_tasks_seconds": {
+              "p50": 0.0017838999920058995,
+              "p95": 0.0023330800089752302,
+              "min": 0.0016120000218506902,
+              "max": 0.0023941000108607113,
+              "repeat_n": 3
+            },
+            "bulk_insert_source_records_seconds": {
+              "p50": 0.0206385999917984,
+              "p95": 0.021767559996806084,
+              "min": 0.02008180000120774,
+              "max": 0.021892999997362494,
+              "repeat_n": 3
+            },
+            "candidate_group_assembly_seconds": {
+              "p50": 0.00821989998803474,
+              "p95": 0.010354340000776573,
+              "min": 0.006808600010117516,
+              "max": 0.010591500002192333,
+              "repeat_n": 3
+            },
+            "candidate_processing_loop_seconds": {
+              "p50": 9.589411399996607,
+              "p95": 10.028627960002632,
+              "min": 9.30263410002226,
+              "max": 10.077429800003301,
+              "repeat_n": 3
+            },
+            "dataframe_preparation_seconds": {
+              "p50": 0.012855000008130446,
+              "p95": 0.013743839992093854,
+              "min": 0.012109399976907298,
+              "max": 0.01384259999031201,
+              "repeat_n": 3
+            },
+            "db_writes": {
+              "p50": 0.003765400033444166,
+              "p95": 0.0038682700047502293,
+              "min": 0.0037489999958779663,
+              "max": 0.0038797000015620142,
+              "repeat_n": 3
+            },
+            "decision_orm_construction_seconds": {
+              "p50": 0.9892145985504612,
+              "p95": 1.0418387674231782,
+              "min": 0.9446422985347454,
+              "max": 1.0476858972979244,
+              "repeat_n": 3
+            },
+            "evidence_row_construction_seconds": {
+              "p50": 0.44834429887123406,
+              "p95": 0.45503867921361235,
+              "min": 0.42606450035236776,
+              "max": 0.45578249925165437,
+              "repeat_n": 3
+            },
+            "evidence_row_preparation_seconds": {
+              "p50": 0.6957659014733508,
+              "p95": 0.7187165261770133,
+              "min": 0.6640168983140029,
+              "max": 0.7212665955885313,
+              "repeat_n": 3
+            },
+            "evidence_shap": {
+              "p50": 1.6608576955914032,
+              "p95": 1.721694728039438,
+              "min": 1.612555801460985,
+              "max": 1.7284543983114418,
+              "repeat_n": 3
+            },
+            "exception_record_construction_seconds": {
+              "p50": 2.2857645020412747,
+              "p95": 2.41551272921497,
+              "min": 2.2629560994682834,
+              "max": 2.429929198900936,
+              "repeat_n": 3
+            },
+            "feature_extraction": {
+              "p50": 22.91163350001443,
+              "p95": 23.876867660006972,
+              "min": 22.319471300026635,
+              "max": 23.984115900006145,
+              "repeat_n": 3
+            },
+            "financial_aggregation_seconds": {
+              "p50": 0.05749859911156818,
+              "p95": 0.05884221344895195,
+              "min": 0.05321630247635767,
+              "max": 0.05899150393088348,
+              "repeat_n": 3
+            },
+            "idempotency_query_seconds": {
+              "p50": 0.023595800012117252,
+              "p95": 0.023915840013069102,
+              "min": 0.021218499983660877,
+              "max": 0.02395140001317486,
+              "repeat_n": 3
+            },
+            "input_preparation_seconds": {
+              "p50": 0.010452199989231303,
+              "p95": 0.010813369989045895,
+              "min": 0.009576000011293218,
+              "max": 0.010853499989025295,
+              "repeat_n": 3
+            },
+            "json_serialization_seconds": {
+              "p50": 0.5269811923499219,
+              "p95": 0.5754855279636104,
+              "min": 0.48319250176427886,
+              "max": 0.5808748985873535,
+              "repeat_n": 3
+            },
+            "model_scoring": {
+              "p50": 0.11071040001115762,
+              "p95": 0.11777224998222664,
+              "min": 0.0965176000026986,
+              "max": 0.11855689997901209,
+              "repeat_n": 3
+            },
+            "orm_commit_seconds": {
+              "p50": 0.0016220000106841326,
+              "p95": 0.0017803100112359972,
+              "min": 0.0015927000204101205,
+              "max": 0.0017979000112973154,
+              "repeat_n": 3
+            },
+            "orm_flush_seconds": {
+              "p50": 0.0021434000227600336,
+              "p95": 0.0022726399853127076,
+              "min": 0.001951099984580651,
+              "max": 0.0022869999811518937,
+              "repeat_n": 3
+            },
+            "report_reads_seconds": {
+              "p50": 0.0,
+              "p95": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "repeat_n": 3
+            },
+            "review_task_construction_seconds": {
+              "p50": 0.002126599894836545,
+              "p95": 0.0025840701040579007,
+              "min": 0.0019349999784026295,
+              "max": 0.002634900127304718,
+              "repeat_n": 3
+            },
+            "risk_flags_seconds": {
+              "p50": 1.5079116997076198,
+              "p95": 1.5562273887509945,
+              "min": 1.4345550994330551,
+              "max": 1.5615957986447029,
+              "repeat_n": 3
+            },
+            "shap_computation_seconds": {
+              "p50": 0.9395911000028718,
+              "p95": 1.0519528599979822,
+              "min": 0.9167898999876343,
+              "max": 1.0644374999974389,
+              "repeat_n": 3
+            },
+            "source_record_persistence_seconds": {
+              "p50": 0.0011712999839801341,
+              "p95": 0.0012701200030278414,
+              "min": 0.0009112000116147101,
+              "max": 0.0012811000051442534,
+              "repeat_n": 3
+            },
+            "validation": {
+              "p50": 0.05425519999698736,
+              "p95": 0.059392850010772234,
+              "min": 0.04651499999454245,
+              "max": 0.05996370001230389,
+              "repeat_n": 3
+            },
+            "unattributed_process_seconds": {
+              "p50": 0.10696379997534677,
+              "p95": 0.1130060399096692,
+              "min": 0.09475010001915507,
+              "max": 0.11367739990237169,
+              "repeat_n": 3
+            }
+          },
+          "same_output_across_repeats": {
+            "decisions": true,
+            "features": true,
+            "supporting_contents": true
+          },
+          "equivalence_checks_vs_frozen_c2": [
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            }
+          ],
+          "sql_per_repeat": [
+            {
+              "statement_count": 82,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.00035539999953471124,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 2,
+                  "seconds": 0.00644500000635162,
+                  "by_operation": {
+                    "INSERT": 2
+                  }
+                },
+                "decisions": {
+                  "statements": 9,
+                  "seconds": 0.08148399996571243,
+                  "by_operation": {
+                    "INSERT": 9
+                  }
+                },
+                "evidence_records": {
+                  "statements": 43,
+                  "seconds": 0.2884011000278406,
+                  "by_operation": {
+                    "INSERT": 43
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.00019740001880563796,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 8,
+                  "seconds": 0.08240600005956367,
+                  "by_operation": {
+                    "INSERT": 8
+                  }
+                },
+                "audit_events": {
+                  "statements": 17,
+                  "seconds": 0.23213500005658716,
+                  "by_operation": {
+                    "INSERT": 17
+                  }
+                }
+              },
+              "selects_per_candidate": 5.900749395173187e-05,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 82,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.00045330001739785075,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 2,
+                  "seconds": 0.005875000002561137,
+                  "by_operation": {
+                    "INSERT": 2
+                  }
+                },
+                "decisions": {
+                  "statements": 9,
+                  "seconds": 0.07938910002121702,
+                  "by_operation": {
+                    "INSERT": 9
+                  }
+                },
+                "evidence_records": {
+                  "statements": 43,
+                  "seconds": 0.23169709992362186,
+                  "by_operation": {
+                    "INSERT": 43
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0001765000051818788,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 8,
+                  "seconds": 0.09587690007174388,
+                  "by_operation": {
+                    "INSERT": 8
+                  }
+                },
+                "audit_events": {
+                  "statements": 17,
+                  "seconds": 0.2569283999619074,
+                  "by_operation": {
+                    "INSERT": 17
+                  }
+                }
+              },
+              "selects_per_candidate": 5.900749395173187e-05,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 82,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0003893999964930117,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 2,
+                  "seconds": 0.006202599994139746,
+                  "by_operation": {
+                    "INSERT": 2
+                  }
+                },
+                "decisions": {
+                  "statements": 9,
+                  "seconds": 0.08243260002927855,
+                  "by_operation": {
+                    "INSERT": 9
+                  }
+                },
+                "evidence_records": {
+                  "statements": 43,
+                  "seconds": 0.2438358998624608,
+                  "by_operation": {
+                    "INSERT": 43
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0001967000134754926,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 8,
+                  "seconds": 0.10587989998748526,
+                  "by_operation": {
+                    "INSERT": 8
+                  }
+                },
+                "audit_events": {
+                  "statements": 17,
+                  "seconds": 0.27742720002424903,
+                  "by_operation": {
+                    "INSERT": 17
+                  }
+                }
+              },
+              "selects_per_candidate": 5.900749395173187e-05,
+              "possible_n_plus_one": false
+            }
+          ],
+          "logs": [
+            "logs/systems_c3_bulk_sqlite_after_1000_rep1.log",
+            "logs/systems_c3_bulk_sqlite_after_1000_rep2.log",
+            "logs/systems_c3_bulk_sqlite_after_1000_rep3.log"
+          ],
+          "c2_sqlite_before": {
+            "process_batch_seconds": {
+              "p50": 53.97182760000578,
+              "p95": 68.24243352000194,
+              "min": 52.65592719998676,
+              "max": 69.82805640000151,
+              "repeat_n": 3
+            },
+            "stage_seconds": {
+              "audit_event_api_seconds": {
+                "p50": 0.9577894009125885,
+                "p95": 1.1740954916371265,
+                "min": 0.9382572005561087,
+                "max": 1.1981295017176308,
+                "repeat_n": 3
+              },
+              "batch_finalization_seconds": {
+                "p50": 0.0024338999937754124,
+                "p95": 0.0028285500127822162,
+                "min": 0.0023552999773528427,
+                "max": 0.002872400014894083,
+                "repeat_n": 3
+              },
+              "batch_setup_seconds": {
+                "p50": 0.00822150000021793,
+                "p95": 0.009023130001151004,
+                "min": 0.005392799997935072,
+                "max": 0.009112200001254678,
+                "repeat_n": 3
+              },
+              "batch_status_transition_seconds": {
+                "p50": 0.002059599995845929,
+                "p95": 0.00213168999471236,
+                "min": 0.001288400002522394,
+                "max": 0.002139699994586408,
+                "repeat_n": 3
+              },
+              "blocking_v1": {
+                "p50": 1.4978224000078626,
+                "p95": 2.209624120016815,
+                "min": 1.4509636999864597,
+                "max": 2.28871320001781,
+                "repeat_n": 3
+              },
+              "blocking_v2": {
+                "p50": 0.25228069999138825,
+                "p95": 0.3153334400063613,
+                "min": 0.22068339999532327,
+                "max": 0.322339300008025,
+                "repeat_n": 3
+              },
+              "candidate_group_assembly_seconds": {
+                "p50": 0.005892799992579967,
+                "p95": 0.009544460006873123,
+                "min": 0.005812899995362386,
+                "max": 0.009950200008461252,
+                "repeat_n": 3
+              },
+              "candidate_processing_loop_seconds": {
+                "p50": 38.93850270000985,
+                "p95": 45.69742845000292,
+                "min": 37.45110969999223,
+                "max": 46.44842020000215,
+                "repeat_n": 3
+              },
+              "dataframe_preparation_seconds": {
+                "p50": 0.009957100002793595,
+                "p95": 0.01624728999158833,
+                "min": 0.009459099994273856,
+                "max": 0.016946199990343302,
+                "repeat_n": 3
+              },
+              "db_writes": {
+                "p50": 27.96891540035722,
+                "p95": 32.635210561519486,
+                "min": 26.712515200604685,
+                "max": 33.15368780164863,
+                "repeat_n": 3
+              },
+              "decision_orm_construction_seconds": {
+                "p50": 1.53040190145839,
+                "p95": 1.8301694026391486,
+                "min": 1.5004193022323307,
+                "max": 1.8634769027703442,
+                "repeat_n": 3
+              },
+              "evidence_row_construction_seconds": {
+                "p50": 2.30528069823049,
+                "p95": 2.751851698209066,
+                "min": 2.2776988980476744,
+                "max": 2.8014706982066855,
+                "repeat_n": 3
+              },
+              "evidence_row_preparation_seconds": {
+                "p50": 2.522672799328575,
+                "p95": 3.015937510380172,
+                "min": 2.4989542014955077,
+                "max": 3.0707447004970163,
+                "repeat_n": 3
+              },
+              "evidence_shap": {
+                "p50": 3.251606001489563,
+                "p95": 3.939476000581635,
+                "min": 3.2503074993146583,
+                "max": 4.015906000480754,
+                "repeat_n": 3
+              },
+              "exception_record_construction_seconds": {
+                "p50": 1.8087225989147555,
+                "p95": 2.187278078807867,
+                "min": 1.798330602061469,
+                "max": 2.2293397987959906,
+                "repeat_n": 3
+              },
+              "feature_extraction": {
+                "p50": 12.494092099979753,
+                "p95": 18.78523636999598,
+                "min": 12.346648700011428,
+                "max": 19.484252399997786,
+                "repeat_n": 3
+              },
+              "financial_aggregation_seconds": {
+                "p50": 0.06264530288171954,
+                "p95": 0.07085042160470038,
+                "min": 0.062165401614038274,
+                "max": 0.07176210146280937,
+                "repeat_n": 3
+              },
+              "idempotency_query_seconds": {
+                "p50": 0.025586100004147738,
+                "p95": 0.028423439999460242,
+                "min": 0.017390199995134026,
+                "max": 0.02873869999893941,
+                "repeat_n": 3
+              },
+              "input_preparation_seconds": {
+                "p50": 0.009913200017763302,
+                "p95": 0.01076082000217866,
+                "min": 0.007989799982169643,
+                "max": 0.010855000000447035,
+                "repeat_n": 3
+              },
+              "json_serialization_seconds": {
+                "p50": 0.8553464976139367,
+                "p95": 0.9969243271159939,
+                "min": 0.8200522033148445,
+                "max": 1.012655197060667,
+                "repeat_n": 3
+              },
+              "model_scoring": {
+                "p50": 0.07346719998167828,
+                "p95": 0.1062277399963932,
+                "min": 0.06762819999130443,
+                "max": 0.1098677999980282,
+                "repeat_n": 3
+              },
+              "orm_commit_seconds": {
+                "p50": 27.965005700360052,
+                "p95": 32.63065475152689,
+                "min": 26.709031600592425,
+                "max": 33.14906020165654,
+                "repeat_n": 3
+              },
+              "orm_flush_seconds": {
+                "p50": 0.003909699997166172,
+                "p95": 0.00455580999259837,
+                "min": 0.003483600012259558,
+                "max": 0.004627599992090836,
+                "repeat_n": 3
+              },
+              "report_reads_seconds": {
+                "p50": 0.0,
+                "p95": 0.0,
+                "min": 0.0,
+                "max": 0.0,
+                "repeat_n": 3
+              },
+              "review_task_construction_seconds": {
+                "p50": 0.0012320999521762133,
+                "p95": 0.0014230800181394443,
+                "min": 0.0012280998926144093,
+                "max": 0.0014443000254686922,
+                "repeat_n": 3
+              },
+              "risk_flags_seconds": {
+                "p50": 1.2690064985363279,
+                "p95": 1.5381352987285937,
+                "min": 1.2184671007562429,
+                "max": 1.5680384987499565,
+                "repeat_n": 3
+              },
+              "shap_computation_seconds": {
+                "p50": 0.7526517999940552,
+                "p95": 0.9259103499847697,
+                "min": 0.7276346999860834,
+                "max": 0.945161299983738,
+                "repeat_n": 3
+              },
+              "source_record_persistence_seconds": {
+                "p50": 0.11827499998616986,
+                "p95": 0.13467894000350497,
+                "min": 0.09766099997796118,
+                "max": 0.1365016000054311,
+                "repeat_n": 3
+              },
+              "validation": {
+                "p50": 0.057103400002233684,
+                "p95": 0.06052277000271715,
+                "min": 0.04103190000751056,
+                "max": 0.06090270000277087,
+                "repeat_n": 3
+              },
+              "unattributed_process_seconds": {
+                "p50": 0.01418210010160692,
+                "p95": 0.015553789990372024,
+                "min": 0.012366400042083114,
+                "max": 0.01570619997801259,
+                "repeat_n": 3
+              }
+            },
+            "sql_per_repeat": [
+              {
+                "statement_count": 151608,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.0007400999893434346,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 33897,
+                    "seconds": 1.6063937024155166,
+                    "by_operation": {
+                      "INSERT": 33897
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.00883340000291355,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 16947,
+                    "seconds": 0.5159564018831588,
+                    "by_operation": {
+                      "INSERT": 16947
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 84735,
+                    "seconds": 1.475712094543269,
+                    "by_operation": {
+                      "INSERT": 84735
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 15990,
+                    "seconds": 0.4850505997601431,
+                    "by_operation": {
+                      "INSERT": 15990
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 32,
+                    "seconds": 0.000742000003810972,
+                    "by_operation": {
+                      "INSERT": 32
+                    }
+                  }
+                },
+                "selects_per_candidate": 0.0001770224818551956,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 151608,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.00042450003093108535,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 33897,
+                    "seconds": 1.3867614042537753,
+                    "by_operation": {
+                      "INSERT": 33897
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.00591009997879155,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 16947,
+                    "seconds": 0.4481557016260922,
+                    "by_operation": {
+                      "INSERT": 16947
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 84735,
+                    "seconds": 1.2517493015620857,
+                    "by_operation": {
+                      "INSERT": 84735
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 15990,
+                    "seconds": 0.4203912981029134,
+                    "by_operation": {
+                      "INSERT": 15990
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 32,
+                    "seconds": 0.0008742999634705484,
+                    "by_operation": {
+                      "INSERT": 32
+                    }
+                  }
+                },
+                "selects_per_candidate": 0.0001770224818551956,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 151608,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.00078090003808029,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 33897,
+                    "seconds": 1.3193184995325282,
+                    "by_operation": {
+                      "INSERT": 33897
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.0054583999735768884,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 16947,
+                    "seconds": 0.42949090054025874,
+                    "by_operation": {
+                      "INSERT": 16947
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 84735,
+                    "seconds": 1.1947213062085211,
+                    "by_operation": {
+                      "INSERT": 84735
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 15990,
+                    "seconds": 0.4059832019265741,
+                    "by_operation": {
+                      "INSERT": 15990
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 32,
+                    "seconds": 0.000871400028700009,
+                    "by_operation": {
+                      "INSERT": 32
+                    }
+                  }
+                },
+                "selects_per_candidate": 0.0001770224818551956,
+                "possible_n_plus_one": false
+              }
+            ]
+          },
+          "sql_statement_reduction_vs_c2": {
+            "before": 151608,
+            "after": 82,
+            "absolute": 151526,
+            "fraction": 0.9994591314442509
+          }
+        },
+        "5000": {
+          "database": "sqlite",
+          "dataset": {
+            "n_ground_truth_transactions": 5000,
+            "ledger_records": 5000,
+            "settlement_records": 5055,
+            "structural_type_counts": {
+              "one_to_one": 4307,
+              "batched_settlement": 470,
+              "split_settlement": 223
+            }
+          },
+          "candidate_groups": 76365,
+          "source_records_per_second": {
+            "p50": 80.02472742587169,
+            "p95": 80.1656181482448,
+            "min": 71.506525224294,
+            "max": 80.18127267295293,
+            "repeat_n": 3
+          },
+          "candidate_groups_per_second": {
+            "p50": 607.7661173422865,
+            "p95": 608.8361441959935,
+            "min": 543.0726801345809,
+            "max": 608.9550360686276,
+            "repeat_n": 3
+          },
+          "process_batch_seconds": {
+            "p50": 125.40319050001563,
+            "p95": 138.9228999600047,
+            "min": 125.22854700000607,
+            "max": 140.4250899000035,
+            "repeat_n": 3
+          },
+          "end_to_end_seconds": {
+            "p50": 125.64866290002828,
+            "p95": 139.1197502200288,
+            "min": 125.40334750001784,
+            "max": 140.61653770002886,
+            "repeat_n": 3
+          },
+          "peak_working_set_mb": {
+            "p50": 981.92578125,
+            "p95": 982.076953125,
+            "min": 981.64453125,
+            "max": 982.09375,
+            "repeat_n": 3
+          },
+          "stage_seconds": {
+            "audit_event_api_seconds": {
+              "p50": 6.056852099514799,
+              "p95": 6.267260666089714,
+              "min": 5.7051618086698,
+              "max": 6.2906393957091495,
+              "repeat_n": 3
+            },
+            "batch_finalization_seconds": {
+              "p50": 9.047768599994015,
+              "p95": 9.344051929999841,
+              "min": 8.901604800019413,
+              "max": 9.376972300000489,
+              "repeat_n": 3
+            },
+            "batch_setup_seconds": {
+              "p50": 0.0003502999898046255,
+              "p95": 0.00046316001098603007,
+              "min": 0.0002986000035889447,
+              "max": 0.0004757000133395195,
+              "repeat_n": 3
+            },
+            "batch_status_transition_seconds": {
+              "p50": 7.000024197623134e-06,
+              "p95": 8.26000759843737e-06,
+              "min": 5.4000120144337416e-06,
+              "max": 8.400005754083395e-06,
+              "repeat_n": 3
+            },
+            "blocking_v1": {
+              "p50": 10.591888299997663,
+              "p95": 11.609279529994819,
+              "min": 10.24359739999636,
+              "max": 11.722322999994503,
+              "repeat_n": 3
+            },
+            "blocking_v2": {
+              "p50": 1.545485299982829,
+              "p95": 1.9332509300176752,
+              "min": 1.452074700006051,
+              "max": 1.976336000021547,
+              "repeat_n": 3
+            },
+            "bulk_insert_audit_events_seconds": {
+              "p50": 3.1766563999990467,
+              "p95": 3.2112624800007326,
+              "min": 3.1131343000160996,
+              "max": 3.2151076000009198,
+              "repeat_n": 3
+            },
+            "bulk_insert_decisions_seconds": {
+              "p50": 1.744707699981518,
+              "p95": 1.7544940300052985,
+              "min": 1.7349340999790002,
+              "max": 1.7555814000079408,
+              "repeat_n": 3
+            },
+            "bulk_insert_evidence_records_seconds": {
+              "p50": 2.2549544999783393,
+              "p95": 2.2644611100200565,
+              "min": 2.0485237000102643,
+              "max": 2.2655174000246916,
+              "repeat_n": 3
+            },
+            "bulk_insert_exception_records_seconds": {
+              "p50": 1.8071416999737266,
+              "p95": 2.051016049995087,
+              "min": 1.7923139999911655,
+              "max": 2.0781131999974605,
+              "repeat_n": 3
+            },
+            "bulk_insert_review_tasks_seconds": {
+              "p50": 0.006118900026194751,
+              "p95": 0.006192699985695072,
+              "min": 0.005304699996486306,
+              "max": 0.006200899981195107,
+              "repeat_n": 3
+            },
+            "bulk_insert_source_records_seconds": {
+              "p50": 0.09331460000248626,
+              "p95": 0.09758608999545686,
+              "min": 0.09329360001720488,
+              "max": 0.09806069999467582,
+              "repeat_n": 3
+            },
+            "candidate_group_assembly_seconds": {
+              "p50": 0.04988420000881888,
+              "p95": 0.05095195999310818,
+              "min": 0.047621200006688014,
+              "max": 0.05107059999136254,
+              "repeat_n": 3
+            },
+            "candidate_processing_loop_seconds": {
+              "p50": 41.48401140002534,
+              "p95": 43.37287739998719,
+              "min": 40.92719550000038,
+              "max": 43.58275139998295,
+              "repeat_n": 3
+            },
+            "dataframe_preparation_seconds": {
+              "p50": 0.023090000002412125,
+              "p95": 0.025390759998117574,
+              "min": 0.02148749999469146,
+              "max": 0.0256463999976404,
+              "repeat_n": 3
+            },
+            "db_writes": {
+              "p50": 0.008730300003662705,
+              "p95": 0.00945426001562737,
+              "min": 0.008659099985379726,
+              "max": 0.009534700016956776,
+              "repeat_n": 3
+            },
+            "decision_orm_construction_seconds": {
+              "p50": 4.185288400942227,
+              "p95": 4.376630650906009,
+              "min": 4.109115403232863,
+              "max": 4.397890900901984,
+              "repeat_n": 3
+            },
+            "evidence_row_construction_seconds": {
+              "p50": 1.8380845909414347,
+              "p95": 1.9061475495080231,
+              "min": 1.7946273957495578,
+              "max": 1.9137101004598662,
+              "repeat_n": 3
+            },
+            "evidence_row_preparation_seconds": {
+              "p50": 2.886121301591629,
+              "p95": 3.012514694861602,
+              "min": 2.826291500154184,
+              "max": 3.0265584052249324,
+              "repeat_n": 3
+            },
+            "evidence_shap": {
+              "p50": 7.102768901590025,
+              "p95": 7.21698898030736,
+              "min": 6.982383705209941,
+              "max": 7.229680100164842,
+              "repeat_n": 3
+            },
+            "exception_record_construction_seconds": {
+              "p50": 10.448812403628835,
+              "p95": 10.573136059966055,
+              "min": 10.192150100076105,
+              "max": 10.586949799559079,
+              "repeat_n": 3
+            },
+            "feature_extraction": {
+              "p50": 58.445263900008285,
+              "p95": 67.99811355999846,
+              "min": 57.21057290001772,
+              "max": 69.05954129999736,
+              "repeat_n": 3
+            },
+            "financial_aggregation_seconds": {
+              "p50": 0.25395099600427784,
+              "p95": 0.2665846591640729,
+              "min": 0.2437063007382676,
+              "max": 0.2679883995151613,
+              "repeat_n": 3
+            },
+            "idempotency_query_seconds": {
+              "p50": 0.022478600003523752,
+              "p95": 0.022645909994025715,
+              "min": 0.01835269998991862,
+              "max": 0.022664499992970377,
+              "repeat_n": 3
+            },
+            "input_preparation_seconds": {
+              "p50": 0.037162500026170164,
+              "p95": 0.04248059999954421,
+              "min": 0.03477070000371896,
+              "max": 0.04307149999658577,
+              "repeat_n": 3
+            },
+            "json_serialization_seconds": {
+              "p50": 2.267711605876684,
+              "p95": 2.392829599539982,
+              "min": 2.2562650990730617,
+              "max": 2.406731598835904,
+              "repeat_n": 3
+            },
+            "model_scoring": {
+              "p50": 0.34887660000822507,
+              "p95": 0.3588431100157322,
+              "min": 0.3135896000021603,
+              "max": 0.35995050001656637,
+              "repeat_n": 3
+            },
+            "orm_commit_seconds": {
+              "p50": 0.006692499999189749,
+              "p95": 0.007310350015177392,
+              "min": 0.006542899995110929,
+              "max": 0.007379000016953796,
+              "repeat_n": 3
+            },
+            "orm_flush_seconds": {
+              "p50": 0.0021161999902687967,
+              "p95": 0.002151749999029562,
+              "min": 0.002037800004472956,
+              "max": 0.0021557000000029802,
+              "repeat_n": 3
+            },
+            "report_reads_seconds": {
+              "p50": 0.0,
+              "p95": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "repeat_n": 3
+            },
+            "review_task_construction_seconds": {
+              "p50": 0.013092499721096829,
+              "p95": 0.014244860061444342,
+              "min": 0.01036840004962869,
+              "max": 0.014372900099260733,
+              "repeat_n": 3
+            },
+            "risk_flags_seconds": {
+              "p50": 6.186742406047415,
+              "p95": 6.4594510394206734,
+              "min": 6.095541902963305,
+              "max": 6.489751998684369,
+              "repeat_n": 3
+            },
+            "shap_computation_seconds": {
+              "p50": 4.216647599998396,
+              "p95": 4.384714500009432,
+              "min": 3.9558252999850083,
+              "max": 4.403388600010658,
+              "repeat_n": 3
+            },
+            "source_record_persistence_seconds": {
+              "p50": 0.003804899984970689,
+              "p95": 0.004074359993683174,
+              "min": 0.0037773000076413155,
+              "max": 0.004104299994651228,
+              "repeat_n": 3
+            },
+            "validation": {
+              "p50": 0.1914478000253439,
+              "p95": 0.2400699400139274,
+              "min": 0.17480050001177005,
+              "max": 0.2454724000126589,
+              "repeat_n": 3
+            },
+            "unattributed_process_seconds": {
+              "p50": 0.44825319995288737,
+              "p95": 0.574131160005345,
+              "min": 0.4446800999867264,
+              "max": 0.5881176000111736,
+              "repeat_n": 3
+            }
+          },
+          "same_output_across_repeats": {
+            "decisions": true,
+            "features": true,
+            "supporting_contents": true
+          },
+          "equivalence_checks_vs_frozen_c2": [
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            }
+          ],
+          "sql_per_repeat": [
+            {
+              "statement_count": 352,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0003801999846473336,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 6,
+                  "seconds": 0.030383700039237738,
+                  "by_operation": {
+                    "INSERT": 6
+                  }
+                },
+                "decisions": {
+                  "statements": 39,
+                  "seconds": 0.41406309994636104,
+                  "by_operation": {
+                    "INSERT": 39
+                  }
+                },
+                "evidence_records": {
+                  "statements": 191,
+                  "seconds": 1.1519892999203876,
+                  "by_operation": {
+                    "INSERT": 191
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0008319000189658254,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 36,
+                  "seconds": 0.5233746000740211,
+                  "by_operation": {
+                    "INSERT": 36
+                  }
+                },
+                "audit_events": {
+                  "statements": 77,
+                  "seconds": 1.1620942001172807,
+                  "by_operation": {
+                    "INSERT": 77
+                  }
+                }
+              },
+              "selects_per_candidate": 1.3095004255876383e-05,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 352,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0003370000049471855,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 6,
+                  "seconds": 0.0319935999577865,
+                  "by_operation": {
+                    "INSERT": 6
+                  }
+                },
+                "decisions": {
+                  "statements": 39,
+                  "seconds": 0.3985580000153277,
+                  "by_operation": {
+                    "INSERT": 39
+                  }
+                },
+                "evidence_records": {
+                  "statements": 191,
+                  "seconds": 1.164669000019785,
+                  "by_operation": {
+                    "INSERT": 191
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0007803000044077635,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 36,
+                  "seconds": 0.44869439996546134,
+                  "by_operation": {
+                    "INSERT": 36
+                  }
+                },
+                "audit_events": {
+                  "statements": 77,
+                  "seconds": 1.1453000999463256,
+                  "by_operation": {
+                    "INSERT": 77
+                  }
+                }
+              },
+              "selects_per_candidate": 1.3095004255876383e-05,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 352,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0003403000009711832,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 6,
+                  "seconds": 0.03011510003125295,
+                  "by_operation": {
+                    "INSERT": 6
+                  }
+                },
+                "decisions": {
+                  "statements": 39,
+                  "seconds": 0.4067634999228176,
+                  "by_operation": {
+                    "INSERT": 39
+                  }
+                },
+                "evidence_records": {
+                  "statements": 191,
+                  "seconds": 1.0508107001078315,
+                  "by_operation": {
+                    "INSERT": 191
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0006565000221598893,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 36,
+                  "seconds": 0.4445596000587102,
+                  "by_operation": {
+                    "INSERT": 36
+                  }
+                },
+                "audit_events": {
+                  "statements": 77,
+                  "seconds": 1.1987977000535466,
+                  "by_operation": {
+                    "INSERT": 77
+                  }
+                }
+              },
+              "selects_per_candidate": 1.3095004255876383e-05,
+              "possible_n_plus_one": false
+            }
+          ],
+          "logs": [
+            "logs/systems_c3_bulk_sqlite_after_5000_rep1.log",
+            "logs/systems_c3_bulk_sqlite_after_5000_rep2.log",
+            "logs/systems_c3_bulk_sqlite_after_5000_rep3.log"
+          ],
+          "c2_sqlite_before": {
+            "process_batch_seconds": {
+              "p50": 250.60095669998555,
+              "p95": 253.70406831999716,
+              "min": 238.58524159999797,
+              "max": 254.04885849999846,
+              "repeat_n": 3
+            },
+            "stage_seconds": {
+              "audit_event_api_seconds": {
+                "p50": 4.673428606707603,
+                "p95": 4.813221906786202,
+                "min": 4.497216201241827,
+                "max": 4.828754495683825,
+                "repeat_n": 3
+              },
+              "batch_finalization_seconds": {
+                "p50": 0.007912300003226846,
+                "p95": 0.008463190007023513,
+                "min": 0.005292399990139529,
+                "max": 0.008524400007445365,
+                "repeat_n": 3
+              },
+              "batch_setup_seconds": {
+                "p50": 0.008377299993298948,
+                "p95": 0.008606530010001733,
+                "min": 0.0064107000071089715,
+                "max": 0.008632000011857599,
+                "repeat_n": 3
+              },
+              "batch_status_transition_seconds": {
+                "p50": 0.0018871999927796423,
+                "p95": 0.0018876499962061644,
+                "min": 0.0014992000069469213,
+                "max": 0.001887699996586889,
+                "repeat_n": 3
+              },
+              "blocking_v1": {
+                "p50": 7.146499499998754,
+                "p95": 9.778435919992626,
+                "min": 7.042250899976352,
+                "max": 10.070873299991945,
+                "repeat_n": 3
+              },
+              "blocking_v2": {
+                "p50": 1.170978699985426,
+                "p95": 1.5753380800160812,
+                "min": 1.0825095000036526,
+                "max": 1.6202669000194874,
+                "repeat_n": 3
+              },
+              "candidate_group_assembly_seconds": {
+                "p50": 0.03432460001204163,
+                "p95": 0.03998316998477094,
+                "min": 0.0340120000182651,
+                "max": 0.04061189998174086,
+                "repeat_n": 3
+              },
+              "candidate_processing_loop_seconds": {
+                "p50": 191.5597346999857,
+                "p95": 201.8885262900032,
+                "min": 188.73624149998068,
+                "max": 203.03616980000515,
+                "repeat_n": 3
+              },
+              "dataframe_preparation_seconds": {
+                "p50": 0.021423400001367554,
+                "p95": 0.02566825000103563,
+                "min": 0.01874800000223331,
+                "max": 0.02613990000099875,
+                "repeat_n": 3
+              },
+              "db_writes": {
+                "p50": 139.48663630266674,
+                "p95": 146.68677876591974,
+                "min": 137.10805829879246,
+                "max": 147.48679459517007,
+                "repeat_n": 3
+              },
+              "decision_orm_construction_seconds": {
+                "p50": 7.338945901981788,
+                "p95": 7.781771012171521,
+                "min": 7.2074358984827995,
+                "max": 7.830973802192602,
+                "repeat_n": 3
+              },
+              "evidence_row_construction_seconds": {
+                "p50": 10.819248797779437,
+                "p95": 11.30818918964069,
+                "min": 10.461402796267066,
+                "max": 11.362515899847494,
+                "repeat_n": 3
+              },
+              "evidence_row_preparation_seconds": {
+                "p50": 11.88273400021717,
+                "p95": 12.435923772508977,
+                "min": 11.532560901920078,
+                "max": 12.497389302763622,
+                "repeat_n": 3
+              },
+              "evidence_shap": {
+                "p50": 15.652475200215122,
+                "p95": 16.018054302511153,
+                "min": 15.011219501931919,
+                "max": 16.05867420276627,
+                "repeat_n": 3
+              },
+              "exception_record_construction_seconds": {
+                "p50": 8.813442800397752,
+                "p95": 9.252970399078913,
+                "min": 8.710576301760739,
+                "max": 9.301806798932375,
+                "repeat_n": 3
+              },
+              "feature_extraction": {
+                "p50": 38.46564229999785,
+                "p95": 42.11050136001431,
+                "min": 37.14034020001418,
+                "max": 42.51548570001614,
+                "repeat_n": 3
+              },
+              "financial_aggregation_seconds": {
+                "p50": 0.33797149622114375,
+                "p95": 0.34978238309558946,
+                "min": 0.33358260049135424,
+                "max": 0.35109470385941677,
+                "repeat_n": 3
+              },
+              "idempotency_query_seconds": {
+                "p50": 0.016284799989080057,
+                "p95": 0.027116390009177847,
+                "min": 0.016132399992784485,
+                "max": 0.028319900011410937,
+                "repeat_n": 3
+              },
+              "input_preparation_seconds": {
+                "p50": 0.029973600001540035,
+                "p95": 0.057489660001010634,
+                "min": 0.02777290000813082,
+                "max": 0.06054700000095181,
+                "repeat_n": 3
+              },
+              "json_serialization_seconds": {
+                "p50": 4.010924701724434,
+                "p95": 4.220372445709654,
+                "min": 3.9647644030337688,
+                "max": 4.2436444172635674,
+                "repeat_n": 3
+              },
+              "model_scoring": {
+                "p50": 0.2811259999871254,
+                "p95": 0.33993307999626265,
+                "min": 0.2416897999937646,
+                "max": 0.34646719999727793,
+                "repeat_n": 3
+              },
+              "orm_commit_seconds": {
+                "p50": 139.4822238026536,
+                "p95": 146.68264229591296,
+                "min": 137.1029009987833,
+                "max": 147.482688795164,
+                "repeat_n": 3
+              },
+              "orm_flush_seconds": {
+                "p50": 0.004412500013131648,
+                "p95": 0.005082820009556599,
+                "min": 0.004105800006072968,
+                "max": 0.005157300009159371,
+                "repeat_n": 3
+              },
+              "report_reads_seconds": {
+                "p50": 0.0,
+                "p95": 0.0,
+                "min": 0.0,
+                "max": 0.0,
+                "repeat_n": 3
+              },
+              "review_task_construction_seconds": {
+                "p50": 0.007919599971501157,
+                "p95": 0.008611970292986371,
+                "min": 0.007517999823903665,
+                "max": 0.00868890032870695,
+                "repeat_n": 3
+              },
+              "risk_flags_seconds": {
+                "p50": 6.092697099840734,
+                "p95": 6.3338205992680745,
+                "min": 6.058197298872983,
+                "max": 6.360612099204445,
+                "repeat_n": 3
+              },
+              "shap_computation_seconds": {
+                "p50": 3.561284900002647,
+                "p95": 3.748895569998422,
+                "min": 3.4786586000118405,
+                "max": 3.769741199997952,
+                "repeat_n": 3
+              },
+              "source_record_persistence_seconds": {
+                "p50": 0.4858366999833379,
+                "p95": 0.49241344998008574,
+                "min": 0.4096971999970265,
+                "max": 0.49314419997972436,
+                "repeat_n": 3
+              },
+              "validation": {
+                "p50": 0.1801891999784857,
+                "p95": 0.1893442700151354,
+                "min": 0.16371500000241213,
+                "max": 0.1903615000192076,
+                "repeat_n": 3
+              },
+              "unattributed_process_seconds": {
+                "p50": 0.06041689999983646,
+                "p95": 0.06224588001787197,
+                "min": 0.0581125000026077,
+                "max": 0.062449100019875914,
+                "repeat_n": 3
+              }
+            },
+            "sql_per_repeat": [
+              {
+                "statement_count": 682757,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.001033900014590472,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 152733,
+                    "seconds": 6.683668798621511,
+                    "by_operation": {
+                      "INSERT": 152733
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.026613399997586384,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 76365,
+                    "seconds": 2.150574300001608,
+                    "by_operation": {
+                      "INSERT": 76365
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 381825,
+                    "seconds": 5.784561000415124,
+                    "by_operation": {
+                      "INSERT": 381825
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 71654,
+                    "seconds": 1.979639202094404,
+                    "by_operation": {
+                      "INSERT": 71654
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 173,
+                    "seconds": 0.0047702002339065075,
+                    "by_operation": {
+                      "INSERT": 173
+                    }
+                  }
+                },
+                "selects_per_candidate": 3.928501276762915e-05,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 682757,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.00044239999260753393,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 152733,
+                    "seconds": 6.614260791597189,
+                    "by_operation": {
+                      "INSERT": 152733
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.03230890000122599,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 76365,
+                    "seconds": 2.1820846007030923,
+                    "by_operation": {
+                      "INSERT": 76365
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 381825,
+                    "seconds": 5.972065993439173,
+                    "by_operation": {
+                      "INSERT": 381825
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 71654,
+                    "seconds": 2.0098381037532818,
+                    "by_operation": {
+                      "INSERT": 71654
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 173,
+                    "seconds": 0.004486000078031793,
+                    "by_operation": {
+                      "INSERT": 173
+                    }
+                  }
+                },
+                "selects_per_candidate": 3.928501276762915e-05,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 682757,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.0007928000122774392,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 152733,
+                    "seconds": 7.239808696816908,
+                    "by_operation": {
+                      "INSERT": 152733
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.029495499999029562,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 76365,
+                    "seconds": 2.3445273972756695,
+                    "by_operation": {
+                      "INSERT": 76365
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 381825,
+                    "seconds": 6.373073789436603,
+                    "by_operation": {
+                      "INSERT": 381825
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 71654,
+                    "seconds": 2.162930299527943,
+                    "by_operation": {
+                      "INSERT": 71654
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 173,
+                    "seconds": 0.005176399747142568,
+                    "by_operation": {
+                      "INSERT": 173
+                    }
+                  }
+                },
+                "selects_per_candidate": 3.928501276762915e-05,
+                "possible_n_plus_one": false
+              }
+            ]
+          },
+          "sql_statement_reduction_vs_c2": {
+            "before": 682757,
+            "after": 352,
+            "absolute": 682405,
+            "fraction": 0.999484443220648
+          }
+        },
+        "10000": {
+          "database": "sqlite",
+          "dataset": {
+            "n_ground_truth_transactions": 10000,
+            "ledger_records": 10000,
+            "settlement_records": 10127,
+            "structural_type_counts": {
+              "one_to_one": 8564,
+              "batched_settlement": 971,
+              "split_settlement": 465
+            }
+          },
+          "candidate_groups": 155841,
+          "source_records_per_second": {
+            "p50": 83.99500022296894,
+            "p95": 84.2974502285892,
+            "min": 83.13170559463688,
+            "max": 84.33105578476923,
+            "repeat_n": 3
+          },
+          "candidate_groups_per_second": {
+            "p50": 650.3634336834949,
+            "p95": 652.7052685980806,
+            "min": 643.6790446451934,
+            "max": 652.965472477479,
+            "repeat_n": 3
+          },
+          "process_batch_seconds": {
+            "p50": 239.25778149999678,
+            "p95": 241.52702070999368,
+            "min": 238.10934530000668,
+            "max": 241.77915839999332,
+            "repeat_n": 3
+          },
+          "end_to_end_seconds": {
+            "p50": 239.62140539998654,
+            "p95": 241.8609538799792,
+            "min": 238.66652460000478,
+            "max": 242.1097925999784,
+            "repeat_n": 3
+          },
+          "peak_working_set_mb": {
+            "p50": 1803.6015625,
+            "p95": 1808.604296875,
+            "min": 1801.06640625,
+            "max": 1809.16015625,
+            "repeat_n": 3
+          },
+          "stage_seconds": {
+            "audit_event_api_seconds": {
+              "p50": 11.76935920616961,
+              "p95": 11.956764671145356,
+              "min": 11.225107194361044,
+              "max": 11.977587500587106,
+              "repeat_n": 3
+            },
+            "batch_finalization_seconds": {
+              "p50": 18.94073549998575,
+              "p95": 19.863560759995018,
+              "min": 18.659396300005028,
+              "max": 19.966096899996046,
+              "repeat_n": 3
+            },
+            "batch_setup_seconds": {
+              "p50": 0.0002998999843839556,
+              "p95": 0.0004627099930075928,
+              "min": 0.00027809999301098287,
+              "max": 0.0004807999939657748,
+              "repeat_n": 3
+            },
+            "batch_status_transition_seconds": {
+              "p50": 5.5000127758830786e-06,
+              "p95": 7.660003029741347e-06,
+              "min": 4.7000066842883825e-06,
+              "max": 7.90000194683671e-06,
+              "repeat_n": 3
+            },
+            "blocking_v1": {
+              "p50": 19.575003699981607,
+              "p95": 20.69332696000929,
+              "min": 19.56003540000529,
+              "max": 20.817585100012366,
+              "repeat_n": 3
+            },
+            "blocking_v2": {
+              "p50": 3.1109790999908,
+              "p95": 3.1457091099931858,
+              "min": 3.061344299989287,
+              "max": 3.149567999993451,
+              "repeat_n": 3
+            },
+            "bulk_insert_audit_events_seconds": {
+              "p50": 6.338268999999855,
+              "p95": 6.881284449994564,
+              "min": 6.30217390001053,
+              "max": 6.941619499993976,
+              "repeat_n": 3
+            },
+            "bulk_insert_decisions_seconds": {
+              "p50": 3.8050893000036012,
+              "p95": 4.2623441100033235,
+              "min": 3.5719593000249006,
+              "max": 4.313150200003292,
+              "repeat_n": 3
+            },
+            "bulk_insert_evidence_records_seconds": {
+              "p50": 4.610081600025296,
+              "p95": 5.100941959978082,
+              "min": 4.533892700012075,
+              "max": 5.155481999972835,
+              "repeat_n": 3
+            },
+            "bulk_insert_exception_records_seconds": {
+              "p50": 3.7692208000225946,
+              "p95": 3.790777870014426,
+              "min": 3.6491903999994975,
+              "max": 3.7931731000135187,
+              "repeat_n": 3
+            },
+            "bulk_insert_review_tasks_seconds": {
+              "p50": 0.010326299990992993,
+              "p95": 0.011599529994418845,
+              "min": 0.00980379999964498,
+              "max": 0.011740999994799495,
+              "repeat_n": 3
+            },
+            "bulk_insert_source_records_seconds": {
+              "p50": 0.2159686000086367,
+              "p95": 0.2686657599871978,
+              "min": 0.1905079999996815,
+              "max": 0.2745209999848157,
+              "repeat_n": 3
+            },
+            "candidate_group_assembly_seconds": {
+              "p50": 0.2136412999825552,
+              "p95": 0.21789847999752965,
+              "min": 0.20435260000522248,
+              "max": 0.21837149999919347,
+              "repeat_n": 3
+            },
+            "candidate_processing_loop_seconds": {
+              "p50": 83.79706450001686,
+              "p95": 84.64183851998241,
+              "min": 82.30976999999257,
+              "max": 84.73570229997858,
+              "repeat_n": 3
+            },
+            "dataframe_preparation_seconds": {
+              "p50": 0.032869299990125,
+              "p95": 0.04840059998969082,
+              "min": 0.03207200000179,
+              "max": 0.050126299989642575,
+              "repeat_n": 3
+            },
+            "db_writes": {
+              "p50": 0.016166399989742786,
+              "p95": 0.016365750014665538,
+              "min": 0.015257099992595613,
+              "max": 0.01638790001743473,
+              "repeat_n": 3
+            },
+            "decision_orm_construction_seconds": {
+              "p50": 8.481270202522865,
+              "p95": 8.596156459397752,
+              "min": 8.274732194608077,
+              "max": 8.608921599050518,
+              "repeat_n": 3
+            },
+            "evidence_row_construction_seconds": {
+              "p50": 3.7519126970146317,
+              "p95": 3.8444080387591386,
+              "min": 3.643989999924088,
+              "max": 3.8546852989529725,
+              "repeat_n": 3
+            },
+            "evidence_row_preparation_seconds": {
+              "p50": 5.856290702155093,
+              "p95": 5.985589019517647,
+              "min": 5.735029299510643,
+              "max": 5.999955499224598,
+              "repeat_n": 3
+            },
+            "evidence_shap": {
+              "p50": 13.677974402147811,
+              "p95": 13.933654589523211,
+              "min": 13.594700799498241,
+              "max": 13.96206349923159,
+              "repeat_n": 3
+            },
+            "exception_record_construction_seconds": {
+              "p50": 21.08059509639861,
+              "p95": 22.03180555344443,
+              "min": 21.028644007164985,
+              "max": 22.137495604227297,
+              "repeat_n": 3
+            },
+            "feature_extraction": {
+              "p50": 104.37374249999993,
+              "p95": 104.58741734999349,
+              "min": 103.19924779998837,
+              "max": 104.61115899999277,
+              "repeat_n": 3
+            },
+            "financial_aggregation_seconds": {
+              "p50": 0.5221865969942883,
+              "p95": 0.5346088515827432,
+              "min": 0.49988740019034594,
+              "max": 0.5359891020925716,
+              "repeat_n": 3
+            },
+            "idempotency_query_seconds": {
+              "p50": 0.02152169999317266,
+              "p95": 0.030297239994979464,
+              "min": 0.017197899986058474,
+              "max": 0.03127229999518022,
+              "repeat_n": 3
+            },
+            "input_preparation_seconds": {
+              "p50": 0.07545850001042709,
+              "p95": 0.07785142000066117,
+              "min": 0.07163479999871925,
+              "max": 0.07811729999957606,
+              "repeat_n": 3
+            },
+            "json_serialization_seconds": {
+              "p50": 4.57477158747497,
+              "p95": 4.868870443032938,
+              "min": 4.461885723925661,
+              "max": 4.90154809365049,
+              "repeat_n": 3
+            },
+            "model_scoring": {
+              "p50": 0.626369200006593,
+              "p95": 0.6501877900096588,
+              "min": 0.5695047999906819,
+              "max": 0.6528343000099994,
+              "repeat_n": 3
+            },
+            "orm_commit_seconds": {
+              "p50": 0.013875700009521097,
+              "p95": 0.0139210600143997,
+              "min": 0.013179300003685057,
+              "max": 0.013926100014941767,
+              "repeat_n": 3
+            },
+            "orm_flush_seconds": {
+              "p50": 0.002240299974801019,
+              "p95": 0.0024850100046023725,
+              "min": 0.002077799988910556,
+              "max": 0.002512200007913634,
+              "repeat_n": 3
+            },
+            "report_reads_seconds": {
+              "p50": 0.0,
+              "p95": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "repeat_n": 3
+            },
+            "review_task_construction_seconds": {
+              "p50": 0.019676800293382257,
+              "p95": 0.019793530186871067,
+              "min": 0.019386000087251887,
+              "max": 0.01980650017503649,
+              "repeat_n": 3
+            },
+            "risk_flags_seconds": {
+              "p50": 12.363989298959495,
+              "p95": 12.513167711297864,
+              "min": 12.22800430218922,
+              "max": 12.529743090446573,
+              "repeat_n": 3
+            },
+            "shap_computation_seconds": {
+              "p50": 7.8596714999875985,
+              "p95": 7.951864350005053,
+              "min": 7.821683699992718,
+              "max": 7.962108000006992,
+              "repeat_n": 3
+            },
+            "source_record_persistence_seconds": {
+              "p50": 0.008147799992002547,
+              "p95": 0.011350359991774894,
+              "min": 0.007418100023642182,
+              "max": 0.0117061999917496,
+              "repeat_n": 3
+            },
+            "validation": {
+              "p50": 0.3636238999897614,
+              "p95": 0.5378237599972635,
+              "min": 0.33063419998507015,
+              "max": 0.5571792999980971,
+              "repeat_n": 3
+            },
+            "unattributed_process_seconds": {
+              "p50": 0.8768135000427719,
+              "p95": 0.9654158000135794,
+              "min": 0.8596429000899661,
+              "max": 0.9752605000103358,
+              "repeat_n": 3
+            }
+          },
+          "same_output_across_repeats": {
+            "decisions": true,
+            "features": true,
+            "supporting_contents": true
+          },
+          "equivalence_checks_vs_frozen_c2": [
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            }
+          ],
+          "sql_per_repeat": [
+            {
+              "statement_count": 712,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0003575999871827662,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 11,
+                  "seconds": 0.09191059999284334,
+                  "by_operation": {
+                    "INSERT": 11
+                  }
+                },
+                "decisions": {
+                  "statements": 78,
+                  "seconds": 1.0606831000477541,
+                  "by_operation": {
+                    "INSERT": 78
+                  }
+                },
+                "evidence_records": {
+                  "statements": 390,
+                  "seconds": 2.3815230003383476,
+                  "by_operation": {
+                    "INSERT": 390
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0018224000232294202,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 74,
+                  "seconds": 1.026770100084832,
+                  "by_operation": {
+                    "INSERT": 74
+                  }
+                },
+                "audit_events": {
+                  "statements": 156,
+                  "seconds": 2.711558599723503,
+                  "by_operation": {
+                    "INSERT": 156
+                  }
+                }
+              },
+              "selects_per_candidate": 6.416796606797954e-06,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 712,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.00041569999302737415,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 11,
+                  "seconds": 0.07437069993466139,
+                  "by_operation": {
+                    "INSERT": 11
+                  }
+                },
+                "decisions": {
+                  "statements": 78,
+                  "seconds": 0.9633182999677956,
+                  "by_operation": {
+                    "INSERT": 78
+                  }
+                },
+                "evidence_records": {
+                  "statements": 390,
+                  "seconds": 2.3677477003075182,
+                  "by_operation": {
+                    "INSERT": 390
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0015266000118572265,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 74,
+                  "seconds": 1.0131714000017382,
+                  "by_operation": {
+                    "INSERT": 74
+                  }
+                },
+                "audit_events": {
+                  "statements": 156,
+                  "seconds": 2.450049899867736,
+                  "by_operation": {
+                    "INSERT": 156
+                  }
+                }
+              },
+              "selects_per_candidate": 6.416796606797954e-06,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 712,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0005444000416900963,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 11,
+                  "seconds": 0.064923199970508,
+                  "by_operation": {
+                    "INSERT": 11
+                  }
+                },
+                "decisions": {
+                  "statements": 78,
+                  "seconds": 0.8620077000232413,
+                  "by_operation": {
+                    "INSERT": 78
+                  }
+                },
+                "evidence_records": {
+                  "statements": 390,
+                  "seconds": 2.643847000290407,
+                  "by_operation": {
+                    "INSERT": 390
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.002331600000616163,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 74,
+                  "seconds": 0.9802297999849543,
+                  "by_operation": {
+                    "INSERT": 74
+                  }
+                },
+                "audit_events": {
+                  "statements": 156,
+                  "seconds": 2.417430500005139,
+                  "by_operation": {
+                    "INSERT": 156
+                  }
+                }
+              },
+              "selects_per_candidate": 6.416796606797954e-06,
+              "possible_n_plus_one": false
+            }
+          ],
+          "logs": [
+            "logs/systems_c3_bulk_sqlite_after_10000_rep1.log",
+            "logs/systems_c3_bulk_sqlite_after_10000_rep2.log",
+            "logs/systems_c3_bulk_sqlite_after_10000_rep3.log"
+          ],
+          "c2_sqlite_before": {
+            "process_batch_seconds": {
+              "p50": 686.8645541000005,
+              "p95": 769.5959542099969,
+              "min": 675.2281847000122,
+              "max": 778.7883319999964,
+              "repeat_n": 3
+            },
+            "stage_seconds": {
+              "audit_event_api_seconds": {
+                "p50": 12.828162493213313,
+                "p95": 13.443039348663296,
+                "min": 12.275317294202978,
+                "max": 13.51135899926885,
+                "repeat_n": 3
+              },
+              "batch_finalization_seconds": {
+                "p50": 0.014746200002264231,
+                "p95": 0.016812780022155492,
+                "min": 0.014234500005841255,
+                "max": 0.017042400024365634,
+                "repeat_n": 3
+              },
+              "batch_setup_seconds": {
+                "p50": 0.007758499996270984,
+                "p95": 0.008535739994840696,
+                "min": 0.007460299995727837,
+                "max": 0.008622099994681776,
+                "repeat_n": 3
+              },
+              "batch_status_transition_seconds": {
+                "p50": 0.002168899984098971,
+                "p95": 0.003372380006476305,
+                "min": 0.0019931999850086868,
+                "max": 0.003506100008962676,
+                "repeat_n": 3
+              },
+              "blocking_v1": {
+                "p50": 23.820966700004647,
+                "p95": 23.843388400005644,
+                "min": 22.091370499983896,
+                "max": 23.845879700005753,
+                "repeat_n": 3
+              },
+              "blocking_v2": {
+                "p50": 3.477825199981453,
+                "p95": 4.283202890009852,
+                "min": 3.3815413000120316,
+                "max": 4.372689300013008,
+                "repeat_n": 3
+              },
+              "candidate_group_assembly_seconds": {
+                "p50": 0.24829950000275858,
+                "p95": 0.29056853999500165,
+                "min": 0.23454010000568815,
+                "max": 0.29526509999413975,
+                "repeat_n": 3
+              },
+              "candidate_processing_loop_seconds": {
+                "p50": 540.5086458000005,
+                "p95": 581.7599667000177,
+                "min": 531.7153169999947,
+                "max": 586.3434468000196,
+                "repeat_n": 3
+              },
+              "dataframe_preparation_seconds": {
+                "p50": 0.03378470000461675,
+                "p95": 0.037159430005704056,
+                "min": 0.03186609997646883,
+                "max": 0.037534400005824864,
+                "repeat_n": 3
+              },
+              "db_writes": {
+                "p50": 398.37784060501144,
+                "p95": 426.0996231397148,
+                "min": 391.49812079491676,
+                "max": 429.1798211991263,
+                "repeat_n": 3
+              },
+              "decision_orm_construction_seconds": {
+                "p50": 19.676287696900545,
+                "p95": 21.581664017768343,
+                "min": 19.642917505756486,
+                "max": 21.793372497864766,
+                "repeat_n": 3
+              },
+              "evidence_row_construction_seconds": {
+                "p50": 29.308640703209676,
+                "p95": 32.685213810545974,
+                "min": 28.8362939953804,
+                "max": 33.06038860025001,
+                "repeat_n": 3
+              },
+              "evidence_row_preparation_seconds": {
+                "p50": 32.211772602109704,
+                "p95": 35.92192486159911,
+                "min": 31.705200694326777,
+                "max": 36.334164001542376,
+                "repeat_n": 3
+              },
+              "evidence_shap": {
+                "p50": 40.10421390211559,
+                "p95": 44.311106671593734,
+                "min": 39.78818619431695,
+                "max": 44.77853920153575,
+                "repeat_n": 3
+              },
+              "exception_record_construction_seconds": {
+                "p50": 24.039137796644354,
+                "p95": 26.177183288676314,
+                "min": 23.738426607014844,
+                "max": 26.41474389890209,
+                "repeat_n": 3
+              },
+              "feature_extraction": {
+                "p50": 108.90300130000105,
+                "p95": 148.8652346500021,
+                "min": 107.27327900001546,
+                "max": 153.3054828000022,
+                "repeat_n": 3
+              },
+              "financial_aggregation_seconds": {
+                "p50": 0.9062257031619083,
+                "p95": 0.9647571097098989,
+                "min": 0.9021122994599864,
+                "max": 0.9712605993263423,
+                "repeat_n": 3
+              },
+              "idempotency_query_seconds": {
+                "p50": 0.018535600014729425,
+                "p95": 0.026161390010383912,
+                "min": 0.01777770000626333,
+                "max": 0.027008700009901077,
+                "repeat_n": 3
+              },
+              "input_preparation_seconds": {
+                "p50": 0.0727906999818515,
+                "p95": 0.07744657999428455,
+                "min": 0.06743130000540987,
+                "max": 0.077963899995666,
+                "repeat_n": 3
+              },
+              "json_serialization_seconds": {
+                "p50": 10.950169393559918,
+                "p95": 11.486721145655611,
+                "min": 10.871696297777817,
+                "max": 11.546338006999576,
+                "repeat_n": 3
+              },
+              "model_scoring": {
+                "p50": 0.6806798999896273,
+                "p95": 0.7064005499909399,
+                "min": 0.6758468000043649,
+                "max": 0.7092583999910858,
+                "repeat_n": 3
+              },
+              "orm_commit_seconds": {
+                "p50": 398.3730817050382,
+                "p95": 426.0939564096916,
+                "min": 391.49361229492933,
+                "max": 429.17405359909753,
+                "repeat_n": 3
+              },
+              "orm_flush_seconds": {
+                "p50": 0.00475889997323975,
+                "p95": 0.005666730023222044,
+                "min": 0.00450849998742342,
+                "max": 0.005767600028775632,
+                "repeat_n": 3
+              },
+              "report_reads_seconds": {
+                "p50": 0.0,
+                "p95": 0.0,
+                "min": 0.0,
+                "max": 0.0,
+                "repeat_n": 3
+              },
+              "review_task_construction_seconds": {
+                "p50": 0.01929310051491484,
+                "p95": 0.020775580016197635,
+                "min": 0.019224199815653265,
+                "max": 0.020940299960784614,
+                "repeat_n": 3
+              },
+              "risk_flags_seconds": {
+                "p50": 16.4626813075447,
+                "p95": 18.056471676789805,
+                "min": 16.452205098903505,
+                "max": 18.233559495594818,
+                "repeat_n": 3
+              },
+              "shap_computation_seconds": {
+                "p50": 8.082985499990173,
+                "p95": 8.408236229993054,
+                "min": 7.892441300005885,
+                "max": 8.444375199993374,
+                "repeat_n": 3
+              },
+              "source_record_persistence_seconds": {
+                "p50": 1.1208851999836043,
+                "p95": 1.3079541599930962,
+                "min": 1.1133645999943838,
+                "max": 1.328739599994151,
+                "repeat_n": 3
+              },
+              "validation": {
+                "p50": 0.3422869000060018,
+                "p95": 0.4136819199979072,
+                "min": 0.3388645000231918,
+                "max": 0.42161469999700785,
+                "repeat_n": 3
+              },
+              "unattributed_process_seconds": {
+                "p50": 0.1695099000353366,
+                "p95": 0.2263727100129472,
+                "min": 0.1581863999599591,
+                "max": 0.2326908000104595,
+                "repeat_n": 3
+              }
+            },
+            "sql_per_repeat": [
+              {
+                "statement_count": 1393533,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.0009620999917387962,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 311685,
+                    "seconds": 18.490975906141102,
+                    "by_operation": {
+                      "INSERT": 311685
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.07168310001725331,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 155841,
+                    "seconds": 5.723605794948526,
+                    "by_operation": {
+                      "INSERT": 155841
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 779205,
+                    "seconds": 16.266880815906916,
+                    "by_operation": {
+                      "INSERT": 779205
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 146462,
+                    "seconds": 5.353406199719757,
+                    "by_operation": {
+                      "INSERT": 146462
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 333,
+                    "seconds": 0.01123020047089085,
+                    "by_operation": {
+                      "INSERT": 333
+                    }
+                  }
+                },
+                "selects_per_candidate": 1.9250389820393864e-05,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 1393533,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.0011754000734072179,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 311685,
+                    "seconds": 19.59944910168997,
+                    "by_operation": {
+                      "INSERT": 311685
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.0836270000145305,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 155841,
+                    "seconds": 6.286763600248378,
+                    "by_operation": {
+                      "INSERT": 155841
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 779205,
+                    "seconds": 17.218560801877175,
+                    "by_operation": {
+                      "INSERT": 779205
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 146462,
+                    "seconds": 5.61239069578005,
+                    "by_operation": {
+                      "INSERT": 146462
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 333,
+                    "seconds": 0.01289829972665757,
+                    "by_operation": {
+                      "INSERT": 333
+                    }
+                  }
+                },
+                "selects_per_candidate": 1.9250389820393864e-05,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 1393533,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.0009352999913971871,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 311685,
+                    "seconds": 17.477969801577274,
+                    "by_operation": {
+                      "INSERT": 311685
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.0750930999929551,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 155841,
+                    "seconds": 5.570546103495872,
+                    "by_operation": {
+                      "INSERT": 155841
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 779205,
+                    "seconds": 15.959875808097422,
+                    "by_operation": {
+                      "INSERT": 779205
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 146462,
+                    "seconds": 5.208648101252038,
+                    "by_operation": {
+                      "INSERT": 146462
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 333,
+                    "seconds": 0.010746400046627969,
+                    "by_operation": {
+                      "INSERT": 333
+                    }
+                  }
+                },
+                "selects_per_candidate": 1.9250389820393864e-05,
+                "possible_n_plus_one": false
+              }
+            ]
+          },
+          "sql_statement_reduction_vs_c2": {
+            "before": 1393533,
+            "after": 712,
+            "absolute": 1392821,
+            "fraction": 0.999489068432538
+          }
+        },
+        "20000": {
+          "database": "sqlite",
+          "dataset": {
+            "n_ground_truth_transactions": 20000,
+            "ledger_records": 20000,
+            "settlement_records": 20383,
+            "structural_type_counts": {
+              "one_to_one": 17136,
+              "batched_settlement": 1881,
+              "split_settlement": 983
+            }
+          },
+          "candidate_groups": 304071,
+          "source_records_per_second": {
+            "p50": 87.47453077596968,
+            "p95": 88.92998618400462,
+            "min": 87.33224962553233,
+            "max": 89.09170345156406,
+            "repeat_n": 3
+          },
+          "candidate_groups_per_second": {
+            "p50": 658.6550788098923,
+            "p95": 669.6141898560402,
+            "min": 657.583747514678,
+            "max": 670.8318688611678,
+            "repeat_n": 3
+          },
+          "process_batch_seconds": {
+            "p50": 460.75766100001056,
+            "p95": 461.3406312300038,
+            "min": 452.6417453000031,
+            "max": 461.40540570000303,
+            "repeat_n": 3
+          },
+          "end_to_end_seconds": {
+            "p50": 461.65437689999817,
+            "p95": 462.3312888599932,
+            "min": 453.2745299000235,
+            "max": 462.40650129999267,
+            "repeat_n": 3
+          },
+          "peak_working_set_mb": {
+            "p50": 3344.8359375,
+            "p95": 3345.950390625,
+            "min": 3313.43359375,
+            "max": 3346.07421875,
+            "repeat_n": 3
+          },
+          "stage_seconds": {
+            "audit_event_api_seconds": {
+              "p50": 23.117345585284056,
+              "p95": 24.109196808363777,
+              "min": 22.718305109563516,
+              "max": 24.21940249981708,
+              "repeat_n": 3
+            },
+            "batch_finalization_seconds": {
+              "p50": 38.16600019999896,
+              "p95": 38.88883897999476,
+              "min": 38.049895100004505,
+              "max": 38.969154399994295,
+              "repeat_n": 3
+            },
+            "batch_setup_seconds": {
+              "p50": 0.00034779999987222254,
+              "p95": 0.00046272998442873357,
+              "min": 0.0003358999965712428,
+              "max": 0.00047549998271279037,
+              "repeat_n": 3
+            },
+            "batch_status_transition_seconds": {
+              "p50": 5.699985194951296e-06,
+              "p95": 7.1399961598217486e-06,
+              "min": 5.2000104915350676e-06,
+              "max": 7.299997378140688e-06,
+              "repeat_n": 3
+            },
+            "blocking_v1": {
+              "p50": 41.298656500002835,
+              "p95": 41.7231615699915,
+              "min": 41.035473900003126,
+              "max": 41.77032879999024,
+              "repeat_n": 3
+            },
+            "blocking_v2": {
+              "p50": 6.205325299990363,
+              "p95": 6.347475349999149,
+              "min": 6.154943000001367,
+              "max": 6.3632698000001255,
+              "repeat_n": 3
+            },
+            "bulk_insert_audit_events_seconds": {
+              "p50": 13.204610100015998,
+              "p95": 13.218213960007414,
+              "min": 13.101989799994044,
+              "max": 13.219725500006462,
+              "repeat_n": 3
+            },
+            "bulk_insert_decisions_seconds": {
+              "p50": 8.137564000004204,
+              "p95": 8.295061029997305,
+              "min": 7.392453000007663,
+              "max": 8.312560699996538,
+              "repeat_n": 3
+            },
+            "bulk_insert_evidence_records_seconds": {
+              "p50": 9.164482499996666,
+              "p95": 9.40980540002056,
+              "min": 9.1469713000115,
+              "max": 9.437063500023214,
+              "repeat_n": 3
+            },
+            "bulk_insert_exception_records_seconds": {
+              "p50": 7.522696200001519,
+              "p95": 7.784873849991709,
+              "min": 7.23980969999684,
+              "max": 7.814004699990619,
+              "repeat_n": 3
+            },
+            "bulk_insert_review_tasks_seconds": {
+              "p50": 0.020174300007056445,
+              "p95": 0.030363019977812655,
+              "min": 0.019596099999034777,
+              "max": 0.031495099974563345,
+              "repeat_n": 3
+            },
+            "bulk_insert_source_records_seconds": {
+              "p50": 0.41810879998956807,
+              "p95": 0.4525245300086681,
+              "min": 0.4135993999952916,
+              "max": 0.4563485000107903,
+              "repeat_n": 3
+            },
+            "candidate_group_assembly_seconds": {
+              "p50": 0.5596030000015162,
+              "p95": 0.6520870900101727,
+              "min": 0.5529699999897275,
+              "max": 0.6623631000111345,
+              "repeat_n": 3
+            },
+            "candidate_processing_loop_seconds": {
+              "p50": 163.5458964999998,
+              "p95": 164.44918473999715,
+              "min": 160.30188970000017,
+              "max": 164.54955009999685,
+              "repeat_n": 3
+            },
+            "dataframe_preparation_seconds": {
+              "p50": 0.063884400005918,
+              "p95": 0.08963618998241145,
+              "min": 0.05675429999246262,
+              "max": 0.09249749997979961,
+              "repeat_n": 3
+            },
+            "db_writes": {
+              "p50": 0.02606430000741966,
+              "p95": 0.0263046000036411,
+              "min": 0.026012899994384497,
+              "max": 0.02633130000322126,
+              "repeat_n": 3
+            },
+            "decision_orm_construction_seconds": {
+              "p50": 16.475660299678566,
+              "p95": 16.64819498874713,
+              "min": 16.355815093556885,
+              "max": 16.667365509754745,
+              "repeat_n": 3
+            },
+            "evidence_row_construction_seconds": {
+              "p50": 7.12734249868663,
+              "p95": 7.29530553748773,
+              "min": 7.113613201508997,
+              "max": 7.313968097354518,
+              "repeat_n": 3
+            },
+            "evidence_row_preparation_seconds": {
+              "p50": 11.278050195542164,
+              "p95": 11.436530934020993,
+              "min": 11.226252700464102,
+              "max": 11.454139904963085,
+              "repeat_n": 3
+            },
+            "evidence_shap": {
+              "p50": 26.041147104959236,
+              "p95": 26.178224746492923,
+              "min": 25.807586400478613,
+              "max": 26.193455595552223,
+              "repeat_n": 3
+            },
+            "exception_record_construction_seconds": {
+              "p50": 41.57724880220485,
+              "p95": 41.81568714868335,
+              "min": 40.70174360234523,
+              "max": 41.84218029829208,
+              "repeat_n": 3
+            },
+            "feature_extraction": {
+              "p50": 191.3285736000107,
+              "p95": 193.11155739001987,
+              "min": 188.15479860000778,
+              "max": 193.3096667000209,
+              "repeat_n": 3
+            },
+            "financial_aggregation_seconds": {
+              "p50": 1.0411097955075093,
+              "p95": 1.0437127806595528,
+              "min": 1.0129716114897747,
+              "max": 1.044002001232002,
+              "repeat_n": 3
+            },
+            "idempotency_query_seconds": {
+              "p50": 0.02459190000081435,
+              "p95": 0.027057629995397292,
+              "min": 0.016950499993981794,
+              "max": 0.027331599994795397,
+              "repeat_n": 3
+            },
+            "input_preparation_seconds": {
+              "p50": 0.17546779999975115,
+              "p95": 0.17987311999022496,
+              "min": 0.14137369999662042,
+              "max": 0.18036259998916648,
+              "repeat_n": 3
+            },
+            "json_serialization_seconds": {
+              "p50": 9.2362804885488,
+              "p95": 9.45751011032262,
+              "min": 9.087944588041864,
+              "max": 9.482091179408599,
+              "repeat_n": 3
+            },
+            "model_scoring": {
+              "p50": 1.0692305999982636,
+              "p95": 1.0942331400059628,
+              "min": 1.0537152999895625,
+              "max": 1.0970112000068184,
+              "repeat_n": 3
+            },
+            "orm_commit_seconds": {
+              "p50": 0.022866699990117922,
+              "p95": 0.023405979984090663,
+              "min": 0.022703299997374415,
+              "max": 0.023465899983420968,
+              "repeat_n": 3
+            },
+            "orm_flush_seconds": {
+              "p50": 0.003146200004266575,
+              "p95": 0.0035798200056888162,
+              "min": 0.0025984000239986926,
+              "max": 0.003628000005846843,
+              "repeat_n": 3
+            },
+            "report_reads_seconds": {
+              "p50": 0.0,
+              "p95": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "repeat_n": 3
+            },
+            "review_task_construction_seconds": {
+              "p50": 0.04189719998976216,
+              "p95": 0.04463580986193847,
+              "min": 0.04162809977424331,
+              "max": 0.04494009984773584,
+              "repeat_n": 3
+            },
+            "risk_flags_seconds": {
+              "p50": 24.06657979785814,
+              "p95": 24.642444885219447,
+              "min": 23.832182701764395,
+              "max": 24.70642989492626,
+              "repeat_n": 3
+            },
+            "shap_computation_seconds": {
+              "p50": 14.587007199996151,
+              "p95": 14.882565580008668,
+              "min": 14.581333700014511,
+              "max": 14.915405400010059,
+              "repeat_n": 3
+            },
+            "source_record_persistence_seconds": {
+              "p50": 0.021663499996066093,
+              "p95": 0.02565635001519695,
+              "min": 0.019362599996384233,
+              "max": 0.0261000000173226,
+              "repeat_n": 3
+            },
+            "validation": {
+              "p50": 0.8967158999876119,
+              "p95": 0.9906576299894368,
+              "min": 0.6327846000203863,
+              "max": 1.0010955999896396,
+              "repeat_n": 3
+            },
+            "unattributed_process_seconds": {
+              "p50": 1.9650697000033688,
+              "p95": 2.004770590006956,
+              "min": 1.7009992000239436,
+              "max": 2.0091818000073545,
+              "repeat_n": 3
+            }
+          },
+          "same_output_across_repeats": {
+            "decisions": true,
+            "features": true,
+            "supporting_contents": true
+          },
+          "equivalence_checks_vs_frozen_c2": [
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            },
+            {
+              "decisions": true,
+              "features": true,
+              "supporting_content": true,
+              "features_within_1e_9": true
+            }
+          ],
+          "sql_per_repeat": [
+            {
+              "statement_count": 1386,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0007313000096473843,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 21,
+                  "seconds": 0.1480492000700906,
+                  "by_operation": {
+                    "INSERT": 21
+                  }
+                },
+                "decisions": {
+                  "statements": 153,
+                  "seconds": 2.1242729001678526,
+                  "by_operation": {
+                    "INSERT": 153
+                  }
+                },
+                "evidence_records": {
+                  "statements": 761,
+                  "seconds": 4.614792499982286,
+                  "by_operation": {
+                    "INSERT": 761
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.005474199977470562,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 143,
+                  "seconds": 2.237223899923265,
+                  "by_operation": {
+                    "INSERT": 143
+                  }
+                },
+                "audit_events": {
+                  "statements": 305,
+                  "seconds": 5.229091799759772,
+                  "by_operation": {
+                    "INSERT": 305
+                  }
+                }
+              },
+              "selects_per_candidate": 3.28870559836354e-06,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 1386,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0002694000140763819,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 21,
+                  "seconds": 0.1482928000332322,
+                  "by_operation": {
+                    "INSERT": 21
+                  }
+                },
+                "decisions": {
+                  "statements": 153,
+                  "seconds": 1.8645214998105075,
+                  "by_operation": {
+                    "INSERT": 153
+                  }
+                },
+                "evidence_records": {
+                  "statements": 761,
+                  "seconds": 4.867108999926131,
+                  "by_operation": {
+                    "INSERT": 761
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.003566800005501136,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 143,
+                  "seconds": 2.107285999809392,
+                  "by_operation": {
+                    "INSERT": 143
+                  }
+                },
+                "audit_events": {
+                  "statements": 305,
+                  "seconds": 5.173213800066151,
+                  "by_operation": {
+                    "INSERT": 305
+                  }
+                }
+              },
+              "selects_per_candidate": 3.28870559836354e-06,
+              "possible_n_plus_one": false
+            },
+            {
+              "statement_count": 1386,
+              "select_count": 1,
+              "by_table": {
+                "batches": {
+                  "statements": 2,
+                  "seconds": 0.0004285000031813979,
+                  "by_operation": {
+                    "SELECT": 1,
+                    "INSERT": 1
+                  }
+                },
+                "source_records": {
+                  "statements": 21,
+                  "seconds": 0.15627530007623136,
+                  "by_operation": {
+                    "INSERT": 21
+                  }
+                },
+                "decisions": {
+                  "statements": 153,
+                  "seconds": 2.0579803999862634,
+                  "by_operation": {
+                    "INSERT": 153
+                  }
+                },
+                "evidence_records": {
+                  "statements": 761,
+                  "seconds": 4.6314474999089725,
+                  "by_operation": {
+                    "INSERT": 761
+                  }
+                },
+                "review_tasks": {
+                  "statements": 1,
+                  "seconds": 0.0032349000102840364,
+                  "by_operation": {
+                    "INSERT": 1
+                  }
+                },
+                "exception_records": {
+                  "statements": 143,
+                  "seconds": 1.993534600129351,
+                  "by_operation": {
+                    "INSERT": 143
+                  }
+                },
+                "audit_events": {
+                  "statements": 305,
+                  "seconds": 5.07945550000295,
+                  "by_operation": {
+                    "INSERT": 305
+                  }
+                }
+              },
+              "selects_per_candidate": 3.28870559836354e-06,
+              "possible_n_plus_one": false
+            }
+          ],
+          "logs": [
+            "logs/systems_c3_bulk_sqlite_after_20000_rep1.log",
+            "logs/systems_c3_bulk_sqlite_after_20000_rep2.log",
+            "logs/systems_c3_bulk_sqlite_after_20000_rep3.log"
+          ],
+          "c2_sqlite_before": {
+            "process_batch_seconds": {
+              "p50": 1472.740545800014,
+              "p95": 1524.3689136799949,
+              "min": 1311.2287084999844,
+              "max": 1530.1053989999928,
+              "repeat_n": 3
+            },
+            "stage_seconds": {
+              "audit_event_api_seconds": {
+                "p50": 26.172741779795615,
+                "p95": 27.317627940126112,
+                "min": 23.240094402135583,
+                "max": 27.444837513496168,
+                "repeat_n": 3
+              },
+              "batch_finalization_seconds": {
+                "p50": 0.02995789999840781,
+                "p95": 0.03376976000145078,
+                "min": 0.027344000001903623,
+                "max": 0.034193300001788884,
+                "repeat_n": 3
+              },
+              "batch_setup_seconds": {
+                "p50": 0.00816659998963587,
+                "p95": 0.0086986800073646,
+                "min": 0.006998600001679733,
+                "max": 0.00875780000933446,
+                "repeat_n": 3
+              },
+              "batch_status_transition_seconds": {
+                "p50": 0.0018955999985337257,
+                "p95": 0.0018965000053867698,
+                "min": 0.0015957000141497701,
+                "max": 0.0018966000061482191,
+                "repeat_n": 3
+              },
+              "blocking_v1": {
+                "p50": 46.348492099990835,
+                "p95": 46.933695589989654,
+                "min": 41.08587720000651,
+                "max": 46.998718199989526,
+                "repeat_n": 3
+              },
+              "blocking_v2": {
+                "p50": 6.572333399992203,
+                "p95": 6.632535119986278,
+                "min": 6.150129299989203,
+                "max": 6.63922419998562,
+                "repeat_n": 3
+              },
+              "candidate_group_assembly_seconds": {
+                "p50": 0.6177203999832273,
+                "p95": 0.7415549100085627,
+                "min": 0.5795737000007648,
+                "max": 0.7553143000113778,
+                "repeat_n": 3
+              },
+              "candidate_processing_loop_seconds": {
+                "p50": 1190.8378402000235,
+                "p95": 1231.898844040025,
+                "min": 1028.0529427000147,
+                "max": 1236.4611778000253,
+                "repeat_n": 3
+              },
+              "dataframe_preparation_seconds": {
+                "p50": 0.07008639999548905,
+                "p95": 0.10210957000090275,
+                "min": 0.05662200000369921,
+                "max": 0.10566770000150427,
+                "repeat_n": 3
+              },
+              "db_writes": {
+                "p50": 882.0542444042221,
+                "p95": 908.4404942505614,
+                "min": 763.5598240986292,
+                "max": 911.3722997890436,
+                "repeat_n": 3
+              },
+              "decision_orm_construction_seconds": {
+                "p50": 42.795622607460245,
+                "p95": 45.20903523505549,
+                "min": 36.757916186063085,
+                "max": 45.47719219367718,
+                "repeat_n": 3
+              },
+              "evidence_row_construction_seconds": {
+                "p50": 61.542189088853775,
+                "p95": 64.76147776583676,
+                "min": 54.397152402292704,
+                "max": 65.11917650772375,
+                "repeat_n": 3
+              },
+              "evidence_row_preparation_seconds": {
+                "p50": 68.22795400183531,
+                "p95": 71.72090277489333,
+                "min": 60.1814832946111,
+                "max": 72.109008194122,
+                "repeat_n": 3
+              },
+              "evidence_shap": {
+                "p50": 84.09027840185445,
+                "p95": 88.26056447489827,
+                "min": 76.01887629460543,
+                "max": 88.72392959412537,
+                "repeat_n": 3
+              },
+              "exception_record_construction_seconds": {
+                "p50": 52.22948010219261,
+                "p95": 54.16316528123279,
+                "min": 44.21456829205272,
+                "max": 54.37801919001504,
+                "repeat_n": 3
+              },
+              "feature_extraction": {
+                "p50": 212.75705140002538,
+                "p95": 217.94290927000984,
+                "min": 207.66707539997878,
+                "max": 218.51911570000811,
+                "repeat_n": 3
+              },
+              "financial_aggregation_seconds": {
+                "p50": 1.9900173032656312,
+                "p95": 2.0919806395453633,
+                "min": 1.7726047998294234,
+                "max": 2.1033098991320003,
+                "repeat_n": 3
+              },
+              "idempotency_query_seconds": {
+                "p50": 0.021505799988517538,
+                "p95": 0.021964709999156184,
+                "min": 0.018421300017507747,
+                "max": 0.022015700000338256,
+                "repeat_n": 3
+              },
+              "input_preparation_seconds": {
+                "p50": 0.2056917000154499,
+                "p95": 0.2225753399921814,
+                "min": 0.15768959998968057,
+                "max": 0.224451299989596,
+                "repeat_n": 3
+              },
+              "json_serialization_seconds": {
+                "p50": 24.006282285699854,
+                "p95": 24.215090039369535,
+                "min": 20.445124963182025,
+                "max": 24.238290900888387,
+                "repeat_n": 3
+              },
+              "model_scoring": {
+                "p50": 1.3369635000126436,
+                "p95": 1.567567800017423,
+                "min": 1.3023597999999765,
+                "max": 1.593190500017954,
+                "repeat_n": 3
+              },
+              "orm_commit_seconds": {
+                "p50": 882.04805210419,
+                "p95": 908.4337649205787,
+                "min": 763.5529267986421,
+                "max": 911.3655107890663,
+                "repeat_n": 3
+              },
+              "orm_flush_seconds": {
+                "p50": 0.006788999977288768,
+                "p95": 0.006886469986056909,
+                "min": 0.006192300032125786,
+                "max": 0.006897299987031147,
+                "repeat_n": 3
+              },
+              "report_reads_seconds": {
+                "p50": 0.0,
+                "p95": 0.0,
+                "min": 0.0,
+                "max": 0.0,
+                "repeat_n": 3
+              },
+              "review_task_construction_seconds": {
+                "p50": 0.0445767002820503,
+                "p95": 0.047260679816827175,
+                "min": 0.03676279992214404,
+                "max": 0.04755889976513572,
+                "repeat_n": 3
+              },
+              "risk_flags_seconds": {
+                "p50": 36.401289208763046,
+                "p95": 37.356077155985986,
+                "min": 31.13153519871412,
+                "max": 37.462164705677424,
+                "repeat_n": 3
+              },
+              "shap_computation_seconds": {
+                "p50": 15.862324400019133,
+                "p95": 16.539661700004945,
+                "min": 15.837392999994336,
+                "max": 16.614921400003368,
+                "repeat_n": 3
+              },
+              "source_record_persistence_seconds": {
+                "p50": 2.9737018999876454,
+                "p95": 3.1571581699914533,
+                "min": 2.758504500001436,
+                "max": 3.1775421999918763,
+                "repeat_n": 3
+              },
+              "validation": {
+                "p50": 0.9921083000081126,
+                "p95": 1.048676449994673,
+                "min": 0.8033664999820758,
+                "max": 1.0549617999931797,
+                "repeat_n": 3
+              },
+              "unattributed_process_seconds": {
+                "p50": 0.3759879999270197,
+                "p95": 0.8026351600390625,
+                "min": 0.3515679999545682,
+                "max": 0.8500404000515118,
+                "repeat_n": 3
+              }
+            },
+            "sql_per_repeat": [
+              {
+                "statement_count": 2718543,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.001411999954143539,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 608145,
+                    "seconds": 41.106166605168255,
+                    "by_operation": {
+                      "INSERT": 608145
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.18272959999740124,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 304071,
+                    "seconds": 12.732787903369172,
+                    "by_operation": {
+                      "INSERT": 304071
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 1520355,
+                    "seconds": 34.845649210124975,
+                    "by_operation": {
+                      "INSERT": 1520355
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 285264,
+                    "seconds": 11.592087197466753,
+                    "by_operation": {
+                      "INSERT": 285264
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 701,
+                    "seconds": 0.026641700183972716,
+                    "by_operation": {
+                      "INSERT": 701
+                    }
+                  }
+                },
+                "selects_per_candidate": 9.866116795090621e-06,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 2718543,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.0015657000185456127,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 608145,
+                    "seconds": 42.93615399231203,
+                    "by_operation": {
+                      "INSERT": 608145
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.15165220000199042,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 304071,
+                    "seconds": 13.472331997443689,
+                    "by_operation": {
+                      "INSERT": 304071
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 1520355,
+                    "seconds": 36.96685951563995,
+                    "by_operation": {
+                      "INSERT": 1520355
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 285264,
+                    "seconds": 12.516445697227027,
+                    "by_operation": {
+                      "INSERT": 285264
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 701,
+                    "seconds": 0.05106620068545453,
+                    "by_operation": {
+                      "INSERT": 701
+                    }
+                  }
+                },
+                "selects_per_candidate": 9.866116795090621e-06,
+                "possible_n_plus_one": false
+              },
+              {
+                "statement_count": 2718543,
+                "select_count": 3,
+                "by_table": {
+                  "batches": {
+                    "statements": 6,
+                    "seconds": 0.0009886999905575067,
+                    "by_operation": {
+                      "SELECT": 3,
+                      "INSERT": 1,
+                      "UPDATE": 2
+                    }
+                  },
+                  "audit_events": {
+                    "statements": 608145,
+                    "seconds": 35.1417193171219,
+                    "by_operation": {
+                      "INSERT": 608145
+                    }
+                  },
+                  "source_records": {
+                    "statements": 1,
+                    "seconds": 0.1663010999909602,
+                    "by_operation": {
+                      "INSERT": 1
+                    }
+                  },
+                  "decisions": {
+                    "statements": 304071,
+                    "seconds": 11.27487348721479,
+                    "by_operation": {
+                      "INSERT": 304071
+                    }
+                  },
+                  "evidence_records": {
+                    "statements": 1520355,
+                    "seconds": 30.935222008061828,
+                    "by_operation": {
+                      "INSERT": 1520355
+                    }
+                  },
+                  "exception_records": {
+                    "statements": 285264,
+                    "seconds": 10.355687692383071,
+                    "by_operation": {
+                      "INSERT": 285264
+                    }
+                  },
+                  "review_tasks": {
+                    "statements": 701,
+                    "seconds": 0.02435449985205196,
+                    "by_operation": {
+                      "INSERT": 701
+                    }
+                  }
+                },
+                "selects_per_candidate": 9.866116795090621e-06,
+                "possible_n_plus_one": false
+              }
+            ]
+          },
+          "sql_statement_reduction_vs_c2": {
+            "before": 2718543,
+            "after": 1386,
+            "absolute": 2717157,
+            "fraction": 0.999490168079004
+          }
+        }
+      }
+    },
+    "postgresql": {
+      "available": false,
+      "reason": "Not measured: host port access to PostgreSQL timed out; Compose runner setup was stopped during 1.3 GB context transfer.",
+      "attempt_log": "logs/phase_c3_bulk_postgresql_full.log",
+      "completed_sizes": []
+    }
+  },
+  "reproduction": {
+    "sqlite": ".venv/Scripts/python.exe benchmarks/run_bounded.py --timeout-seconds 21600 --log logs/phase_c3_bulk_sqlite_full.log -- .venv/Scripts/python.exe benchmarks/systems.py --mode after --phase-c3 --database sqlite --sizes 1000,5000,10000,20000 --repeats 3 --worker-timeout-seconds 1800 --seed 42 --resume",
+    "postgresql": ".venv/Scripts/python.exe benchmarks/run_bounded.py --timeout-seconds 21600 --log logs/phase_c3_bulk_postgresql_full.log -- .venv/Scripts/python.exe benchmarks/systems.py --mode after --phase-c3 --database postgresql --sizes 1000,5000,10000,20000 --repeats 3 --worker-timeout-seconds 1800 --seed 42 --resume"
+  }
+}
