@@ -10,6 +10,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from benchmarks.docs_hygiene import REPORT as HISTORICAL_DOCS_REPORT, inventory as historical_doc_inventory
 
+BASELINE_LABELS = {
+    "chosen_a2": "ReconGuard model",
+    "frozen_v1": "Previous model (v1)",
+    "rule_v2_exact_then_fuzzy": "Tuned rule-based matcher",
+    "exact_reference_join": "Exact-ID join",
+}
+BASELINE_LABEL_ORDER = (
+    "chosen_a2", "frozen_v1", "rule_v2_exact_then_fuzzy", "exact_reference_join",
+)
+
 
 def load(name: str):
     return json.loads((ROOT / "reports/benchmarks" / name).read_text(encoding="utf-8"))
@@ -24,14 +34,20 @@ def interval(row: dict, metric: str) -> str:
     return f"[{pct(ci[0])}, {pct(ci[1])}]"
 
 
+def signed_range(low: float, high: float, digits: int = 2) -> str:
+    if low < 0 or high < 0:
+        return f"{low:.{digits}f} to {high:.{digits}f}"
+    return f"[{low:.{digits}f}, {high:.{digits}f}]"
+
+
 def metric_table() -> str:
     baseline = load("baselines.json")
     realistic = baseline["datasets"]["realistic"]
     systems = realistic["systems"]
     rows = ["| System | Cost units / 1,000 source records | Precision | Recall | F1 | n candidates | Evidence |",
             "|---|---:|---:|---:|---:|---:|---|"]
-    for key, label in [("chosen_a2", "Chosen A2"), ("frozen_v1", "Frozen v1"),
-                       ("rule_v2_exact_then_fuzzy", "Rule v2"), ("exact_reference_join", "Exact reference join")]:
+    for key in BASELINE_LABEL_ORDER:
+        label = BASELINE_LABELS[key]
         item = systems[key]["overall"]
         ci = item["ci95"]
         cost_ci = ci["cost_per_1000_source_records"]["headline_wider"]
@@ -157,10 +173,15 @@ def opening_takeaway() -> str:
     delta = chosen["cost_per_1000_source_records"] - rule["cost_per_1000_source_records"]
     delta_ci = paired["cost_difference_per_1000_a2_minus_baseline_headline_wider_ci95"]
     auto_ci = chosen["ci95"]["auto_match_precision"]["headline_wider"]
-    return (f"On the realistic fresh test (n={chosen['n_candidates']:,}), chosen A2 cost was {ratio:.2f}× lower than Rule v2 "
-            f"and auto-match precision was {pct(chosen['auto_match_precision'])} (95% CI {pct(auto_ci[0])}–{pct(auto_ci[1])}); "
-            f"the paired A2−Rule v2 cost difference was {delta:.2f} cost units per 1,000 records "
-            f"(95% paired CI {delta_ci[0]:.2f}–{delta_ci[1]:.2f}; [baseline JSON](reports/benchmarks/baselines.json)).")
+    config = json.loads((ROOT / "configs/threshold_policy.json").read_text(encoding="utf-8"))
+    weights = config["cost_assumptions"]
+    return (f"On synthetic test data (n={chosen['n_candidates']:,}), the ReconGuard model had about {ratio:.0f}x lower expected cost "
+            f"than the tuned rule-based matcher; auto-match precision was {pct(chosen['auto_match_precision'])} "
+            f"(95% CI {pct(auto_ci[0])}–{pct(auto_ci[1])}), and the paired cost difference (model minus rule-based matcher) was "
+            f"{delta:.2f} cost units per 1,000 records (95% paired CI {signed_range(*delta_ci)}; "
+            f"[baseline JSON](reports/benchmarks/baselines.json)). Cost units weight false positives at "
+            f"{weights['FP_COST']}, missed matches at {weights['FN_COST']}, and review at {weights['REVIEW_COST']}; "
+            "they are abstract weights, not money (from `configs/threshold_policy.json`).")
 
 
 def resume_facts() -> str:
@@ -183,7 +204,11 @@ def resume_facts() -> str:
             show = lambda x: f"{x:.2f} cost units"
         else:
             show = lambda x: f"{x:.4f}"
-        facts.append((label, show(value), f"[{show(ci[0])}, {show(ci[1])}]", n, dataset, source))
+        if cost_units and (ci[0] < 0 or ci[1] < 0):
+            ci_display = f"{ci[0]:.2f} to {ci[1]:.2f} cost units"
+        else:
+            ci_display = f"[{show(ci[0])}, {show(ci[1])}]"
+        facts.append((label, show(value), ci_display, n, dataset, source))
 
     base_dataset = (f"realistic clean fresh test, seed {baseline['seed']}; "
                     f"candidate evaluation (database not applicable), {chosen['positives']} positives")
@@ -321,11 +346,11 @@ def generated_docs() -> dict[str, str]:
         delta = item["paired_difference_ablation_minus_full_a2"]
         ci = item["paired_difference_headline_wider_ci95"]
         recall_deltas = "; ".join(
-            f"{typ} {delta[f'recall_{typ}']*100:+.2f} pp [{ci[f'recall_{typ}'][0]*100:+.2f}, {ci[f'recall_{typ}'][1]*100:+.2f}]"
+            f"{typ} {delta[f'recall_{typ}']*100:+.2f} pp {signed_range(ci[f'recall_{typ}'][0]*100, ci[f'recall_{typ}'][1]*100)}"
             for typ in ("one_to_one", "one_to_many", "many_to_one"))
         ablation_rows.append(f"| {name} | {delta['cost_per_1000_source_records']:+.2f} "
-            f"[{ci['cost_per_1000_source_records'][0]:+.2f}, {ci['cost_per_1000_source_records'][1]:+.2f}] | "
-            f"{recall_deltas} | {delta['roc_auc']:+.6f} [{ci['roc_auc'][0]:+.6f}, {ci['roc_auc'][1]:+.6f}] |")
+            f"{signed_range(*ci['cost_per_1000_source_records'])} | "
+            f"{recall_deltas} | {delta['roc_auc']:+.6f} {signed_range(ci['roc_auc'][0], ci['roc_auc'][1], digits=6)} |")
     noise_rows = robust["noise_levels"]
     clean_level, hardest_level = noise_rows["0.0"], noise_rows["1.0"]
     a2_hard = hardest_level["systems"]["frozen_a2"]["overall"]
@@ -334,6 +359,9 @@ def generated_docs() -> dict[str, str]:
     docker_after = phase_r["after_dockerignore"]
     docker_error = phase_r["postgresql_16_benchmark"].get("exact_start_error") or "Docker Engine error not captured."
     systems_table, systems_detail = systems_summary()
+    test_summary = load("test_suite_summary.json")
+    test_counts = test_summary["pytest"]["counts"]
+    coverage = load("backend_coverage.json")["totals"]
     systems_history = historical_systems_tables()
     systems_20k_delta = systems_20k_before_after()
     systems_report = load("systems.json")
@@ -368,8 +396,11 @@ def generated_docs() -> dict[str, str]:
         for kind in ("one_to_many", "many_to_one"))
     summary = [
         "# Results summary", "", "Generated from benchmark JSON files. Costs are abstract cost units from FP/FN/review weighting, not money. Intervals are the wider of the anchor-transaction and date-block bootstrap intervals unless otherwise stated.", "",
+        "## Reader-facing baseline labels", "",
+        "| Reader-facing label | Internal baseline key |", "|---|---|",
+        *[f"| {BASELINE_LABELS[key]} | `{key}` |" for key in BASELINE_LABEL_ORDER], "",
         "## Chosen A2 on the realistic fresh test batch", "",
-        f"- Cost per 1,000 source records: {a2['cost_per_1000_source_records']:.2f} cost units; 95% CI {a2['ci95']['cost_per_1000_source_records']['headline_wider']} cost units; n={a2['n_candidates']} candidates.",
+        f"- Cost per 1,000 source records: {a2['cost_per_1000_source_records']:.2f} cost units; 95% CI {signed_range(*a2['ci95']['cost_per_1000_source_records']['headline_wider'])} cost units; n={a2['n_candidates']} candidates.",
         f"- Recall: {pct(a2['recall'])}; 95% CI {interval(a2, 'recall')}; n={a2['positives']} positive candidate groups.",
         f"- F1: {pct(a2['f1'])}; 95% CI {interval(a2, 'f1')}; n={a2['n_candidates']} candidates.",
         f"- Precision: {pct(a2['precision'])}; 95% CI {interval(a2, 'precision')}; n={a2['n_candidates']} candidates.",
@@ -379,7 +410,7 @@ def generated_docs() -> dict[str, str]:
         "|---|---:|---:|---:|---:|---:|---:|", *structural_lines,
         "\nJSON: `reports/benchmarks/phase_s2_structural_recall_validation.json`; producing script: `benchmarks/diagnose_structural_recall_s2.py`; reproduce with `python benchmarks/diagnose_structural_recall_s2.py`.", "",
         "## Candidate-density operating point", "",
-        f"- Interpolated source-record density at mean candidate degree 50: {crossing['records_per_window']:.2f} records per four-day window; bootstrap 95% CI {crossing['ci95']}; valid resamples n={crossing['n_valid_bootstrap_crossings']}.",
+        f"- On synthetic data, average candidate load stays below 50 candidates per source record up to about {crossing['records_per_window']:.2f} source records per four-day window (interpolated; bootstrap 95% CI {crossing['ci95']}; n={crossing['n_valid_bootstrap_crossings']} resamples). Production would need partitioned blocking for denser windows.",
         "- JSON: `reports/benchmarks/density_sweep.json`; producing script: `benchmarks/density_sweep.py`; reproduce with `python benchmarks/density_sweep.py --seed 42 --structural-share 0.14 --targets 16,24,32,48,64 --timeout-seconds 300`.", "",
         "## Systems benchmark: C3 bulk persistence", "", systems_table, "", systems_detail,
         "- C3 systems JSON: `reports/benchmarks/systems_c3.json`; SQLite in-memory; 3 repeats per size.", "",
@@ -418,7 +449,7 @@ def generated_docs() -> dict[str, str]:
         "## Calibration and thresholds", "",
         f"The chosen policy uses LOW={threshold['low']} and HIGH={threshold['high']}, derived from the validation cost comparison in `reports/benchmarks/a2_validation_fix_comparison.json`. Costs use abstract units with FP={cost_decomp['costs']['false_positive']}, FN={cost_decomp['costs']['false_negative_no_match']}, and review={cost_decomp['costs']['review']} weights; they are not currency. Calibration comparisons and the uncalibrated choice are recorded there; the policy maps low probabilities to no-match, middle probabilities to review, and high probabilities to auto-match.", "",
         "## Density limit", "",
-        f"The measured interpolation reaches mean degree 50 at {crossing['records_per_window']:.2f} source records per four-day window (95% bootstrap interval {crossing['ci95']}). See `reports/benchmarks/density_sweep.json`; this is a synthetic-data operating observation, not a universal capacity guarantee.", "",
+        f"On synthetic data, average candidate load stays below 50 candidates per source record up to about {crossing['records_per_window']:.2f} source records per four-day window. Production would need partitioned blocking for denser windows; this is an interpolated operating point, not a universal capacity guarantee. See `reports/benchmarks/density_sweep.json` (95% bootstrap interval {crossing['ci95']}).", "",
         "## Structural recall diagnosis", "",
         *structural_lines,
         "", "The full counts, probability distributions, uncertainty and missed-group records are in `reports/benchmarks/phase_s2_structural_recall_validation.json`.", "",
@@ -432,17 +463,21 @@ def generated_docs() -> dict[str, str]:
     ]
     return {
         "README.md": "\n".join([
-            "# ReconGuard", "", "ReconGuard reconciles financial ledger and settlement records with relationship-aware candidate blocking, a frozen LightGBM decision model, human review routing, and an append-only audit trail.", "",
+            "# ReconGuard", "", "ReconGuard helps finance teams reconcile ledger entries with bank and payment settlement records, including one-to-one matches and transactions split or grouped across records. It blocks plausible candidates, scores them, routes uncertain decisions for review, and keeps an append-only audit trail. The reported evaluation uses synthetic test data.", "",
             opening_takeaway(), "",
             "## Architecture", "", "```mermaid", "flowchart TB\n  CSV[Ledger + settlement CSV] --> API[FastAPI validation]\n  API --> Block[Blocking V1 + indexed V2]\n  Block --> Features[Deterministic feature extraction]\n  Features --> Model[LightGBM + fixed policy]\n  Model --> Decisions[Immutable decisions]\n  Decisions --> Review[Review queue]\n  Decisions --> Audit[Append-only audit]\n  API <--> DB[(PostgreSQL)]\n  Web[Next.js] --> API", "```", "",
-            "## Key results", "", metric_table(), "", "Costs are abstract cost units from the FP/FN/review weighting, not monetary amounts. Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).", "",
+            "Stack: FastAPI, LightGBM, Next.js, PostgreSQL. The local demo and reported pipeline benchmarks use SQLite; PostgreSQL is not yet measured.",
+            f"Backend checks: {test_counts['passed']} passed, {test_counts['skipped']} skipped, {test_counts['deselected']} deselected; line coverage {coverage['percent_covered']:.2f}% across {coverage['num_statements']:,} statements. Sources: [test suite report](reports/benchmarks/test_suite_summary.json), [coverage report](reports/benchmarks/backend_coverage.json).", "",
+            "## Key results", "", metric_table(), "", "Costs are abstract cost units, not money: the configured weights are 10 for a false positive, 3 for a missed match, and 1 for a review, read from `configs/threshold_policy.json`. The comparison and uncertainty intervals are generated from benchmark JSONs; details are in [Results summary](docs/RESULTS_SUMMARY.md).", "",
+            "| Reader-facing name | Internal report key |", "|---|---|",
+            *[f"| {BASELINE_LABELS[key]} | `{key}` |" for key in BASELINE_LABEL_ORDER], "",
             "## Systems performance: C3 bulk persistence", "", systems_20k_delta, "", systems_table, "",
-            "Runtime and throughput show p50 with min–max across the 3 repeats, not confidence intervals. Full stage breakdown, SQL counts and C2 comparison are in [systems_c3.json](reports/benchmarks/systems_c3.json); API load and conservation results are in [systems.json](reports/benchmarks/systems.json). Every timing row above is SQLite in-memory; PostgreSQL has not yet been measured.", "",
+            "The local demo and reported pipeline benchmarks use SQLite; PostgreSQL is not yet measured. Runtime and throughput show p50 with min–max across the 3 repeats, not confidence intervals. Full stage breakdown, SQL counts and C2 comparison are in [systems_c3.json](reports/benchmarks/systems_c3.json); API load and conservation results are in [systems.json](reports/benchmarks/systems.json).", "",
             "## Known limitations", "", "- Evaluation data is synthetic; real-world generalization is unmeasured.",
-            f"- Candidate load stays under 50 per record up to about {crossing['records_per_window']:.2f} records per four-day window on this host (interpolated; synthetic sweep).",
+            f"- In these synthetic batches, the average stayed below 50 candidates per source record up to about {crossing['records_per_window']:.2f} source records in a four-day window. Denser production traffic would need partitioned blocking.",
             f"- Structural validation recall: {structural_limit}. F1 counts review-routed matches as misses; see [Results summary](docs/RESULTS_SUMMARY.md) for methodology and intervals.",
             "- Authentication is not implemented.", "- Batch processing is synchronous.", "",
-            "## Quickstart", "",
+            "## Quickstart", "", "Commands below are shown for Windows PowerShell.", "",
             "### Local Python", "",
             "This local path uses a SQLite database file in the repository and API port 8000. Run the API commands from the repository root:", "",
             "```powershell\npython -m venv .venv\n.venv\\Scripts\\python.exe -m pip install -r requirements.txt\n$env:DATABASE_URL = 'sqlite:///./reconguard.db'\n.venv\\Scripts\\python.exe -m uvicorn backend.app.api.main:app --reload\n```", "",
@@ -452,13 +487,13 @@ def generated_docs() -> dict[str, str]:
             "```powershell\nInvoke-RestMethod -Uri http://127.0.0.1:8000/health\n# Expected JSON: {\"status\":\"ok\"}\nInvoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8\n```", "",
             "The API explicitly uses a repository-local SQLite file so an inherited machine-level `DATABASE_URL` cannot redirect the local demo to an external database. Local path verification: **tested on Windows, 2026-12-10, from a committed-state clean clone**.", "",
             "### Docker", "",
-            "Run from the repository root in PowerShell. The Docker path is **untested in this environment** because Docker Engine is unavailable.", "",
+            "Run from the repository root in PowerShell. The Docker path is **not yet verified** because Docker Engine is unavailable.", "",
             "```powershell\ndocker compose up --build\n```", "",
             "Leave that terminal running. In a second PowerShell window, check the API and process a bundled demo scenario:", "",
             "```powershell\nInvoke-RestMethod -Uri http://localhost:8010/health\n# Expected JSON: {\"status\":\"ok\"}\nInvoke-RestMethod -Method Post -Uri http://localhost:8010/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8\n```", "",
             "In a third PowerShell window, install and start the frontend:", "",
             "```powershell\ncd frontend\nnpm ci\n$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:8010'\nnpm run dev\n```", "",
-            "Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API. The Docker health check, demo request, and frontend install/dev steps remain untested here because Docker Engine is unavailable.", "",
+            "Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API. The Docker health check, demo request, and frontend install/dev steps are not yet verified because Docker Engine is unavailable.", "",
             "## Screenshots", "", "![Batch dashboard](docs/assets/batch-dashboard.png)", "",
             "![Decision detail](docs/assets/decision-detail.png)", "",
             "![Review queue](docs/assets/review-queue.png)", "",
