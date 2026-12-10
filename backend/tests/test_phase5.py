@@ -110,14 +110,32 @@ def test_high_competition_uses_artifact_supplied_train_percentile():
     assert "HIGH_COMPETITION" in compute_risk_flags({**base, "competing_candidate_count": 9},
                                                     "one_to_one", 9.0)
 
+def test_active_artifact_competition_threshold_matches_benchmark_json():
+    import joblib
+    from pathlib import Path
+    import json
+
+    root = Path(__file__).resolve().parents[2]
+    bundle = joblib.load(root / "models/reconguard_a2_realistic_seed42_ngram_v1.joblib")
+    risk_policy = bundle["risk_policy"]
+    benchmark = json.loads((root / "reports/benchmarks/phase_s2_risk_flags.json").read_text())
+    assert risk_policy["high_competition_threshold"] == benchmark["risk_policy"]["high_competition_threshold"]
+    assert risk_policy["high_competition_fit_split"] == "train"
+    assert risk_policy["high_competition_fit_candidate_rows"] == benchmark["risk_policy"]["high_competition_fit_candidate_rows"]
+
+
+@pytest.mark.needs_cache
 def test_active_artifact_competition_threshold_matches_train_percentile():
     import joblib
     import numpy as np
     from pathlib import Path
+
     root = Path(__file__).resolve().parents[2]
+    features_path = root / "data/benchmarks/a2_realistic_seed42_ngram/train/features.parquet"
+    if not features_path.is_file():
+        pytest.skip(f"requires locally generated benchmark cache: {features_path}")
     bundle = joblib.load(root / "models/reconguard_a2_realistic_seed42_ngram_v1.joblib")
-    train = __import__("pandas").read_parquet(
-        root / "data/benchmarks/a2_realistic_seed42_ngram/train/features.parquet")
+    train = __import__("pandas").read_parquet(features_path)
     risk_policy = bundle["risk_policy"]
     expected = float(train.competing_candidate_count.quantile(.95, interpolation="linear"))
     assert np.isclose(risk_policy["high_competition_threshold"], expected)
