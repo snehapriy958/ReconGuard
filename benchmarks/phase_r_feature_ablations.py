@@ -132,7 +132,9 @@ def main() -> None:
                            "embedding_backend": "fallback_ngram_hash"},
               "feature_groups_removed": {}, "full_a2_validation": full_stats,
               "bootstrap_resamples": RESAMPLES, "bootstrap_units": ["anchor_transaction_id", "14_day_date_block"],
-              "headline_interval": "wider 95% paired bootstrap interval", "ablations": {}}
+              "headline_interval": "wider 95% paired bootstrap interval",
+              "reproduction": ".venv/Scripts/python.exe benchmarks/run_bounded.py --timeout-seconds 1800 --log logs/phase_r_feature_ablations.log -- .venv/Scripts/python.exe benchmarks/phase_r_feature_ablations.py --run",
+              "ablations": {}}
     for group_index, (name, predicate) in enumerate(GROUPS.items()):
         removed = [col for col in columns if predicate(col)]
         retained = [col for col in columns if col not in removed]

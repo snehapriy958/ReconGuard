@@ -9385,6 +9385,7 @@
       "14_day_date_block"
     ],
     "headline_interval": "wider 95% paired bootstrap interval",
+    "reproduction": ".venv/Scripts/python.exe benchmarks/run_bounded.py --timeout-seconds 1800 --log logs/phase_r_feature_ablations.log -- .venv/Scripts/python.exe benchmarks/phase_r_feature_ablations.py --run",
     "ablations": {
       "without_reference_features": {
         "removed_columns": [
@@ -9395,7 +9396,7 @@
           "reference_substring_overlap"
         ],
         "retained_feature_count": 17,
-        "fit_seconds": 0.7044799000000239,
+        "fit_seconds": 1.2968572999998287,
         "validation_metrics": {
           "roc_auc": 0.9998164053131197,
           "cost_per_1000_source_records": 55.61056105610561,
@@ -9492,7 +9493,7 @@
           "vendor_token_sort_similarity"
         ],
         "retained_feature_count": 17,
-        "fit_seconds": 0.6264214999996511,
+        "fit_seconds": 0.9890727000001789,
         "validation_metrics": {
           "roc_auc": 0.9998564718856751,
           "cost_per_1000_source_records": 43.399339933993396,
@@ -9586,7 +9587,7 @@
           "vendor_embedding_cosine_similarity"
         ],
         "retained_feature_count": 20,
-        "fit_seconds": 0.6252942999999505,
+        "fit_seconds": 1.0866442000005918,
         "validation_metrics": {
           "roc_auc": 0.9998813678192774,
           "cost_per_1000_source_records": 40.0990099009901,
@@ -9681,7 +9682,7 @@
           "competing_candidate_count"
         ],
         "retained_feature_count": 19,
-        "fit_seconds": 0.6399541999999201,
+        "fit_seconds": 1.1596965000007913,
         "validation_metrics": {
           "roc_auc": 0.9998880154890377,
           "cost_per_1000_source_records": 40.0990099009901,
@@ -9776,7 +9777,7 @@
           "is_potential_one_to_many"
         ],
         "retained_feature_count": 19,
-        "fit_seconds": 0.6040264000002935,
+        "fit_seconds": 1.1468732000003001,
         "validation_metrics": {
           "roc_auc": 0.999770967259258,
           "cost_per_1000_source_records": 90.0990099009901,
