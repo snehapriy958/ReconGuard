@@ -14,7 +14,7 @@ KEEP_PHASE4 = {
     "unified_label_assembly_report.json",
 }
 PRUNED_DIRS = {
-    ".venv", "venv", "node_modules", "data", "logs", "cache", ".git", ".github",
+    ".venv", "venv", "node_modules", "logs", "cache", ".git", ".github",
     "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".next", "out",
 }
 
@@ -24,7 +24,11 @@ def included(path: Path) -> bool:
     parts = rel.parts
     if any(part in PRUNED_DIRS for part in parts[:-1]):
         return False
-    if path.name.endswith((".pyc", ".pyo", ".pyd")) or path.name in {".coverage", "coverage.xml"}:
+    if parts[0] == "data":
+        # Match data/* with the data/demo exception. Keep generated benchmark
+        # inputs excluded even if a future rule accidentally re-includes them.
+        return len(parts) >= 3 and parts[1] == "demo" and parts[1] != "benchmarks"
+    if path.name.endswith((".pyc", ".pyo", ".pyd")) or path.name in {".coverage", "coverage.xml", "server.log"}:
         return False
     if parts[0] == "models":
         return len(parts) == 2 and path.name in KEEP_MODELS
@@ -41,6 +45,8 @@ def main() -> None:
                         help="Full workspace file-byte sum measured immediately before adding .dockerignore")
     parser.add_argument("--before-files", type=int,
                         help="Full workspace file count measured immediately before adding .dockerignore")
+    parser.add_argument("--list-context", action="store_true",
+                        help="Print files admitted by the repository ignore-rule model")
     args = parser.parse_args()
     output = ROOT / "reports/benchmarks/phase_r_robustness.json"
     existing = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {}
@@ -51,6 +57,7 @@ def main() -> None:
         parser.error("first run requires --before-bytes and --before-files from the pre-ignore file-size measurement")
     after_bytes = 0
     after_files = 0
+    included_paths = []
     for current, dirs, files in __import__("os").walk(ROOT):
         current_path = Path(current)
         dirs[:] = sorted(d for d in dirs if d not in PRUNED_DIRS)
@@ -63,6 +70,8 @@ def main() -> None:
             if included(path):
                 after_bytes += size
                 after_files += 1
+                included_paths.append(path.relative_to(ROOT).as_posix())
+    demo_paths = sorted(path for path in included_paths if path.startswith("data/demo/"))
     postgres_log = ROOT / "logs/phase_r_postgres_start.log"
     postgres_error = None
     if postgres_log.exists():
@@ -81,6 +90,10 @@ def main() -> None:
         "excluded_categories": [".venv/venv", "node_modules", "data", "logs", "cache", ".git", "reports caches", "unneeded model artifacts"],
         "retained_runtime_assets": {"models": sorted(KEEP_MODELS), "benchmark_reports": sorted(KEEP_BENCHMARKS),
                                     "phase4_reports": sorted(KEEP_PHASE4)},
+        "docker_context_listing": {"measurement": "repository .dockerignore inclusion-rule model; not a Docker CLI transfer size",
+                                   "included_file_count": after_files, "included_payload_bytes": after_bytes,
+                                   "included_data_demo_files": demo_paths,
+                                   "excluded_data_benchmarks": not any(path.startswith("data/benchmarks/") for path in included_paths)},
         "docker_engine_build": {"completed": False, "reason": "Docker Desktop Engine pipe unavailable; see logs/phase_r_docker_build.log and logs/phase_r_docker_ready.log"},
         "postgresql_16_benchmark": {"status": "not_run", "repeats_completed": 0,
                                     "exact_start_error": postgres_error,
@@ -90,9 +103,14 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     existing.update(result)
     output.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"report": str(output.relative_to(ROOT)),
+    response = {"report": str(output.relative_to(ROOT)),
                       "before_bytes": before_bytes, "after_bytes": after_bytes,
-                      "before_files": before_files, "after_files": after_files}, indent=2))
+                      "before_files": before_files, "after_files": after_files,
+                      "included_data_demo_files": demo_paths,
+                      "excluded_data_benchmarks": not any(path.startswith("data/benchmarks/") for path in included_paths)}
+    if args.list_context:
+        response["included_context_paths"] = included_paths
+    print(json.dumps(response, indent=2))
 
 
 if __name__ == "__main__":

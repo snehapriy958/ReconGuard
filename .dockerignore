@@ -3,8 +3,12 @@
 venv/
 node_modules/
 **/node_modules/
-data/
+data/*
+!data/demo
+!data/demo/**
+data/benchmarks/
 logs/
+server.log
 cache/
 .git/
 .github/

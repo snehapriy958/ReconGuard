@@ -8,9 +8,9 @@
     "measurement_time": "Full recursive workspace file-size sum recorded immediately before adding .dockerignore"
   },
   "after_dockerignore": {
-    "files": 315,
-    "bytes": 27395131,
-    "gib": 0.02551370393484831,
+    "files": 323,
+    "bytes": 5381148,
+    "gib": 0.005011584609746933,
     "measurement_time": "Phase R workspace walk using .dockerignore inclusion rules"
   },
   "excluded_categories": [
@@ -9872,5 +9872,21 @@
     "repeats_completed": 0,
     "exact_start_error": "unable to get image 'postgres:16': failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
     "attempt_log": "logs/phase_r_postgres_start.log"
+  },
+  "docker_context_listing": {
+    "measurement": "repository .dockerignore inclusion-rule model; not a Docker CLI transfer size",
+    "included_file_count": 323,
+    "included_payload_bytes": 5381148,
+    "included_data_demo_files": [
+      "data/demo/balanced-portfolio/ledger.csv",
+      "data/demo/balanced-portfolio/settlement.csv",
+      "data/demo/clean-settlement/ledger.csv",
+      "data/demo/clean-settlement/settlement.csv",
+      "data/demo/discrepancies-exceptions/ledger.csv",
+      "data/demo/discrepancies-exceptions/settlement.csv",
+      "data/demo/structural-splits/ledger.csv",
+      "data/demo/structural-splits/settlement.csv"
+    ],
+    "excluded_data_benchmarks": true
   }
 }
