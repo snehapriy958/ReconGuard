@@ -30,14 +30,14 @@ Phase R adds validation cost decomposition, fresh-batch noise robustness, per-ty
 
 ## Systems performance
 
-| Dataset | End-to-end p50/p95 | Repeat min–max | Throughput p50 (min–max) | Peak working set p50 (min–max) | Sample |
-|---|---:|---:|---:|---:|---|
-| 1,000 transactions (1,000 ledger + 1,023 settlement) | 114.12/116.59 s | 92.69–117.12 s | 17.73 (17.27–21.83) | 329.77 MB (326.38–330.64) | partial n=5/3, 2,023 source rows |
-| 5,000 transactions (5,000 ledger + 5,055 settlement) | 512.41/517.35 s | 462.95–517.65 s | 19.62 (19.42–21.72) | 834.38 MB (738.47–837.55) | partial n=5/3, 10,055 source rows |
-| 10,000 transactions (10,000 ledger + 10,127 settlement) | 884.87/1063.09 s | 842.42–1093.28 s | 22.75 (18.41–23.89) | 1307.80 MB (1304.01–1348.96) | partial n=4/3, 20,127 source rows |
+| Dataset | Database | End-to-end p50/p95 | Repeat min–max | Throughput p50 (min–max) | Peak working set p50 (min–max) | Sample |
+|---|---|---:|---:|---:|---:|---|
+| 1,000 transactions (1,000 ledger + 1,023 settlement) | SQLite in-memory | 114.12/116.59 s | 92.69–117.12 s | 17.73 (17.27–21.83) | 329.77 MB (326.38–330.64) | partial n=5/3, 2,023 source rows |
+| 5,000 transactions (5,000 ledger + 5,055 settlement) | SQLite in-memory | 512.41/517.35 s | 462.95–517.65 s | 19.62 (19.42–21.72) | 834.38 MB (738.47–837.55) | partial n=5/3, 10,055 source rows |
+| 10,000 transactions (10,000 ledger + 10,127 settlement) | SQLite in-memory | 884.87/1063.09 s | 842.42–1093.28 s | 22.75 (18.41–23.89) | 1307.80 MB (1304.01–1348.96) | partial n=4/3, 20,127 source rows |
 
 The five-run range is shown directly; it is not presented as a confidence interval.
-Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json).
+Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json). Systems timing in this table was measured on SQLite in-memory; PostgreSQL has not yet been measured.
 
 ## Known limitations
 
@@ -47,16 +47,54 @@ Full stage breakdown, API load and conservation results are in [systems.json](re
 - Authentication is not implemented.
 - Batch processing is synchronous.
 
-## 2-minute quickstart
+## Quickstart
+
+### Docker
+
+Run from the repository root in PowerShell. The Docker path is **untested in this environment** because Docker Engine is unavailable.
+
+```powershell
+docker compose up --build
+```
+
+Leave that terminal running. In a second PowerShell window, check the API and process a bundled demo scenario:
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:8010/health
+# Expected JSON: {"status":"ok"}
+Invoke-RestMethod -Method Post -Uri http://localhost:8010/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8
+```
+
+In a third PowerShell window, install and start the frontend:
+
+```powershell
+cd frontend
+npm ci
+$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:8010'
+npm run dev
+```
+
+Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API.
+
+### Local Python
+
+This local path uses the configured local database and API port 8000. It was **not re-run in this Phase F pass**.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-cd frontend; npm ci; cd ..
-uvicorn backend.app.api.main:app --reload
-# In another terminal: cd frontend; npm run dev
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m uvicorn backend.app.api.main:app --reload
 ```
+
+In a separate PowerShell window, start the frontend (its default API URL is http://localhost:8000):
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Use the same `/health` check and `/demo-datasets/clean-settlement/process` request against `http://localhost:8000` to verify the local API. These local API/demo steps are untested in this Phase F pass.
 
 ## Screenshots
 

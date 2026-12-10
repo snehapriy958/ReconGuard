@@ -61,11 +61,14 @@ def systems_summary() -> tuple[str, str]:
         stages = ", ".join(
             f"{name} {stats['p50']:.2f} s ({stats['min']:.2f}–{stats['max']:.2f})"
             for name, stats in sorted(summary["stage_seconds"].items()))
-        rows.append(f"| {int(size):,} transactions ({dataset['ledger_records']:,} ledger + {dataset['settlement_records']:,} settlement) | "
+        db_name = report.get("phase_c3_method", {}).get("database", "SQLite in-memory")
+        if db_name.lower() in {"sqlite", "sqlite in-memory"}:
+            db_name = "SQLite in-memory"
+        rows.append(f"| {int(size):,} transactions ({dataset['ledger_records']:,} ledger + {dataset['settlement_records']:,} settlement) | {db_name} | "
                     f"{process['p50']:.2f}/{process['p95']:.2f} s | {process['min']:.2f}–{process['max']:.2f} s | "
                     f"{rps['p50']:.2f} ({rps['min']:.2f}–{rps['max']:.2f}) | "
                     f"{memory['p50']:.2f} MB ({memory['min']:.2f}–{memory['max']:.2f}) | {status} |")
-        details.append(f"- {int(size):,} transactions: p50/p95 end-to-end {process['p50']:.2f}/{process['p95']:.2f} s; "
+        details.append(f"- {int(size):,} transactions (database: {db_name}): p50/p95 end-to-end {process['p50']:.2f}/{process['p95']:.2f} s; "
                        f"min–max {process['min']:.2f}–{process['max']:.2f} s across n={repeat_n} repeats; "
                        f"throughput p50 {rps['p50']:.2f} source rows/s (min–max {rps['min']:.2f}–{rps['max']:.2f}); "
                        f"peak working set p50 {memory['p50']:.2f} MB (min–max {memory['min']:.2f}–{memory['max']:.2f}); "
@@ -82,8 +85,70 @@ def systems_summary() -> tuple[str, str]:
                            f"was {entry['configured_timeout_seconds']} s. Later sizes not started: "
                            f"{', '.join(f'{x:,}' for x in entry['later_sizes_not_started'])}. See "
                            f"`{entry['worker_log']}` and `reports/benchmarks/systems.json`.")
-    table = "| Dataset | End-to-end p50/p95 | Repeat min–max | Throughput p50 (min–max) | Peak working set p50 (min–max) | Sample |\n|---|---:|---:|---:|---:|---|\n" + "\n".join(rows)
+    table = "| Dataset | Database | End-to-end p50/p95 | Repeat min–max | Throughput p50 (min–max) | Peak working set p50 (min–max) | Sample |\n|---|---|---:|---:|---:|---:|---|\n" + "\n".join(rows)
     return table, "\n".join(details)
+
+
+def resume_facts() -> str:
+    """Build ten CI-backed interview facts directly from checked-in reports."""
+    baseline = load("baselines.json")["datasets"]["realistic"]
+    phase_r = load("phase_r_robustness.json")["noise_robustness"]
+    systems = load("systems.json")
+    chosen = baseline["systems"]["chosen_a2"]["overall"]
+    v1 = baseline["systems"]["frozen_v1"]["overall"]
+    noisy = phase_r["noise_levels"]["1.0"]
+    facts = []
+
+    def add(label: str, value: float, ci: list[float], n: int, dataset: str, source: str,
+            *, percent: bool = False, currency: bool = False) -> None:
+        if percent:
+            show = lambda x: f"{x * 100:.2f}%"
+        elif currency:
+            show = lambda x: f"₹{x:.2f}"
+        else:
+            show = lambda x: f"{x:.4f}"
+        facts.append((label, show(value), f"[{show(ci[0])}, {show(ci[1])}]", n, dataset, source))
+
+    base_dataset = (f"realistic clean fresh test, seed {baseline['seed']}; "
+                    f"candidate evaluation (database not applicable), {chosen['positives']} positives")
+    for metric, label, kwargs in (
+        ("cost_per_1000_source_records", "Chosen A2 cost per 1,000 source records", {"currency": True}),
+        ("precision", "Chosen A2 precision", {"percent": True}),
+        ("recall", "Chosen A2 recall", {"percent": True}),
+        ("f1", "Chosen A2 F1", {"percent": True}),
+    ):
+        add(label, chosen[metric], chosen["ci95"][metric]["headline_wider"],
+            chosen["n_candidates"], base_dataset, "reports/benchmarks/baselines.json", **kwargs)
+    for metric, label, kwargs in (
+        ("cost_per_1000_source_records", "Frozen v1 cost per 1,000 source records", {"currency": True}),
+        ("recall", "Frozen v1 recall", {"percent": True}),
+    ):
+        add(label, v1[metric], v1["ci95"][metric]["headline_wider"], v1["n_candidates"],
+            base_dataset, "reports/benchmarks/baselines.json", **kwargs)
+    for key, label in (("one_to_many", "Frozen A2 1:N recall at noise 1.0"),
+                       ("many_to_one", "Frozen A2 N:1 recall at noise 1.0")):
+        item = noisy["systems"]["frozen_a2"]["by_relationship_type"][key]
+        add(label, item["recall"], item["ci95"]["recall"]["headline_wider"], item["positives"],
+            f"synthetic fresh noise test, seed {noisy['seed']}, noise 1.0; positives={item['positives']}; database not applicable",
+            "reports/benchmarks/phase_r_robustness.json", percent=True)
+    for key, label in (("one_to_many", "1:N blocking recall at noise 1.0"),
+                       ("many_to_one", "N:1 blocking recall at noise 1.0")):
+        item = noisy["blocking_recall_by_relationship_type"][key]
+        add(label, item["recall"], item["ci95"]["headline_wider"], item["ground_truth_groups"],
+            f"synthetic fresh noise test, seed {noisy['seed']}, noise 1.0; database not applicable",
+            "reports/benchmarks/phase_r_robustness.json", percent=True)
+
+    assert len(facts) == 10, f"Expected ten JSON-backed resume facts, got {len(facts)}"
+    rows = ["# Resume facts", "", "Generated from benchmark JSONs by `benchmarks/generate_presentation.py`. All intervals are the wider reported 95% bootstrap CI.",
+            "", "**Speed measurements are SQLite in-memory; PostgreSQL has not yet been measured.**", "",
+            "| Result | Value | 95% CI | n | Database / dataset | Source JSON |",
+            "|---|---:|---:|---:|---|---|"]
+    rows.extend(f"| {label} | {value} | {ci} | {n:,} | {dataset} | [`{source.split('/')[-1]}`]({source}) |"
+                for label, value, ci, n, dataset, source in facts)
+    repeats = systems.get("runs", {}).get("5000", {}).get("after_optimization", {}).get("summary", {}).get("process_batch_seconds", {}).get("repeat_n")
+    if repeats:
+        rows.extend(["", f"Systems timing context comes from SQLite in-memory runs; the 5,000-transaction timing used {repeats} repeats.", ""])
+    return "\n".join(rows)
 
 
 def generated_docs() -> dict[str, str]:
@@ -256,12 +321,26 @@ def generated_docs() -> dict[str, str]:
             "## Key results", "", metric_table(), "", "Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).", "",
             "## Systems performance", "", systems_table, "", "The five-run range is shown directly; it is not presented as a confidence interval.",
             *([systems_incomplete] if systems_incomplete else []),
-            "Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json).", "",
+            "Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json). Systems timing in this table was measured on SQLite in-memory; PostgreSQL has not yet been measured.", "",
             "## Known limitations", "", "- Evaluation data is synthetic; real-world generalization is unmeasured.",
             f"- Candidate load stays under 50 per record up to about {crossing['records_per_window']:.2f} records per four-day window on this host (interpolated; synthetic sweep).",
             f"- Structural validation recall: {structural_limit}. F1 counts review-routed matches as misses; see [Results summary](docs/RESULTS_SUMMARY.md) for methodology and intervals.",
             "- Authentication is not implemented.", "- Batch processing is synchronous.", "",
-            "## 2-minute quickstart", "", "```powershell\npython -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt\ncd frontend; npm ci; cd ..\nuvicorn backend.app.api.main:app --reload\n# In another terminal: cd frontend; npm run dev\n```", "",
+            "## Quickstart", "",
+            "### Docker", "",
+            "Run from the repository root in PowerShell. The Docker path is **untested in this environment** because Docker Engine is unavailable.", "",
+            "```powershell\ndocker compose up --build\n```", "",
+            "Leave that terminal running. In a second PowerShell window, check the API and process a bundled demo scenario:", "",
+            "```powershell\nInvoke-RestMethod -Uri http://localhost:8010/health\n# Expected JSON: {\"status\":\"ok\"}\nInvoke-RestMethod -Method Post -Uri http://localhost:8010/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8\n```", "",
+            "In a third PowerShell window, install and start the frontend:", "",
+            "```powershell\ncd frontend\nnpm ci\n$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:8010'\nnpm run dev\n```", "",
+            "Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API.", "",
+            "### Local Python", "",
+            "This local path uses the configured local database and API port 8000. It was **not re-run in this Phase F pass**.", "",
+            "```powershell\npython -m venv .venv\n.venv\\Scripts\\python.exe -m pip install -r requirements.txt\n.venv\\Scripts\\python.exe -m uvicorn backend.app.api.main:app --reload\n```", "",
+            "In a separate PowerShell window, start the frontend (its default API URL is http://localhost:8000):", "",
+            "```powershell\ncd frontend\nnpm ci\nnpm run dev\n```", "",
+            "Use the same `/health` check and `/demo-datasets/clean-settlement/process` request against `http://localhost:8000` to verify the local API. These local API/demo steps are untested in this Phase F pass.", "",
             "## Screenshots", "", "![Batch dashboard](docs/assets/batch-dashboard.png)", "",
             "![Decision detail](docs/assets/decision-detail.png)", "",
             "![Review queue](docs/assets/review-queue.png)", "",
@@ -270,6 +349,7 @@ def generated_docs() -> dict[str, str]:
         ]),
         "docs/RESULTS_SUMMARY.md": "\n".join(summary) + "\n",
         "docs/INTERVIEW_NOTES.md": "\n".join(notes) + "\n",
+        "docs/RESUME_FACTS.md": resume_facts(),
     }
 
 
