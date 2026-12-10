@@ -30,3 +30,4 @@ Costs are abstract cost units from the configured FP:FN:review weighting, not cu
 | Backend line coverage | 90.11% | N/A (test-run measurement) | 3,499 | Backend code; pytest -m not slow | [`backend_coverage.json`](reports/benchmarks/backend_coverage.json) |
 
 The 20,000-transaction C2 and C3 timing and SQL counts each use 3 repeats for each version, as recorded in `reports/benchmarks/systems_c3.json`.
+Refresh the committed coverage snapshot with `python -m pytest -m "not slow" --cov=backend --cov-report=json:reports/benchmarks/backend_coverage.json`, then regenerate this page. CI writes its transient report to ignored `coverage-ci.json` so it cannot change this snapshot.

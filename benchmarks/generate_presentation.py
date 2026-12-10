@@ -191,7 +191,8 @@ def resume_facts() -> str:
             "|---|---:|---:|---:|---|---|"]
     rows.extend(f"| {label} | {value} | {ci} | {n:,} | {dataset} | [`{source.split('/')[-1]}`]({source}) |"
                 for label, value, ci, n, dataset, source in facts)
-    rows.extend(["", f"The 20,000-transaction C2 and C3 timing and SQL counts each use {before_time['repeat_n']} repeats for each version, as recorded in `reports/benchmarks/systems_c3.json`.", ""])
+    rows.extend(["", f"The 20,000-transaction C2 and C3 timing and SQL counts each use {before_time['repeat_n']} repeats for each version, as recorded in `reports/benchmarks/systems_c3.json`.",
+                 "Refresh the committed coverage snapshot with `python -m pytest -m \"not slow\" --cov=backend --cov-report=json:reports/benchmarks/backend_coverage.json`, then regenerate this page. CI writes its transient report to ignored `coverage-ci.json` so it cannot change this snapshot.", ""])
     return "\n".join(rows)
 
 
