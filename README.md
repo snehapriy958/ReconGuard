@@ -26,7 +26,7 @@ flowchart LR
 | Rule v2 | ₹186.75 [₹173.14, ₹201.64] | 99.68% [99.49%, 99.85%] | 85.25% [84.19%, 86.22%] | 91.90% [91.25%, 92.48%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
 | Exact reference join | ₹478.90 [₹456.12, ₹501.68] | 100.00% [100.00%, 100.00%] | 65.89% [64.61%, 67.24%] | 79.44% [78.50%, 80.41%] | 77,303 | [script](benchmarks/compare_baselines.py) · [JSON](reports/benchmarks/baselines.json) |
 
-Candidate density: the measured mean-degree-50 crossing and its interval are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [density_sweep.json](reports/benchmarks/density_sweep.json).
+Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).
 
 ## Systems performance
 

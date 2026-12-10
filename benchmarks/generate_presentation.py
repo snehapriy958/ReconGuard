@@ -95,6 +95,65 @@ def generated_docs() -> dict[str, str]:
     diagnosis = load("phase_s2_structural_recall_validation.json")
     val = diagnosis["by_relationship_type"]
     threshold = load("a2_validation_fix_comparison.json")["final_choice"]["thresholds"]
+    phase_r = load("phase_r_robustness.json")
+    robust = phase_r["noise_robustness"]
+    cost_decomp = phase_r["validation_cost_decomposition"]
+    ablations = phase_r["feature_group_ablations"]
+    def ci_num(row: dict, metric: str, digits: int = 4) -> str:
+        ci = row["ci95"][metric]["headline_wider"]
+        return f"{row[metric]:.{digits}f} [{ci[0]:.{digits}f}, {ci[1]:.{digits}f}]"
+    robustness_overall_rows = []
+    robustness_type_rows = []
+    blocking_rows = []
+    for noise, batch in sorted(robust["noise_levels"].items(), key=lambda pair: float(pair[0])):
+        for system, report in batch["systems"].items():
+            overall = report["overall"]
+            fp_ci = overall["auto_match_false_positive_count_ci95"]["headline_wider"]
+            robustness_overall_rows.append(
+                f"| {noise} | {system} | {overall['n_candidates']} ({overall['positives']} positive) | "
+                f"{ci_num(overall, 'precision')} | {ci_num(overall, 'recall')} | {ci_num(overall, 'f1')} | "
+                f"{ci_num(overall, 'cost_per_1000_source_records', 2)} | "
+                f"{overall['auto_match_false_positive_count']} [{fp_ci[0]:.0f}, {fp_ci[1]:.0f}] |")
+            for typ, metric in report["by_relationship_type"].items():
+                type_fp_ci = metric["auto_match_false_positive_count_ci95"]["headline_wider"]
+                robustness_type_rows.append(
+                    f"| {noise} | {system} | {typ} | {metric['n_candidates']} ({metric['positives']} positive) | "
+                    f"{ci_num(metric, 'precision')} | {ci_num(metric, 'recall')} | {ci_num(metric, 'f1')} | "
+                    f"{ci_num(metric, 'cost_per_1000_source_records', 2)} | "
+                    f"{metric['auto_match_false_positive_count']} [{type_fp_ci[0]:.0f}, {type_fp_ci[1]:.0f}] |")
+        for typ, item in batch["blocking_recall_by_relationship_type"].items():
+            ci = item["ci95"]["headline_wider"]
+            blocking_rows.append(f"| {noise} | {typ} | {item['recovered_groups']}/{item['ground_truth_groups']} | "
+                                 f"{pct(item['recall'])} [{pct(ci[0])}, {pct(ci[1])}] |")
+    cost_rows = []
+    for typ, item in cost_decomp["by_relationship_type"].items():
+        ci_row = cost_decomp["headline_wider_ci95"][typ]
+        cells = []
+        for name in ("false_positive_cost", "false_negative_cost", "review_cost", "total_cost"):
+            key = f"{name}_per_1000_source_records"
+            ci = ci_row[key]
+            value = item["total_cost_per_1000_source_records"] if name == "total_cost" else item[key]
+            cells.append(f"{value:.2f} [{ci[0]:.2f}, {ci[1]:.2f}]")
+        cost_rows.append(f"| {typ} | {item['n_candidates']} ({item['positives']} positive) | "
+                         f"{item['false_positive_auto_count']} | {item['positive_no_match_count']} | "
+                         f"{item['review_candidate_count']} | " + " | ".join(cells) + " |")
+    ablation_rows = []
+    for name, item in ablations["ablations"].items():
+        delta = item["paired_difference_ablation_minus_full_a2"]
+        ci = item["paired_difference_headline_wider_ci95"]
+        recall_deltas = "; ".join(
+            f"{typ} {delta[f'recall_{typ}']*100:+.2f} pp [{ci[f'recall_{typ}'][0]*100:+.2f}, {ci[f'recall_{typ}'][1]*100:+.2f}]"
+            for typ in ("one_to_one", "one_to_many", "many_to_one"))
+        ablation_rows.append(f"| {name} | {delta['cost_per_1000_source_records']:+.2f} "
+            f"[{ci['cost_per_1000_source_records'][0]:+.2f}, {ci['cost_per_1000_source_records'][1]:+.2f}] | "
+            f"{recall_deltas} | {delta['roc_auc']:+.6f} [{ci['roc_auc'][0]:+.6f}, {ci['roc_auc'][1]:+.6f}] |")
+    noise_rows = robust["noise_levels"]
+    clean_level, hardest_level = noise_rows["0.0"], noise_rows["1.0"]
+    a2_hard = hardest_level["systems"]["frozen_a2"]["overall"]
+    a2_hard_cost_ci = a2_hard["ci95"]["cost_per_1000_source_records"]["headline_wider"]
+    docker_before = phase_r["before_dockerignore"]
+    docker_after = phase_r["after_dockerignore"]
+    docker_error = phase_r["postgresql_16_benchmark"].get("exact_start_error") or "Docker Engine error not captured."
     systems_table, systems_detail = systems_summary()
     systems_report = load("systems.json")
     api = systems_report["api_load"]
@@ -149,6 +208,27 @@ def generated_docs() -> dict[str, str]:
         "## Validation policy", "",
         f"- Validation-selected policy thresholds: LOW={threshold['low']}, HIGH={threshold['high']}; sourced from `reports/benchmarks/a2_validation_fix_comparison.json`.",
         "- This validation comparison does not replace the frozen fresh-test evaluations.", "",
+        "## Phase R robustness and validation cost", "",
+        f"- Fresh-batch noise study: training noise level {robust['training_data_noise_level']}; each new batch uses {robust['ground_truth_transactions_per_batch']:,} transactions, structural share {robust['structural_share']:.2f}, and {robust['records_per_day']} records/day. Seeds, candidate counts, per-type scores, blocking recall and wider cluster-bootstrap 95% CIs are in `reports/benchmarks/phase_r_robustness.json`.",
+        f"- At noise {hardest_level['noise_level']:.2f}, frozen A2 cost was {a2_hard['cost_per_1000_source_records']:.2f} per 1,000 source records (95% CI {a2_hard_cost_ci}; n={a2_hard['n_candidates']} candidates). The full curve is shown in [phase-r-noise-robustness.png](assets/phase-r-noise-robustness.png).",
+        "- Validation cost decomposition (frozen A2): FP = 10 per auto-match false positive; FN = 3 per positive routed NO_MATCH; review = 1 per review candidate. See the table below for per-type contributions.",
+        "| Relationship | n (positive) | FP count | FN NO_MATCH count | Review count | FP cost/1,000 [95% CI] | FN cost/1,000 [95% CI] | Review cost/1,000 [95% CI] | Total cost/1,000 [95% CI] |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|", *cost_rows, "",
+        "### Robustness metrics (all CIs are the wider of 1,000-resample anchor-ID and 14-day-block bootstrap)", "",
+        "| Noise | System | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost/1,000 [95% CI] | Auto FP count [95% CI] |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|", *robustness_overall_rows, "",
+        "### Per relationship type", "",
+        "| Noise | System | Relationship | n (positive) | Precision [95% CI] | Recall [95% CI] | F1 [95% CI] | Cost/1,000 [95% CI] | Auto FP [95% CI] |",
+        "|---:|---|---|---:|---:|---:|---:|---:|---:|", *robustness_type_rows, "",
+        "### Blocking recall", "",
+        "| Noise | Relationship | Recovered / true | Recall [95% CI] |", "|---:|---|---:|---:|", *blocking_rows, "",
+        "### Feature-group ablations (validation only; not shipped)", "",
+        "Positive cost deltas mean higher cost than full A2; negative recall deltas mean lower recall. Hyperparameters and thresholds are fixed to the frozen model/policy.",
+        "| Features removed | Δ cost/1,000 [95% CI] | Δ recall by type [95% CI] | Δ ROC-AUC [95% CI] |",
+        "|---|---:|---|---:|", *ablation_rows, "",
+        f"- Docker context payload file-size sum: {docker_before['bytes']:,} bytes ({docker_before['gib']:.3f} GiB) before `.dockerignore`, {docker_after['bytes']:,} bytes ({docker_after['gib']:.3f} GiB) after; this is a workspace file-size sum, not Docker CLI transfer bytes.",
+        f"- PostgreSQL 16 benchmark was not run because Compose could not reach Docker Engine: `{docker_error}`. SQLite results are not substituted.",
+        "- Reproduce the data and checks with `benchmarks/phase_r_robustness.py`, `benchmarks/phase_r_feature_ablations.py`, and `benchmarks/phase_r_cost_decomposition.py`; full commands and generated results are in `reports/benchmarks/phase_r_robustness.json`.", "",
     ]
     notes = [
         "# Interview notes", "", "Generated from the repository's benchmark reports; use the linked JSONs as the source of truth.", "",
@@ -163,12 +243,17 @@ def generated_docs() -> dict[str, str]:
         "", "The full counts, probability distributions, uncertainty and missed-group records are in `reports/benchmarks/phase_s2_structural_recall_validation.json`.", "",
         "## Rule-baseline redesign", "",
         f"The first Phase B test batch informed the redesign; the newer fresh batch is the clean evaluation for the revised rules. The rule-v2 semantics and paired comparisons are documented in `reports/benchmarks/baselines.json` under methodology and paired differences.", "",
+        "## Phase R robustness and cost", "",
+        f"Training noise was {robust['training_data_noise_level']}. Across the fresh test noise levels, frozen A2 cost at noise {hardest_level['noise_level']:.2f} was {a2_hard['cost_per_1000_source_records']:.2f} per 1,000 source records (95% CI {a2_hard_cost_ci}, n={a2_hard['n_candidates']} candidate groups). Structural blocking recall and model recall are separated in `reports/benchmarks/phase_r_robustness.json`; on the highest noise batch, 1:many blocking recovered {hardest_level['blocking_recall_by_relationship_type']['one_to_many']['recovered_groups']} of {hardest_level['blocking_recall_by_relationship_type']['one_to_many']['ground_truth_groups']} groups while A2's downstream per-type recall is shown alongside it.", "",
+        f"On validation, the largest cost component was `{cost_decomp['dominant_component_overall']}` and the highest-cost relationship type was `{cost_decomp['dominant_type_by_total_cost']}`. The component decomposition uses the frozen (1/3, 0.90) policy, not fresh test outcomes.",
+        "The feature ablations were retrained only on train and evaluated only on validation with fixed thresholds; they are diagnostic, not shipped. The strongest cost increase was the structural-feature ablation, which also shifted recall differently by relationship type. See the paired intervals in `reports/benchmarks/phase_r_robustness.json`.",
+        f"Docker context payload file-size sum fell from {docker_before['gib']:.3f} GiB to {docker_after['gib']:.3f} GiB under `.dockerignore`. PostgreSQL benchmarking was blocked by Docker Engine availability; the exact error and log are included in the report.", "",
     ]
     return {
         "README.md": "\n".join([
             "# ReconGuard", "", "ReconGuard reconciles financial ledger and settlement records with relationship-aware candidate blocking, a frozen LightGBM decision model, human review routing, and an append-only audit trail.", "",
             "## Architecture", "", "```mermaid", "flowchart LR\n  CSV[Ledger + settlement CSV] --> API[FastAPI validation]\n  API --> Block[Blocking V1 + indexed V2]\n  Block --> Features[Deterministic feature extraction]\n  Features --> Model[LightGBM + fixed policy]\n  Model --> Decisions[Immutable decisions]\n  Decisions --> Review[Review queue]\n  Decisions --> Audit[Append-only audit]\n  API <--> DB[(PostgreSQL)]\n  Web[Next.js] --> API", "```", "",
-            "## Key results", "", metric_table(), "", "Candidate density: the measured mean-degree-50 crossing and its interval are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [density_sweep.json](reports/benchmarks/density_sweep.json).", "",
+            "## Key results", "", metric_table(), "", "Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).", "",
             "## Systems performance", "", systems_table, "", "The five-run range is shown directly; it is not presented as a confidence interval.",
             *([systems_incomplete] if systems_incomplete else []),
             "Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json).", "",

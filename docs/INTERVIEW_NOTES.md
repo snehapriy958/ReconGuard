@@ -25,3 +25,11 @@ The full counts, probability distributions, uncertainty and missed-group records
 
 The first Phase B test batch informed the redesign; the newer fresh batch is the clean evaluation for the revised rules. The rule-v2 semantics and paired comparisons are documented in `reports/benchmarks/baselines.json` under methodology and paired differences.
 
+## Phase R robustness and cost
+
+Training noise was 1.0. Across the fresh test noise levels, frozen A2 cost at noise 1.00 was 36.60 per 1,000 source records (95% CI [30.929885629040278, 42.07359522625559], n=76959 candidate groups). Structural blocking recall and model recall are separated in `reports/benchmarks/phase_r_robustness.json`; on the highest noise batch, 1:many blocking recovered 216 of 217 groups while A2's downstream per-type recall is shown alongside it.
+
+On validation, the largest cost component was `false_negative_cost` and the highest-cost relationship type was `one_to_many`. The component decomposition uses the frozen (1/3, 0.90) policy, not fresh test outcomes.
+The feature ablations were retrained only on train and evaluated only on validation with fixed thresholds; they are diagnostic, not shipped. The strongest cost increase was the structural-feature ablation, which also shifted recall differently by relationship type. See the paired intervals in `reports/benchmarks/phase_r_robustness.json`.
+Docker context payload file-size sum fell from 2.578 GiB to 0.026 GiB under `.dockerignore`. PostgreSQL benchmarking was blocked by Docker Engine availability; the exact error and log are included in the report.
+
