@@ -165,7 +165,7 @@ Positive cost deltas mean higher cost than full A2; negative recall deltas mean 
 | without_competition_features | -0.99 [-6.93, +3.80] | one_to_one -0.04 pp [-0.12, +0.00]; one_to_many +0.70 pp [-5.19, +6.62]; many_to_one +0.00 pp [-2.68, +2.56] | -0.000001 [-0.000018, +0.000016] |
 | without_structural_features | +49.01 [+37.78, +62.38] | one_to_one -6.22 pp [-7.41, -5.14]; one_to_many +10.56 pp [+5.55, +16.07]; many_to_one +2.63 pp [-0.93, +6.67] | -0.000118 [-0.000163, -0.000077] |
 
-- Docker context payload file-size sum: 2,768,604,355 bytes (2.578 GiB) before `.dockerignore`, 5,381,148 bytes (0.005 GiB) after; this is a workspace file-size sum, not Docker CLI transfer bytes.
+- Docker context payload file-size sum: 2,768,604,355 bytes (2.578 GiB) before `.dockerignore`, 5,386,134 bytes (0.005 GiB) after; this is a workspace file-size sum, not Docker CLI transfer bytes.
 - PostgreSQL 16 benchmark was not run because Compose could not reach Docker Engine: `unable to get image 'postgres:16': failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.`. SQLite results are not substituted.
 - Reproduce the data and checks with `benchmarks/phase_r_robustness.py`, `benchmarks/phase_r_feature_ablations.py`, and `benchmarks/phase_r_cost_decomposition.py`; full commands and generated results are in `reports/benchmarks/phase_r_robustness.json`.
 
