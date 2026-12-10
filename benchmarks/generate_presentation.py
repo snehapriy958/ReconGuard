@@ -41,57 +41,126 @@ def metric_table() -> str:
     return "\n".join(rows)
 
 
+def _db_label(value: str) -> str:
+    return {"sqlite": "SQLite in-memory", "postgresql": "PostgreSQL 16"}.get(value.lower(), value)
+
+
+def _stat_range(row: dict, *, digits: int = 2, suffix: str = "") -> str:
+    return f"{row['p50']:.{digits}f}{suffix} ({row['min']:.{digits}f}–{row['max']:.{digits}f}{suffix})"
+
+
+def _sql_range(rows: list[dict]) -> str:
+    counts = [row["statement_count"] for row in rows]
+    if not counts:
+        return "not recorded"
+    if len(set(counts)) == 1:
+        return f"{counts[0]:,}"
+    return f"{sum(counts) / len(counts):,.0f} ({min(counts):,}–{max(counts):,})"
+
+
 def systems_summary() -> tuple[str, str]:
-    report = load("systems.json")
+    """Build the public systems table exclusively from the C3 bulk report."""
+    report = load("systems_c3.json")
     rows, details = [], []
-    for size, modes in sorted(report.get("runs", {}).items(), key=lambda item: int(item[0])):
-        result = modes.get("after_optimization")
-        if not result:
-            continue
-        summary = result["summary"]
-        repeat_n = summary["process_batch_seconds"]["repeat_n"]
-        if repeat_n <= 0:
-            continue
-        process, rps, memory = (summary[key] for key in
-                                ("end_to_end_seconds", "records_per_second", "peak_working_set_mb"))
+    for size in ("1000", "5000", "10000", "20000"):
+        result = report["matrices"]["sqlite"]["sizes"][size]
         dataset = result["dataset"]
-        nrecords = dataset["ledger_records"] + dataset["settlement_records"]
-        requested_n = report.get("repeat_count_requested", 5)
-        if repeat_n < requested_n:
-            status = f"partial n={repeat_n}/{requested_n}, {nrecords:,} source rows"
-        elif repeat_n > requested_n:
-            status = f"n={repeat_n} (requested {requested_n}), {nrecords:,} source rows"
-        else:
-            status = f"n={repeat_n}, {nrecords:,} source rows"
+        transactions = dataset["n_ground_truth_transactions"]
+        source_records = dataset["ledger_records"] + dataset["settlement_records"]
+        process = result["process_batch_seconds"]
+        groups_rate = result["candidate_groups_per_second"]
+        records_rate = result["source_records_per_second"]
+        memory = result["peak_working_set_mb"]
+        statement_count = _sql_range(result["sql_per_repeat"])
+        database = _db_label(result["database"])
+        repeats = process["repeat_n"]
+        rows.append(
+            f"| {transactions:,} transactions ({source_records:,} source records) | {database} | "
+            f"{_stat_range(process, suffix=' s')} | {_stat_range(groups_rate, suffix=' groups/s')} | "
+            f"{_stat_range(records_rate, suffix=' records/s')} | {_stat_range(memory, suffix=' MB')} | "
+            f"{statement_count} | {repeats} |")
         stages = ", ".join(
             f"{name} {stats['p50']:.2f} s ({stats['min']:.2f}–{stats['max']:.2f})"
-            for name, stats in sorted(summary["stage_seconds"].items()))
-        db_name = report.get("phase_c3_method", {}).get("database", "SQLite in-memory")
-        if db_name.lower() in {"sqlite", "sqlite in-memory"}:
-            db_name = "SQLite in-memory"
-        rows.append(f"| {int(size):,} transactions ({dataset['ledger_records']:,} ledger + {dataset['settlement_records']:,} settlement) | {db_name} | "
-                    f"{process['p50']:.2f}/{process['p95']:.2f} s | {process['min']:.2f}–{process['max']:.2f} s | "
-                    f"{rps['p50']:.2f} ({rps['min']:.2f}–{rps['max']:.2f}) | "
-                    f"{memory['p50']:.2f} MB ({memory['min']:.2f}–{memory['max']:.2f}) | {status} |")
-        details.append(f"- {int(size):,} transactions (database: {db_name}): p50/p95 end-to-end {process['p50']:.2f}/{process['p95']:.2f} s; "
-                       f"min–max {process['min']:.2f}–{process['max']:.2f} s across n={repeat_n} repeats; "
-                       f"throughput p50 {rps['p50']:.2f} source rows/s (min–max {rps['min']:.2f}–{rps['max']:.2f}); "
-                       f"peak working set p50 {memory['p50']:.2f} MB (min–max {memory['min']:.2f}–{memory['max']:.2f}); "
-                       f"{nrecords:,} source rows and {summary['candidate_groups']:,} candidate groups. "
-                       f"Stage p50 seconds (min–max): {stages}. "
-                       f"Command: `{report['reproduction']['command']}`; JSON: `reports/benchmarks/systems.json`.")
-    for entry in report.get("incomplete_runs", []):
-        mode_key = "before_baseline" if entry.get("mode") == "before" else "after_optimization"
-        completed = len(report.get("runs", {}).get(str(entry["size"]), {}).get(mode_key, {}).get("per_repeat", []))
-        if completed < report.get("repeat_count_requested", 5) and entry.get("operator_interrupted"):
-            details.append(f"- Incomplete: {entry['size']:,} transactions, repeat {entry['repeat']} of "
-                           f"{report['repeat_count_requested']} was stopped after "
-                           f"{entry['observed_elapsed_seconds_at_recording']:.1f} s; configured worker limit "
-                           f"was {entry['configured_timeout_seconds']} s. Later sizes not started: "
-                           f"{', '.join(f'{x:,}' for x in entry['later_sizes_not_started'])}. See "
-                           f"`{entry['worker_log']}` and `reports/benchmarks/systems.json`.")
-    table = "| Dataset | Database | End-to-end p50/p95 | Repeat min–max | Throughput p50 (min–max) | Peak working set p50 (min–max) | Sample |\n|---|---|---:|---:|---:|---:|---|\n" + "\n".join(rows)
+            for name, stats in sorted(result["stage_seconds"].items()))
+        details.append(
+            f"- {transactions:,} transactions on {database}: {source_records:,} source records, "
+            f"{result['candidate_groups']:,} candidate groups, runtime p50/min–max "
+            f"{_stat_range(process, suffix=' s')}; candidate throughput "
+            f"{_stat_range(groups_rate, suffix=' groups/s')}; source throughput "
+            f"{_stat_range(records_rate, suffix=' records/s')}; peak memory "
+            f"{_stat_range(memory, suffix=' MB')}; SQL statements per batch {statement_count} "
+            f"across n={repeats} repeats. Stage p50 seconds (min–max): {stages}.")
+    table = ("| Dataset | Database | Process p50 (min–max) | Candidate groups/s p50 (min–max) | "
+             "Source records/s p50 (min–max) | Peak memory MB p50 (min–max) | SQL statements/batch | Repeats |\n"
+             "|---|---|---:|---:|---:|---:|---:|---:|\n" + "\n".join(rows))
     return table, "\n".join(details)
+
+
+def historical_systems_tables() -> str:
+    """Retain original and pre-bulk C2 runs in details, clearly labeled."""
+    original = load("systems.json")
+    c3 = load("systems_c3.json")
+
+    def historical_table(mode: str, title: str, include_sql: bool = False) -> str:
+        rows = []
+        for size in ("1000", "5000", "10000", "20000"):
+            system_run = original.get("runs", {}).get(size, {}).get(mode)
+            if not system_run:
+                continue
+            summary = system_run["summary"]
+            dataset = system_run["dataset"]
+            count = dataset["ledger_records"] + dataset["settlement_records"]
+            runtime = summary["process_batch_seconds"]
+            records_rate = summary["records_per_second"]
+            memory = summary["peak_working_set_mb"]
+            database = _db_label(c3["matrices"]["sqlite"]["sizes"][size]["database"])
+            extras = ""
+            if include_sql:
+                c2 = c3["matrices"]["sqlite"]["sizes"][size]["c2_sqlite_before"]
+                extras = f" {_sql_range(c2['sql_per_repeat'])} |"
+            rows.append(
+                f"| {int(size):,} transactions ({count:,} source records) | {database} | "
+                f"{_stat_range(runtime, suffix=' s')} | {_stat_range(records_rate, suffix=' records/s')} | "
+                f"{_stat_range(memory, suffix=' MB')} | {runtime['repeat_n']} |{extras}")
+        header = ("| Dataset | Database | Process p50 (min–max) | Source records/s p50 (min–max) | "
+                  "Peak memory MB p50 (min–max) | Repeats |")
+        separator = "|---|---|---:|---:|---:|---:|"
+        if include_sql:
+            header = "| Dataset | Database | Process p50 (min–max) | Source records/s p50 (min–max) | Peak memory MB p50 (min–max) | Repeats | SQL statements/batch |"
+            separator = "|---|---|---:|---:|---:|---:|---:|"
+        return f"### {title}\n\n{header}\n{separator}\n" + "\n".join(rows)
+
+    return "\n\n".join((
+        historical_table("before_baseline", "Original pipeline before optimization"),
+        historical_table("phase_c2_after", "C2 before bulk-persistence optimization", include_sql=True),
+        "Sources: `reports/benchmarks/systems.json` (original and C2 timing/throughput/memory) and `reports/benchmarks/systems_c3.json` (C2 SQL counts). These are historical before-optimization measurements."))
+
+
+def systems_20k_before_after() -> str:
+    report = load("systems_c3.json")
+    row = report["matrices"]["sqlite"]["sizes"]["20000"]
+    before = row["c2_sqlite_before"]
+    before_sql = _sql_range(before["sql_per_repeat"])
+    after_sql = _sql_range(row["sql_per_repeat"])
+    return (f"At 20,000 transactions on {_db_label(row['database'])}, C2 before bulk persistence was "
+            f"{before['process_batch_seconds']['p50']:.2f} s p50 with {before_sql} SQL statements/batch; "
+            f"C3 was {row['process_batch_seconds']['p50']:.2f} s p50 with {after_sql} SQL statements/batch "
+            f"(n={before['process_batch_seconds']['repeat_n']} repeats each; `systems_c3.json`).")
+
+
+def opening_takeaway() -> str:
+    baseline = load("baselines.json")["datasets"]["realistic"]
+    chosen = baseline["systems"]["chosen_a2"]["overall"]
+    rule = baseline["systems"]["rule_v2_exact_then_fuzzy"]["overall"]
+    paired = baseline["paired_differences_a2_minus_baseline"]["rule_v2_exact_then_fuzzy"]
+    ratio = rule["cost_per_1000_source_records"] / chosen["cost_per_1000_source_records"]
+    delta = chosen["cost_per_1000_source_records"] - rule["cost_per_1000_source_records"]
+    delta_ci = paired["cost_difference_per_1000_a2_minus_baseline_headline_wider_ci95"]
+    auto_ci = chosen["ci95"]["auto_match_precision"]["headline_wider"]
+    return (f"On the realistic fresh test (n={chosen['n_candidates']:,}), chosen A2 cost was {ratio:.2f}× lower than Rule v2 "
+            f"and auto-match precision was {pct(chosen['auto_match_precision'])} (95% CI {pct(auto_ci[0])}–{pct(auto_ci[1])}); "
+            f"the paired A2−Rule v2 cost difference was {delta:.2f} cost units per 1,000 records "
+            f"(95% paired CI {delta_ci[0]:.2f}–{delta_ci[1]:.2f}; [baseline JSON](reports/benchmarks/baselines.json)).")
 
 
 def resume_facts() -> str:
@@ -265,6 +334,8 @@ def generated_docs() -> dict[str, str]:
     docker_after = phase_r["after_dockerignore"]
     docker_error = phase_r["postgresql_16_benchmark"].get("exact_start_error") or "Docker Engine error not captured."
     systems_table, systems_detail = systems_summary()
+    systems_history = historical_systems_tables()
+    systems_20k_delta = systems_20k_before_after()
     systems_report = load("systems.json")
     api = systems_report["api_load"]
     conservation = systems_report["conservation_invariant"]
@@ -281,8 +352,6 @@ def generated_docs() -> dict[str, str]:
         f"structural share {conservation['structural_share_range'][0]:.2f}–"
         f"{conservation['structural_share_range'][1]:.2f}).",
     ]
-    systems_incomplete = "\n".join(
-        line for line in systems_detail.splitlines() if line.startswith("- Incomplete:"))
     structural_lines = []
     for kind in ("one_to_many", "many_to_one"):
         row = val[kind]
@@ -312,9 +381,11 @@ def generated_docs() -> dict[str, str]:
         "## Candidate-density operating point", "",
         f"- Interpolated source-record density at mean candidate degree 50: {crossing['records_per_window']:.2f} records per four-day window; bootstrap 95% CI {crossing['ci95']}; valid resamples n={crossing['n_valid_bootstrap_crossings']}.",
         "- JSON: `reports/benchmarks/density_sweep.json`; producing script: `benchmarks/density_sweep.py`; reproduce with `python benchmarks/density_sweep.py --seed 42 --structural-share 0.14 --targets 16,24,32,48,64 --timeout-seconds 300`.", "",
-        "## Systems benchmark", "", systems_table, "", systems_detail, "",
+        "## Systems benchmark: C3 bulk persistence", "", systems_table, "", systems_detail,
+        "- C3 systems JSON: `reports/benchmarks/systems_c3.json`; SQLite in-memory; 3 repeats per size.", "",
+        "## Before optimization (historical measurements)", "", systems_history, "",
         "## API and conservation measurements", "", *api_lines,
-        "", "JSON and reproduction command: `reports/benchmarks/systems.json` and `benchmarks/systems.py`.", "",
+        "", "API and conservation JSON: `reports/benchmarks/systems.json`; system throughput and SQL reproduction details are in `reports/benchmarks/systems_c3.json`.", "",
         "## Validation policy", "",
         f"- Validation-selected policy thresholds: LOW={threshold['low']}, HIGH={threshold['high']}; sourced from `reports/benchmarks/a2_validation_fix_comparison.json`.",
         "- This validation comparison does not replace the frozen fresh-test evaluations.", "",
@@ -362,24 +433,16 @@ def generated_docs() -> dict[str, str]:
     return {
         "README.md": "\n".join([
             "# ReconGuard", "", "ReconGuard reconciles financial ledger and settlement records with relationship-aware candidate blocking, a frozen LightGBM decision model, human review routing, and an append-only audit trail.", "",
-            "## Architecture", "", "```mermaid", "flowchart LR\n  CSV[Ledger + settlement CSV] --> API[FastAPI validation]\n  API --> Block[Blocking V1 + indexed V2]\n  Block --> Features[Deterministic feature extraction]\n  Features --> Model[LightGBM + fixed policy]\n  Model --> Decisions[Immutable decisions]\n  Decisions --> Review[Review queue]\n  Decisions --> Audit[Append-only audit]\n  API <--> DB[(PostgreSQL)]\n  Web[Next.js] --> API", "```", "",
+            opening_takeaway(), "",
+            "## Architecture", "", "```mermaid", "flowchart TB\n  CSV[Ledger + settlement CSV] --> API[FastAPI validation]\n  API --> Block[Blocking V1 + indexed V2]\n  Block --> Features[Deterministic feature extraction]\n  Features --> Model[LightGBM + fixed policy]\n  Model --> Decisions[Immutable decisions]\n  Decisions --> Review[Review queue]\n  Decisions --> Audit[Append-only audit]\n  API <--> DB[(PostgreSQL)]\n  Web[Next.js] --> API", "```", "",
             "## Key results", "", metric_table(), "", "Costs are abstract cost units from the FP/FN/review weighting, not monetary amounts. Phase R adds validation cost decomposition, fresh-batch noise robustness, per-type blocking recall and feature-group ablations; the tables and uncertainty intervals are generated in [Results summary](docs/RESULTS_SUMMARY.md) from [phase_r_robustness.json](reports/benchmarks/phase_r_robustness.json).", "",
-            "## Systems performance", "", systems_table, "", "The five-run range is shown directly; it is not presented as a confidence interval.",
-            *([systems_incomplete] if systems_incomplete else []),
-            "Full stage breakdown, API load and conservation results are in [systems.json](reports/benchmarks/systems.json). Systems timing in this table was measured on SQLite in-memory; PostgreSQL has not yet been measured.", "",
+            "## Systems performance: C3 bulk persistence", "", systems_20k_delta, "", systems_table, "",
+            "Runtime and throughput show p50 with min–max across the 3 repeats, not confidence intervals. Full stage breakdown, SQL counts and C2 comparison are in [systems_c3.json](reports/benchmarks/systems_c3.json); API load and conservation results are in [systems.json](reports/benchmarks/systems.json). Every timing row above is SQLite in-memory; PostgreSQL has not yet been measured.", "",
             "## Known limitations", "", "- Evaluation data is synthetic; real-world generalization is unmeasured.",
             f"- Candidate load stays under 50 per record up to about {crossing['records_per_window']:.2f} records per four-day window on this host (interpolated; synthetic sweep).",
             f"- Structural validation recall: {structural_limit}. F1 counts review-routed matches as misses; see [Results summary](docs/RESULTS_SUMMARY.md) for methodology and intervals.",
             "- Authentication is not implemented.", "- Batch processing is synchronous.", "",
             "## Quickstart", "",
-            "### Docker", "",
-            "Run from the repository root in PowerShell. The Docker path is **untested in this environment** because Docker Engine is unavailable.", "",
-            "```powershell\ndocker compose up --build\n```", "",
-            "Leave that terminal running. In a second PowerShell window, check the API and process a bundled demo scenario:", "",
-            "```powershell\nInvoke-RestMethod -Uri http://localhost:8010/health\n# Expected JSON: {\"status\":\"ok\"}\nInvoke-RestMethod -Method Post -Uri http://localhost:8010/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8\n```", "",
-            "In a third PowerShell window, install and start the frontend:", "",
-            "```powershell\ncd frontend\nnpm ci\n$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:8010'\nnpm run dev\n```", "",
-            "Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API. The Docker health check, demo request, and frontend install/dev steps are all untested here because Docker Engine is unavailable.", "",
             "### Local Python", "",
             "This local path uses a SQLite database file in the repository and API port 8000. Run the API commands from the repository root:", "",
             "```powershell\npython -m venv .venv\n.venv\\Scripts\\python.exe -m pip install -r requirements.txt\n$env:DATABASE_URL = 'sqlite:///./reconguard.db'\n.venv\\Scripts\\python.exe -m uvicorn backend.app.api.main:app --reload\n```", "",
@@ -387,7 +450,15 @@ def generated_docs() -> dict[str, str]:
             "```powershell\ncd frontend\nnpm ci\n$env:NEXT_PUBLIC_API_BASE_URL = 'http://127.0.0.1:8000'\nnpm run dev\n```", "",
             "Open `http://localhost:3000/batches` and `http://localhost:3000/model-evaluation`. Check and load a demo scenario from a third PowerShell window:", "",
             "```powershell\nInvoke-RestMethod -Uri http://127.0.0.1:8000/health\n# Expected JSON: {\"status\":\"ok\"}\nInvoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8\n```", "",
-            "The API explicitly uses a repository-local SQLite file so an inherited machine-level `DATABASE_URL` cannot redirect the local demo to an external database. Local path verification: **tested on Windows, 2026-12-10, from a committed-state clean clone**. The Docker path above remains untested here.", "",
+            "The API explicitly uses a repository-local SQLite file so an inherited machine-level `DATABASE_URL` cannot redirect the local demo to an external database. Local path verification: **tested on Windows, 2026-12-10, from a committed-state clean clone**.", "",
+            "### Docker", "",
+            "Run from the repository root in PowerShell. The Docker path is **untested in this environment** because Docker Engine is unavailable.", "",
+            "```powershell\ndocker compose up --build\n```", "",
+            "Leave that terminal running. In a second PowerShell window, check the API and process a bundled demo scenario:", "",
+            "```powershell\nInvoke-RestMethod -Uri http://localhost:8010/health\n# Expected JSON: {\"status\":\"ok\"}\nInvoke-RestMethod -Method Post -Uri http://localhost:8010/demo-datasets/clean-settlement/process | ConvertTo-Json -Depth 8\n```", "",
+            "In a third PowerShell window, install and start the frontend:", "",
+            "```powershell\ncd frontend\nnpm ci\n$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:8010'\nnpm run dev\n```", "",
+            "Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API. The Docker health check, demo request, and frontend install/dev steps remain untested here because Docker Engine is unavailable.", "",
             "## Screenshots", "", "![Batch dashboard](docs/assets/batch-dashboard.png)", "",
             "![Decision detail](docs/assets/decision-detail.png)", "",
             "![Review queue](docs/assets/review-queue.png)", "",
