@@ -36,7 +36,7 @@ def derived_seed(root_seed: int, dataset: str, split: str) -> int:
 
 
 def hash_inputs(data_dir: Path, split: str, seed: int, size: int, share: float,
-                rpd: int, backend: str) -> str:
+                rpd: int, backend: str, noise_level: float = 1.0) -> str:
     digest = hashlib.sha256()
     for name in ("ledger.csv", "settlement.csv", "_hidden_ledger_truth.csv",
                  "_hidden_settlement_truth.csv", "_hidden_match_map.json"):
@@ -47,7 +47,8 @@ def hash_inputs(data_dir: Path, split: str, seed: int, size: int, share: float,
                  "ml/features/embeddings.py"):
         digest.update(Path(ROOT / name).read_bytes())
     digest.update(json.dumps({"split": split, "seed": seed, "size": size, "share": share,
-                              "records_per_day": rpd, "embedding_backend": backend,
+                              "records_per_day": rpd, "noise_level": noise_level,
+                              "embedding_backend": backend,
                               "feature_schema": 22}, sort_keys=True).encode())
     return digest.hexdigest()
 
@@ -90,7 +91,7 @@ def worker(args: argparse.Namespace) -> dict:
 
     data_dir = Path(args.data_dir).resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
-    generate(args.size, args.seed, data_dir, 1.0, args.share, args.records_per_day,
+    generate(args.size, args.seed, data_dir, args.noise_level, args.share, args.records_per_day,
              independent_split=args.split, id_offset=args.id_offset)
     generation = json.loads((data_dir / "_generation_summary.json").read_text(encoding="utf-8"))
     ledger, settlement = pd.read_csv(data_dir / "ledger.csv"), pd.read_csv(data_dir / "settlement.csv")
@@ -105,6 +106,43 @@ def worker(args: argparse.Namespace) -> dict:
     from ml.features.group_extractor import build_all_candidate_groups
     groups = build_all_candidate_groups(v1, v2)
     blocking_seconds = time.perf_counter() - started
+    candidate_keys = {(frozenset(group.ledger_ids), frozenset(group.settlement_ids)) for group in groups}
+    true_by_type, recovered_by_type = Counter(), Counter()
+    truth_rows_by_type = {typ: [] for typ in ("one_to_one", "one_to_many", "many_to_one")}
+    source_date = dict(zip(ledger.ledger_id.astype(str), pd.to_datetime(ledger.txn_date)))
+    source_date.update(dict(zip(settlement.settlement_id.astype(str), pd.to_datetime(settlement.txn_date))))
+    date_origin = min(source_date.values())
+    for truth in match_map:
+        n_ledger, n_settlement = len(truth["ledger_ids"]), len(truth["settlement_ids"])
+        rel = "one_to_many" if n_ledger == 1 and n_settlement > 1 else (
+            "many_to_one" if n_ledger > 1 and n_settlement == 1 else "one_to_one")
+        if rel in ("one_to_one", "one_to_many", "many_to_one"):
+            true_by_type[rel] += 1
+            recovered = ((frozenset(truth["ledger_ids"]),
+                          frozenset(truth["settlement_ids"])) in candidate_keys)
+            recovered_by_type[rel] += recovered
+            transaction_ids = {str(ledger_truth.loc[x, "_gt_txn_id"]) for x in truth["ledger_ids"]}
+            transaction_ids |= {part for x in truth["settlement_ids"]
+                                for part in str(settlement_truth.loc[x, "_gt_txn_id"]).split("|")}
+            truth_date = min(source_date[x] for x in (*truth["ledger_ids"], *truth["settlement_ids"]))
+            truth_rows_by_type[rel].append({"recovered": int(recovered),
+                "anchor": min(transaction_ids), "date_block": str((truth_date - date_origin).days // 14)})
+    blocking_ci = {}
+    rng_block = np.random.default_rng(args.seed + 91)
+    for typ, rows in truth_rows_by_type.items():
+        blocking_ci[typ] = {}
+        for unit, key in (("anchor_transaction_id", "anchor"), ("14_day_date_block", "date_block")):
+            keys = np.asarray([row[key] for row in rows], dtype=str)
+            found = np.asarray([row["recovered"] for row in rows], dtype=np.float64)
+            unique, inv = np.unique(keys, return_inverse=True)
+            draws = []
+            for _ in range(1000):
+                multiplicity = np.bincount(rng_block.integers(0, len(unique), size=len(unique)),
+                                           minlength=len(unique))[inv]
+                draws.append(float((multiplicity * found).sum() / max(multiplicity.sum(), 1)))
+            blocking_ci[typ][unit] = np.quantile(draws, [.025, .975]).tolist()
+        a, b = blocking_ci[typ]["anchor_transaction_id"], blocking_ci[typ]["14_day_date_block"]
+        blocking_ci[typ]["headline_wider"] = [min(a[0], b[0]), max(a[1], b[1])]
 
     labels, relation_types, txn_ids, ledger_ids, settlement_ids, anchor_ids = [], [], [], [], [], []
     degree = Counter()
@@ -167,7 +205,7 @@ def worker(args: argparse.Namespace) -> dict:
                                 "anchor_transaction_id": anchor_ids})
     backend = args.embedding_backend
     cache_hash = hash_inputs(data_dir, args.split, args.seed, args.size, args.share,
-                             args.records_per_day, backend)
+                             args.records_per_day, backend, args.noise_level)
     parquet = data_dir / "features.parquet"
     manifest_path = data_dir / "features.manifest.json"
     cache_hit = False
@@ -236,8 +274,14 @@ def worker(args: argparse.Namespace) -> dict:
         raise RuntimeError(f"Feature rows {len(feature_frame)} do not match candidate count {len(groups)}")
     report = {"dataset": args.dataset, "split": args.split, "seed": args.seed,
         "id_offset": args.id_offset, "transactions": args.size, "records_per_day": args.records_per_day,
-        "structural_share": args.share, "generation": generation, "positive_groups_by_type":
+        "structural_share": args.share, "noise_level": args.noise_level,
+        "generation": generation, "positive_groups_by_type":
             {typ: pos_by_type[typ] for typ in ("one_to_one", "one_to_many", "many_to_one")},
+        "blocking_recall_by_relationship_type": {
+            typ: {"ground_truth_groups": true_by_type[typ], "recovered_groups": recovered_by_type[typ],
+                  "recall": recovered_by_type[typ] / max(true_by_type[typ], 1),
+                  "ci95": blocking_ci[typ], "bootstrap_resamples": 1000}
+            for typ in ("one_to_one", "one_to_many", "many_to_one")},
         "candidate_balance": candidate_counts, "blocking_seconds": blocking_seconds,
         "candidate_load": {"candidates_per_source_record": candidate_counts["candidate_groups_per_source_record"],
                             "mean_record_degree": candidate_counts["record_degree_mean"],
@@ -264,6 +308,7 @@ def main() -> None:
     parser.add_argument("--share", type=float)
     parser.add_argument("--size", type=int)
     parser.add_argument("--records-per-day", type=int, default=3)
+    parser.add_argument("--noise-level", type=float, default=1.0)
     parser.add_argument("--id-offset", type=int, default=0)
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--split-timeout-seconds", type=int, default=1800)
@@ -293,6 +338,7 @@ def main() -> None:
             cmd = [sys.executable, str(Path(__file__).resolve()), "--worker", "--dataset", dataset,
                    "--split", split, "--seed", str(split_seed), "--share", str(config["share"]),
                    "--embedding-backend", args.embedding_backend,
+                   "--noise-level", str(args.noise_level),
                    "--size", str(size), "--records-per-day", str(args.records_per_day),
                    "--id-offset", str(offset), "--data-dir", str(data_dir)]
             log.parent.mkdir(parents=True, exist_ok=True)
