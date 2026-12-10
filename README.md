@@ -74,7 +74,7 @@ $env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:8010'
 npm run dev
 ```
 
-Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API.
+Open http://localhost:3000. The Compose startup runs Alembic migrations before starting the API. The Docker health check, demo request, and frontend install/dev steps are all untested here because Docker Engine is unavailable.
 
 ### Local Python
 
@@ -94,7 +94,7 @@ npm ci
 npm run dev
 ```
 
-Use the same `/health` check and `/demo-datasets/clean-settlement/process` request against `http://localhost:8000` to verify the local API. These local API/demo steps are untested in this Phase F pass.
+Use the same `/health` check and `/demo-datasets/clean-settlement/process` request against `http://localhost:8000` to verify the local API. Local API/demo and frontend install/dev steps are untested in this Phase F pass; frontend tests, build, and lint were run separately.
 
 ## Screenshots
 
