@@ -4,9 +4,11 @@ anywhere in the codebase that writes to the audit_events table. There is no
 update_event() or delete_event() — append-only by construction, not just
 convention.
 """
+from datetime import datetime, timezone
+
 from sqlalchemy.orm import Session
 
-from backend.app.models.audit import AuditEvent
+from backend.app.models.audit import AuditEvent, _uid as _new_event_id
 
 
 def record_event(
@@ -14,14 +16,31 @@ def record_event(
     actor_type: str, actor_id: str | None = None,
     previous_state: str | None = None, new_state: str | None = None,
     payload: dict | None = None, flush: bool = True,
+    event_sink: list[dict] | None = None,
 ) -> AuditEvent:
     event = AuditEvent(
         entity_type=entity_type, entity_id=entity_id, event_type=event_type,
         actor_type=actor_type, actor_id=actor_id,
         previous_state=previous_state, new_state=new_state, payload=payload,
+        event_id=_new_event_id(),
+        timestamp=datetime.now(timezone.utc),
     )
-    db.add(event)
-    if flush:
+    if event_sink is not None:
+        event_sink.append({
+            "event_id": event.event_id,
+            "entity_type": event.entity_type,
+            "entity_id": event.entity_id,
+            "event_type": event.event_type,
+            "actor_type": event.actor_type,
+            "actor_id": event.actor_id,
+            "previous_state": event.previous_state,
+            "new_state": event.new_state,
+            "payload": event.payload,
+            "timestamp": event.timestamp,
+        })
+    else:
+        db.add(event)
+    if flush and event_sink is None:
         db.flush()  # default callers receive an assigned event id without committing
     return event
 
