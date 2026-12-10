@@ -12,7 +12,7 @@ The chosen policy uses LOW=0.3333333333333333 and HIGH=0.9, derived from the val
 
 ## Density limit
 
-The measured interpolation reaches mean degree 50 at 20.32 source records per four-day window (95% bootstrap interval [20.1395, 20.524]). See `reports/benchmarks/density_sweep.json`; this is a synthetic-data operating observation, not a universal capacity guarantee.
+On synthetic data, average candidate load stays below 50 candidates per source record up to about 20.32 source records per four-day window. Production would need partitioned blocking for denser windows; this is an interpolated operating point, not a universal capacity guarantee. See `reports/benchmarks/density_sweep.json` (95% bootstrap interval [20.1395, 20.524]).
 
 ## Structural recall diagnosis
 

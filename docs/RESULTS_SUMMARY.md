@@ -2,9 +2,18 @@
 
 Generated from benchmark JSON files. Costs are abstract cost units from FP/FN/review weighting, not money. Intervals are the wider of the anchor-transaction and date-block bootstrap intervals unless otherwise stated.
 
+## Reader-facing baseline labels
+
+| Reader-facing label | Internal baseline key |
+|---|---|
+| ReconGuard model | `chosen_a2` |
+| Previous model (v1) | `frozen_v1` |
+| Tuned rule-based matcher | `rule_v2_exact_then_fuzzy` |
+| Exact-ID join | `exact_reference_join` |
+
 ## Chosen A2 on the realistic fresh test batch
 
-- Cost per 1,000 source records: 42.60 cost units; 95% CI [35.690692171169395, 50.18733977519227] cost units; n=77303 candidates.
+- Cost per 1,000 source records: 42.60 cost units; 95% CI [35.69, 50.19] cost units; n=77303 candidates.
 - Recall: 96.14%; 95% CI [95.60%, 96.72%]; n=4746 positive candidate groups.
 - F1: 97.99%; 95% CI [97.70%, 98.29%]; n=77303 candidates.
 - Precision: 99.91%; 95% CI [99.82%, 99.98%]; n=77303 candidates.
@@ -21,7 +30,7 @@ JSON: `reports/benchmarks/phase_s2_structural_recall_validation.json`; producing
 
 ## Candidate-density operating point
 
-- Interpolated source-record density at mean candidate degree 50: 20.32 records per four-day window; bootstrap 95% CI [20.1395, 20.524]; valid resamples n=1000.
+- On synthetic data, average candidate load stays below 50 candidates per source record up to about 20.32 source records per four-day window (interpolated; bootstrap 95% CI [20.1395, 20.524]; n=1000 resamples). Production would need partitioned blocking for denser windows.
 - JSON: `reports/benchmarks/density_sweep.json`; producing script: `benchmarks/density_sweep.py`; reproduce with `python benchmarks/density_sweep.py --seed 42 --structural-share 0.14 --targets 16,24,32,48,64 --timeout-seconds 300`.
 
 ## Systems benchmark: C3 bulk persistence
@@ -182,11 +191,11 @@ API and conservation JSON: `reports/benchmarks/systems.json`; system throughput 
 Positive cost deltas mean higher cost than full A2; negative recall deltas mean lower recall. Hyperparameters and thresholds are fixed to the frozen model/policy.
 | Features removed | Δ cost units/1,000 [95% CI] | Δ recall by type [95% CI] | Δ ROC-AUC [95% CI] |
 |---|---:|---|---:|
-| without_reference_features | +14.52 [+5.61, +24.59] | one_to_one -0.82 pp [-1.36, -0.32]; one_to_many +2.82 pp [-0.84, +7.03]; many_to_one -1.75 pp [-5.48, +1.55] | -0.000073 [-0.000111, -0.000040] |
-| without_vendor_lexical_features | +2.31 [+0.16, +4.79] | one_to_one -0.04 pp [-0.31, +0.20]; one_to_many +0.70 pp [-1.59, +3.45]; many_to_one +0.00 pp [-2.57, +2.61] | -0.000033 [-0.000072, -0.000008] |
-| without_embedding_description_features | -0.99 [-4.95, +2.15] | one_to_one +0.00 pp [-0.16, +0.16]; one_to_many +0.00 pp [-3.38, +3.76]; many_to_one +0.00 pp [+0.00, +0.00] | -0.000008 [-0.000022, +0.000004] |
-| without_competition_features | -0.99 [-6.93, +3.80] | one_to_one -0.04 pp [-0.12, +0.00]; one_to_many +0.70 pp [-5.19, +6.62]; many_to_one +0.00 pp [-2.68, +2.56] | -0.000001 [-0.000018, +0.000016] |
-| without_structural_features | +49.01 [+37.78, +62.38] | one_to_one -6.22 pp [-7.41, -5.14]; one_to_many +10.56 pp [+5.55, +16.07]; many_to_one +2.63 pp [-0.93, +6.67] | -0.000118 [-0.000163, -0.000077] |
+| without_reference_features | +14.52 [5.61, 24.59] | one_to_one -0.82 pp -1.36 to -0.32; one_to_many +2.82 pp -0.84 to 7.03; many_to_one -1.75 pp -5.48 to 1.55 | -0.000073 -0.000111 to -0.000040 |
+| without_vendor_lexical_features | +2.31 [0.16, 4.79] | one_to_one -0.04 pp -0.31 to 0.20; one_to_many +0.70 pp -1.59 to 3.45; many_to_one +0.00 pp -2.57 to 2.61 | -0.000033 -0.000072 to -0.000008 |
+| without_embedding_description_features | -0.99 -4.95 to 2.15 | one_to_one +0.00 pp -0.16 to 0.16; one_to_many +0.00 pp -3.38 to 3.76; many_to_one +0.00 pp [0.00, 0.00] | -0.000008 -0.000022 to 0.000004 |
+| without_competition_features | -0.99 -6.93 to 3.80 | one_to_one -0.04 pp -0.12 to 0.00; one_to_many +0.70 pp -5.19 to 6.62; many_to_one +0.00 pp -2.68 to 2.56 | -0.000001 -0.000018 to 0.000016 |
+| without_structural_features | +49.01 [37.78, 62.38] | one_to_one -6.22 pp -7.41 to -5.14; one_to_many +10.56 pp [5.55, 16.07]; many_to_one +2.63 pp -0.93 to 6.67 | -0.000118 -0.000163 to -0.000077 |
 
 - Docker context payload file-size sum: 2,768,604,355 bytes (2.578 GiB) before `.dockerignore`, 5,386,134 bytes (0.005 GiB) after; this is a workspace file-size sum, not Docker CLI transfer bytes.
 - PostgreSQL 16 benchmark was not run because Compose could not reach Docker Engine: `unable to get image 'postgres:16': failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.`. SQLite results are not substituted.

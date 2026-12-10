@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "classification": "Locally recorded pytest selection and committed backend coverage snapshot.",
+  "pytest": {
+    "selection": "-m not slow",
+    "counts": {
+      "passed": 209,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 9,
+      "deselected": 3,
+      "xfailed": 0,
+      "xpassed": 0,
+      "warnings": 5,
+      "selected": 218
+    },
+    "duration_seconds": 34.24,
+    "source_log": "logs/readme_wording_pytest.log"
+  },
+  "backend_coverage": {
+    "source_json": "reports/benchmarks/backend_coverage.json",
+    "covered_lines": 3153,
+    "num_statements": 3499,
+    "percent_covered": 90.11146041726208
+  }
+}
