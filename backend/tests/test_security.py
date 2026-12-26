@@ -27,6 +27,44 @@ def credentials(workspace="a", subject="alice", role="reviewer"):
     return {"Authorization": "Bearer " + issue_token(Principal(workspace, subject, role))}
 
 
+def test_locked_staging_requires_proxy_key_and_application_identity(client, monkeypatch):
+    c, _ = client
+    secret = "s" * 64
+    monkeypatch.setenv("RECONGUARD_STAGING_LOCK", "1")
+    monkeypatch.setenv("RECONGUARD_STAGING_GATE_SECRET", secret)
+    monkeypatch.setenv("RECONGUARD_DEMO_ENABLED", "0")
+    assert c.get("/health").status_code == 200
+    assert c.get("/ready").status_code == 403
+    assert c.get("/docs").status_code == 403
+    assert c.get("/batches", headers=credentials()).status_code == 403
+    assert c.get("/batches", headers={"X-ReconGuard-Staging-Key": "wrong"}).status_code == 403
+    gate = {"X-ReconGuard-Staging-Key": secret}
+    assert c.get("/batches", headers=gate).status_code == 401
+    assert c.get("/batches", headers={**gate, **credentials()}).status_code == 200
+    assert c.post("/auth/demo", headers=gate).status_code == 404
+    monkeypatch.delenv("RECONGUARD_STAGING_GATE_SECRET")
+    assert c.get("/batches", headers=gate).status_code == 503
+
+
+def test_staging_configuration_fails_closed(monkeypatch):
+    from backend.app.security import validate_staging_configuration
+    monkeypatch.setenv("RECONGUARD_ENV", "production")
+    monkeypatch.setenv("RECONGUARD_STAGING_LOCK", "1")
+    monkeypatch.setenv("RECONGUARD_STAGING_GATE_SECRET", "short")
+    monkeypatch.setenv("RECONGUARD_DEMO_ENABLED", "0")
+    with pytest.raises(RuntimeError, match="gate secret"):
+        validate_staging_configuration()
+    monkeypatch.setenv("RECONGUARD_STAGING_GATE_SECRET", "s" * 64)
+    monkeypatch.setenv("RECONGUARD_DEMO_ENABLED", "1")
+    with pytest.raises(RuntimeError, match="Anonymous demo"):
+        validate_staging_configuration()
+    monkeypatch.setenv("RECONGUARD_DEMO_ENABLED", "0")
+    validate_staging_configuration()
+    monkeypatch.setenv("RECONGUARD_STAGING_LOCK", "0")
+    with pytest.raises(RuntimeError, match="configuration"):
+        validate_staging_configuration()
+
+
 @pytest.fixture
 def client():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)

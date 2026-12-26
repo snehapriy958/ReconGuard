@@ -20,7 +20,8 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && /usr/local/bin/python -m pip uninstall -y pip \
     && rm -rf /usr/local/lib/python3.12/ensurepip \
-    && useradd --create-home --uid 10001 app
+    && useradd --create-home --uid 10001 app \
+    && find /usr -xdev -type f \( -perm -4000 -o -perm -2000 \) -exec chmod a-s {} +
 COPY --from=dependencies /opt/venv /opt/venv
 COPY requirements-production.lock .
 COPY backend/app backend/app

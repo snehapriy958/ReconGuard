@@ -24,6 +24,38 @@ def demo_enabled() -> bool:
     return os.getenv("RECONGUARD_DEMO_ENABLED", "0" if production() else "1") == "1"
 
 
+def validate_staging_configuration() -> None:
+    lock = os.getenv("RECONGUARD_STAGING_LOCK", "0")
+    secret = os.getenv("RECONGUARD_STAGING_GATE_SECRET", "").encode()
+    if lock not in ("0", "1") or (secret and lock != "1"):
+        raise RuntimeError("Invalid staging lock configuration")
+    if lock == "1":
+        if not production() or len(secret) < 32:
+            raise RuntimeError("Staging lock requires production mode and a gate secret of at least 32 bytes")
+        if demo_enabled():
+            raise RuntimeError("Anonymous demo access must be disabled in locked staging")
+
+
+class StagingAccessMiddleware:
+    """Require the server-side proxy's secret for every staging route except liveness."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or os.getenv("RECONGUARD_STAGING_LOCK", "0") != "1":
+            return await self.app(scope, receive, send)
+        if scope["method"] == "GET" and scope["path"] == "/health":
+            return await self.app(scope, receive, send)
+        secret = os.getenv("RECONGUARD_STAGING_GATE_SECRET", "").encode()
+        if len(secret) < 32:
+            return await JSONResponse({"detail": "Staging unavailable"}, status_code=503)(scope, receive, send)
+        supplied = dict(scope["headers"]).get(b"x-reconguard-staging-key", b"")
+        if not hmac.compare_digest(supplied, secret):
+            return await JSONResponse({"detail": "Staging access denied"}, status_code=403)(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
 _dev_key = secrets.token_bytes(32)
 
 

@@ -27,19 +27,21 @@ The Docker build uses the hash-locked Python 3.12 Linux dependency profile. Its 
 
 ## Hosting configuration
 
-Render web service settings use repository root, Docker runtime, Dockerfile path `./Dockerfile`, Free instance, and health path `/ready`. The image runs one Uvicorn worker and applies migrations before startup. Set these values in the provider secret settings.
+Render web service settings use repository root, Docker runtime, Dockerfile path `./Dockerfile`, Free instance, and health path `/health`. The image runs one Uvicorn worker and applies migrations before startup. The protected `/ready` endpoint checks database and model readiness. Set these values in the provider secret settings.
 
 | Variable | Value |
 |---|---|
-| DATABASE_URL | Neon pooled PostgreSQL SQLAlchemy URL with `sslmode=require` |
+| DATABASE_URL | Dedicated Neon PostgreSQL SQLAlchemy URL with `sslmode=verify-full` and a trusted CA |
 | RECONGUARD_AUTH_SECRET | Random secret of at least 32 bytes |
 | RECONGUARD_CORS_ORIGINS | Exact HTTPS frontend origin |
-| RECONGUARD_DEMO_ENABLED | 1 after release approval |
+| RECONGUARD_DEMO_ENABLED | 0 |
+| RECONGUARD_STAGING_LOCK | 1 |
+| RECONGUARD_STAGING_GATE_SECRET | Separate random secret of at least 32 bytes, shared with the server-side proxy |
 | RECONGUARD_ENV | production |
 | RECONGUARD_EMBEDDING_BACKEND | fallback_ngram_hash |
 | PORT | Render supplied port |
 
-Vercel project settings use root directory `frontend`, Node.js 22, Next.js preset, `npm ci` and `npm run build`. Set server-only `RECONGUARD_API_INTERNAL_URL` to the HTTPS Render service URL. Leave `NEXT_PUBLIC_API_BASE_URL` unset. The browser uses the same-origin proxy and host-only Secure, HttpOnly, SameSite=Lax cookies. Configure the actual Vercel origin in the API allowlist. Never put credentials in a NEXT_PUBLIC variable.
+Vercel project settings use root directory `frontend`, Node.js 22, Next.js preset, `npm ci` and `npm run build`. Set server-only `RECONGUARD_API_INTERNAL_URL` to the HTTPS Render service URL, `RECONGUARD_STAGING_LOCK=1`, and `RECONGUARD_STAGING_GATE_SECRET` to the same gate key as Render. Leave `NEXT_PUBLIC_API_BASE_URL` unset. The browser uses the same-origin proxy and host-only Secure, HttpOnly, SameSite=Lax cookies. Configure the exact Vercel origin in the API allowlist. Never put credentials in a NEXT_PUBLIC variable.
 
 Run migrations and seed from a trusted environment with the same release image and database URL.
 
@@ -53,17 +55,20 @@ The seed is idempotent. If the hosting plan cannot run a one-off command, use th
 
 ## Monitoring and recovery
 
-`/health` checks liveness and `/ready` checks database connectivity and the loaded artifact. Monitor 503/429 responses, database size and provider usage. Demo cleanup runs on session creation and logout. An operator can run the cleanup command above during idle periods.
+`/health` checks liveness and `/ready` checks database connectivity and the loaded artifact. In locked staging, `/ready` requires the gate key. Monitor 503/429 responses, database size and provider usage. Demo cleanup runs on demo session creation and logout. An operator can run the cleanup command above during idle periods.
 
 Create a backup with `pg_dump -Fc --no-owner --no-acl -f backup.dump "$PGURL"`. Use a libpq URL without the SQLAlchemy driver suffix. Restore to a separate empty database with `pg_restore --no-owner --no-acl -d "$RESTORE_PGURL" backup.dump`. Verify migration head, showcase counts, decision and audit integrity before changing the service URL. Retain the previous image and database backup. For rollback, stop writes, restore into a separate database, verify it and switch the service to the previous compatible image and restored URL. Never downgrade a live database without a tested backup.
 
-## Release sequence after approval
+## Restricted staging sequence after explicit authorization
 
-1. Resolve or explicitly accept the open LightGBM risk. Re-run scans and the container build and smoke test. Confirm the target account qualifies for free personal use.
-2. Create a Neon Free project in a region near Render. Copy the pooled SQLAlchemy URL with TLS into the Render secret settings. Use a separate trusted connection for migrations if the pooler rejects DDL.
-3. Create a Render Free Docker web service from the approved release commit. Set the variables above. Keep demo access disabled during migration and seeding. Confirm /ready returns 200 after startup.
-4. Run the migration and seed commands above from the release image against the authorized database. Verify the shared showcase and backup procedure.
-5. Import the frontend directory into a Vercel Hobby project with Node 22. Set RECONGUARD_API_INTERNAL_URL to the Render HTTPS URL. Set the exact Vercel production origin in RECONGUARD_CORS_ORIGINS on Render.
-6. After risk acceptance, enable RECONGUARD_DEMO_ENABLED=1 and restart the API. Verify HTTPS cookies, two independent browser sessions, isolation, cleanup and resource usage on the actual hosts. Keep the live link pending until these checks pass.
+1. Accept the open LightGBM and OS risks for synthetic staging only. Confirm free-plan eligibility and quotas. Keep the existing public GitHub repository and its visibility unchanged. Create a separate private repository and transfer only the approved candidate branch and required history after authorization. Disable automatic deployment while configuring protection.
+2. Create a dedicated Neon Free project near Render. Use a dedicated database role and a TLS-verified SQLAlchemy URL. The container runs migrations at startup, so the role needs migration privileges in this staging database. Keep credentials in provider secrets. Confirm the container CA bundle validates the Neon hostname.
+3. Create a Render Free Docker service from the approved private branch with the settings above. Set the gate and identity secrets independently, disable demos and use `/health` for the public health check. Verify `/ready` with the gate key over HTTPS and reject direct workflow requests without it.
+4. From a trusted environment using the same release image and authorized database URL, run the migration and idempotent seed commands above. Verify the migration head and that a second seed returns the same batch ID.
+5. Create a Vercel Hobby project for `frontend`. In Deployment Protection select **All Deployments** and **Vercel Authentication** before exposing the application. Verify production, preview and generated URLs while signed out and with an unapproved account. Do not enable bypass links or automation bypass. Hobby permits one external user per account. Confirm personal, non-commercial eligibility. Set the server environment above and the exact frontend origin on Render.
+6. Grant the approved tester Vercel access. Issue a short-lived application token from a trusted operator environment using `python -m backend.app.issue_token --workspace WORKSPACE --subject TESTER --role reviewer --ttl 3600`. Deliver it securely. Use **Access token sign in** in the frontend. For the read-only showcase issue a separate viewer token scoped to `showcase-v1`. Never log tokens or put them in URLs.
+7. Verify HTTPS, secure cookies, database TLS, independent workspace isolation, read-only showcase, bounded reconciliation, timeouts, cleanup, resource usage and failure recovery. Keep public launch disabled. If protection cannot cover every URL, stop and use an authenticated server-side alternative before exposing data.
+
+Vercel documents [All Deployments](https://vercel.com/docs/deployment-protection) on all plans and the [Hobby external-user limit](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication). No hosted configuration has been verified locally.
 
 Local Compose is a development environment with an internal-only PostgreSQL service. Set POSTGRES_PASSWORD, DATABASE_URL pointing to the postgres service, and the required secret and origin variables before running docker compose up --build. Production uses the standalone image with TLS to the managed database.

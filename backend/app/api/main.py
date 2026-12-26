@@ -43,6 +43,7 @@ from sqlalchemy import String, cast, or_, func, Integer
 from backend.app.security import (
     Principal, get_principal, require_reviewer, issue_token, check_origin, limit_demo,
     demo_enabled, production, signing_key, verify_token, RequestBoundsMiddleware, MAX_FILE_BYTES, MAX_ROWS,
+    StagingAccessMiddleware, validate_staging_configuration,
 )
 from backend.app.pipeline import process_batch, get_high_competition_threshold, CandidateLimitError
 from backend.app.review_actions import approve_review, reject_review, ReviewNotFoundError, ReviewAlreadyResolvedError
@@ -91,10 +92,12 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
     allow_credentials=True,
 )
+app.add_middleware(StagingAccessMiddleware)
 
 
 @app.on_event("startup")
 def _startup():
+    validate_staging_configuration()
     signing_key()
     if production() and not logger.handlers:
         handler = logging.StreamHandler()

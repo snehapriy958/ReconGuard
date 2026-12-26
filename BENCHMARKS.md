@@ -44,3 +44,22 @@ Candidate rows can share source records. Evaluation reports 1,000-resample ancho
 The B2 comparison uses fresh test batches after the first B batches informed rule redesign. F1 treats review-routed true matches as misses. The cost metric weights false positives at 10, no-match false negatives at 3 and reviews at 1. Workload counts unique source records. Earlier workload intervals used inconsistent sampled numerators and denominators. The corrected paired resampling uses the same sampled source population.
 
 The [structural diagnosis](reports/benchmarks/phase_s2_structural_recall_validation.json) is validation-only and its per-type threshold comparisons are descriptive. No threshold change was adopted. The [historical inventory](reports/benchmarks/docs_historical_metrics.json) records the former documentation inventory. Its existence does not establish independent reproduction of every historical claim.
+
+## DEV feedback and evidence
+
+The [DEV discussion](https://dev.to/sneha_kumari/how-i-reduced-27-million-database-queries-to-1386-without-changing-a-single-decision-1eg4) and Phase 5 review distinguish the following guarantees. Historical results remain unchanged.
+
+| Recommendation | Status and evidence |
+|---|---|
+| Separate cursor events, server calls, rows and round trips | Implemented. `benchmarks/postgres_phase3.py` records cursor events and `pg_stat_statements` separately. Round trips are unmeasured. Row counts describe persisted data. |
+| Consistent instrumentation and PostgreSQL measurements | Verified in the isolated PostgreSQL benchmark reports above. The historical SQLite comparison has incomplete instrumentation provenance. |
+| Investigate historical p50 | Open provenance limitation. The recorded C2 summary differs from its listed worker median according to the DEV article. The original C2 worker artifact is unavailable here. Preserve the reported summary with this caveat. |
+| Preserve decision hashes and validate supporting content | Verified by `test_transaction_reliability.py` and the decision, evidence, review and audit projections in `benchmarks/postgres_phase3.py`. A decision hash alone does not prove complete database equivalence. |
+| Deterministic per-batch ordering and contiguous indices | Implemented and verified by `backend/app/audit.py`, the audit sequence migration, and `test_sequence_constraint_and_rollback_leave_no_gap`. Historical backfill uses stored IDs and cannot reconstruct causal order. |
+| Avoid timestamp or generated-ID ordering guarantees | Implemented for new batch events using a transactional counter and uniqueness constraint. Global commit order is outside the contract. |
+| Concurrent batches and conflicting writes | Verified by `test_postgres_reliability.py`. Review resolution locks the review row and preserves the winning decision. Global entity versioning is deferred until mutable shared entities require it. |
+| Preserve original decisions on reconsideration | Implemented for review resolution in `backend/app/review_actions.py`. The original model output is retained. Separate versioned supersedes chains are deferred. |
+| Atomicity, retries and idempotency | Verified in `test_transaction_reliability.py` and `test_postgres_reliability.py`. Workspace plus canonicalized source content identifies a batch. A changed payload creates a different batch. Client-key conflict handling and versioned canonicalization are outside the current API contract. |
+| Compare COPY, staging tables and byte-aware chunks | Deferred. Existing bounded executemany is measured in the PostgreSQL reports. No evidence here establishes a need for another insertion path or chunk policy. |
+| Per-table and pipeline execution ceilings, drift alerts | `test_bulk_persistence.py` verifies chunk execution counts. Full per-table ceilings and trend alerting are deferred until comparable-run thresholds are established. |
+| Global ordering by timestamps or IDs | Not applicable. The contract is logical order within a batch. |

@@ -26,7 +26,16 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     }
   }
   const headers = new Headers();
-  for (const name of ["cookie", "authorization", "content-type", "origin"]) {
+  const stagingSecret = process.env.RECONGUARD_STAGING_GATE_SECRET;
+  const stagingLock = process.env.RECONGUARD_STAGING_LOCK ?? "0";
+  if (!["0", "1"].includes(stagingLock) || (stagingSecret && stagingLock !== "1") ||
+      (stagingLock === "1" && (!stagingSecret || stagingSecret.length < 32))) {
+    return Response.json({ detail: "Staging unavailable" }, { status: 503 });
+  }
+  if (stagingSecret) headers.set("x-reconguard-staging-key", stagingSecret);
+  const session = request.cookies.get("rg_session");
+  if (session) headers.set("cookie", `rg_session=${session.value}`);
+  for (const name of ["authorization", "content-type", "origin"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
