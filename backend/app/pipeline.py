@@ -90,11 +90,16 @@ def _load_model_bundle():
         artifact = MODEL_BUNDLE_PATH
         if production():
             default_path = ROOT / "models/reconguard_a2_realistic_seed42_ngram_v1.joblib"
+            resolved = MODEL_BUNDLE_PATH.resolve()
+            if resolved.parent != (ROOT / "models").resolve() or resolved.suffix != ".joblib":
+                raise RuntimeError("Model artifact path must be a .joblib file in the repository models directory")
             expected = os.getenv("RECONGUARD_MODEL_SHA256")
-            if not expected and MODEL_BUNDLE_PATH.resolve() == default_path.resolve():
+            if not expected and resolved == default_path.resolve():
                 expected = "eef23d0be4061efc80b79ae7fea8314dec501943a42d91a53698f055fbdd850b"
-            data = MODEL_BUNDLE_PATH.read_bytes()
-            if not expected or hashlib.sha256(data).hexdigest() != expected.lower():
+            if not expected:
+                raise RuntimeError("Model artifact checksum missing or invalid")
+            data = resolved.read_bytes()
+            if hashlib.sha256(data).hexdigest() != expected.lower():
                 raise RuntimeError("Model artifact checksum missing or invalid")
             artifact = io.BytesIO(data)
         _bundle_cache = joblib.load(artifact)

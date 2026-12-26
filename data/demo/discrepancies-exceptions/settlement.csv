@@ -1,21 +1,21 @@
 settlement_id,vendor_name,amount,txn_date,reference_id,description
-EXC-STL-001,TCS Ltd,42000.00,2026-03-02,RZP3001,Settlement 3001 net of disputed retention
-EXC-STL-002,Wipro Ltd,10500.00,2026-03-03,RZP3002,Payout with disputed line deduction
-EXC-STL-003,Infosys Ltd,18500.00,2026-03-24,,Late bank deposit without reference
-EXC-STL-004,HDFC Bank Ltd,22000.00,2026-03-28,,Delayed reconciliation line without reference
-EXC-STL-005,Adani Enterprises Limited,35000.00,2026-03-06,RZP3005,Settlement line with mismatched counterparty
-EXC-STL-006,Payment Gateway Charges,1450.00,2026-03-15,,Bank fee debit without internal ledger posting
-EXC-STL-007,Chargeback Adjustment Reserve,8500.00,2026-03-15,,Bank fee debit without internal ledger posting
-EXC-STL-008,Bank Annual Regulatory Fee,2500.00,2026-03-15,,Bank fee debit without internal ledger posting
-EXC-STL-009,Interchange Fee Surcharge,680.50,2026-03-15,,Bank fee debit without internal ledger posting
-EXC-STL-010,Direct Tax Assessment Debit,11200.00,2026-03-15,,Bank fee debit without internal ledger posting
-EXC-STL-011,Bundl Technologies,49250.00,2026-03-14,RZP301,Settlement RZP301 net of MDR fee
-EXC-STL-012,Flipkart Internet Ltd,82740.00,2026-03-14,RZP301,Settlement RZP301 net of MDR fee
-EXC-STL-013,Innovative Retail Concepts,35460.00,2026-03-14,RZP301,Settlement RZP301 net of MDR fee
-EXC-STL-014,PhonePe Internet Pvt Ltd,61070.00,2026-03-14,RZP301,Settlement RZP301 net of MDR fee
-EXC-STL-015,ANI Technologies Ola,27580.00,2026-03-14,RZP301,Settlement RZP301 net of MDR fee
-EXC-STL-016,Urban Company Pvt Ltd,14500.00,2026-03-16,RZP3016,Settlement RZP3016
-EXC-STL-017,Cred Pvt Ltd,23000.00,2026-03-16,RZP3017,Settlement RZP3017
-EXC-STL-018,Meesho Pvt Ltd,19200.00,2026-03-16,RZP3018,Settlement RZP3018
-EXC-STL-019,ICICI Bank Ltd,41000.00,2026-03-16,RZP3019,Settlement RZP3019
-EXC-STL-020,L&T Ltd,53000.00,2026-03-16,RZP3020,Settlement RZP3020
+EXC-STL-001,Synthetic Merchant EXC 001,1113.00,2026-03-09,SYN-EXC-001,Synthetic payment SYN-EXC-001
+EXC-STL-002,Synthetic Merchant EXC 102,1226.00,2026-03-03,SYN-EXC-102,Synthetic payment SYN-EXC-102
+EXC-STL-003,Synthetic Merchant EXC 003,1740.70,2026-03-04,SYN-EXC-003,Synthetic payment SYN-EXC-003
+EXC-STL-004,Synthetic Merchant EXC 004,1452.00,2026-03-12,SYN-EXC-004,Synthetic payment SYN-EXC-004
+EXC-STL-005,Synthetic Merchant EXC 105,1565.00,2026-03-06,SYN-EXC-105,Synthetic payment SYN-EXC-105
+EXC-STL-006,Synthetic Merchant EXC 006,2181.40,2026-03-07,SYN-EXC-006,Synthetic payment SYN-EXC-006
+EXC-STL-007,Synthetic Merchant EXC 007,1791.00,2026-03-15,SYN-EXC-007,Synthetic payment SYN-EXC-007
+EXC-STL-008,Synthetic Merchant EXC 108,1904.00,2026-03-09,SYN-EXC-108,Synthetic payment SYN-EXC-108
+EXC-STL-009,Synthetic Merchant EXC 009,2622.10,2026-03-10,SYN-EXC-009,Synthetic payment SYN-EXC-009
+EXC-STL-010,Synthetic Merchant EXC 010,2130.00,2026-03-18,SYN-EXC-010,Synthetic payment SYN-EXC-010
+EXC-STL-011,Synthetic Merchant EXC 111,2243.00,2026-03-12,SYN-EXC-111,Synthetic payment SYN-EXC-111
+EXC-STL-012,Synthetic Merchant EXC 012,3062.80,2026-03-13,SYN-EXC-012,Synthetic payment SYN-EXC-012
+EXC-STL-013,Synthetic Merchant EXC 013,2469.00,2026-03-21,SYN-EXC-013,Synthetic payment SYN-EXC-013
+EXC-STL-014,Synthetic Merchant EXC 114,2582.00,2026-03-15,SYN-EXC-114,Synthetic payment SYN-EXC-114
+EXC-STL-015,Synthetic Merchant EXC 015,3503.50,2026-03-16,SYN-EXC-015,Synthetic payment SYN-EXC-015
+EXC-STL-016,Synthetic Merchant EXC 016,2808.00,2026-03-24,SYN-EXC-016,Synthetic payment SYN-EXC-016
+EXC-STL-017,Synthetic Merchant EXC 117,2921.00,2026-03-18,SYN-EXC-117,Synthetic payment SYN-EXC-117
+EXC-STL-018,Synthetic Merchant EXC 018,3944.20,2026-03-19,SYN-EXC-018,Synthetic payment SYN-EXC-018
+EXC-STL-019,Synthetic Merchant EXC 019,3147.00,2026-03-27,SYN-EXC-019,Synthetic payment SYN-EXC-019
+EXC-STL-020,Synthetic Merchant EXC 120,3260.00,2026-03-01,SYN-EXC-120,Synthetic payment SYN-EXC-120

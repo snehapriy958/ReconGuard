@@ -182,13 +182,33 @@ def test_production_accepts_tls_database_url():
 
 def test_production_rejects_unverified_model_before_loading(monkeypatch, tmp_path):
     import backend.app.pipeline as pipeline
-    artifact = tmp_path / "untrusted.joblib"
+    models = tmp_path / "models"
+    models.mkdir()
+    artifact = models / "untrusted.joblib"
     artifact.write_bytes(b"untrusted")
     monkeypatch.setenv("RECONGUARD_ENV", "production")
-    monkeypatch.delenv("RECONGUARD_MODEL_SHA256", raising=False)
+    monkeypatch.setenv("RECONGUARD_MODEL_SHA256", "0" * 64)
+    monkeypatch.setattr(pipeline, "ROOT", tmp_path)
     monkeypatch.setattr(pipeline, "MODEL_BUNDLE_PATH", artifact)
     monkeypatch.setattr(pipeline, "_bundle_cache", None)
+    monkeypatch.setattr(pipeline.joblib, "load", lambda _: pytest.fail("Unverified model was loaded"))
     with pytest.raises(RuntimeError, match="checksum"):
+        pipeline._load_model_bundle()
+
+
+def test_production_rejects_model_outside_models_even_with_matching_checksum(monkeypatch, tmp_path):
+    import hashlib
+    import backend.app.pipeline as pipeline
+    (tmp_path / "models").mkdir()
+    artifact = tmp_path / "outside.joblib"
+    artifact.write_bytes(b"untrusted")
+    monkeypatch.setenv("RECONGUARD_ENV", "production")
+    monkeypatch.setenv("RECONGUARD_MODEL_SHA256", hashlib.sha256(artifact.read_bytes()).hexdigest())
+    monkeypatch.setattr(pipeline, "ROOT", tmp_path)
+    monkeypatch.setattr(pipeline, "MODEL_BUNDLE_PATH", tmp_path / "models" / ".." / artifact.name)
+    monkeypatch.setattr(pipeline, "_bundle_cache", None)
+    monkeypatch.setattr(pipeline.joblib, "load", lambda _: pytest.fail("Unsafe model was loaded"))
+    with pytest.raises(RuntimeError, match="path"):
         pipeline._load_model_bundle()
 
 

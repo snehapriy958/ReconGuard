@@ -18,7 +18,7 @@ flowchart LR
 
 The frontend renders paginated records and persisted evidence. The API verifies signed identities and workspace ownership. PostgreSQL stores batches, source records, decisions, evidence, review tasks, exceptions and audit events. Alembic owns schema changes.
 
-Blocking produces one-to-one and bounded grouped candidates. Feature extraction compares amounts, dates, references and vendor text. The active model uses deterministic n-gram embeddings. Calibration and fixed thresholds determine the model outcome. Risk flags provide operational context. Confidence is an estimate, not a guarantee.
+Blocking produces one-to-one and bounded grouped candidates. Feature extraction compares amounts, dates, references and vendor text. The active model uses deterministic n-gram embeddings. Its calibration method is `none`, so the calibrator returns raw probabilities clipped to numerical bounds. Fixed thresholds determine the model outcome. Risk flags provide operational context. Confidence is an estimate, not a guarantee.
 
 ## Data and isolation
 

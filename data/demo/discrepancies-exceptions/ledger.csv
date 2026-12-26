@@ -1,21 +1,21 @@
 ledger_id,vendor_name,amount,txn_date,reference_id,description
-EXC-LED-001,Tata Consultancy Services,50000.00,2026-03-01,RZP3001,Invoice 3001 payment
-EXC-LED-002,Wipro Limited,12000.00,2026-03-02,RZP3002,Invoice 3002
-EXC-LED-003,Infosys Limited,18500.00,2026-03-01,RZP3003,Invoice 3003
-EXC-LED-004,HDFC Bank Limited,22000.00,2026-03-02,RZP3004,Invoice 3004
-EXC-LED-005,Reliance Industries Limited,35000.00,2026-03-05,RZP3005,Enterprise payout RZP3005
-EXC-LED-006,Bharti Airtel Limited,73421.50,2026-03-08,RZP3006,Pending settlement payout RZP3006
-EXC-LED-007,Larsen & Toubro Limited,91230.00,2026-03-08,RZP3007,Pending settlement payout RZP3007
-EXC-LED-008,Mahindra & Mahindra Limited,46800.00,2026-03-08,RZP3008,Pending settlement payout RZP3008
-EXC-LED-009,Zomato Limited,15400.00,2026-03-08,RZP3009,Pending settlement payout RZP3009
-EXC-LED-010,Nykaa E-Retail Private Limited,28900.00,2026-03-08,RZP3010,Pending settlement payout RZP3010
-EXC-LED-011,Swiggy Bundl Technologies Private Limited,50000.00,2026-03-12,RZP3011,Commercial invoice RZP3011
-EXC-LED-012,Flipkart Internet Private Limited,84000.00,2026-03-12,RZP3012,Commercial invoice RZP3012
-EXC-LED-013,BigBasket Innovative Retail Concepts,36000.00,2026-03-12,RZP3013,Commercial invoice RZP3013
-EXC-LED-014,PhonePe Private Limited,62000.00,2026-03-12,RZP3014,Commercial invoice RZP3014
-EXC-LED-015,Ola Cabs Private Limited,28000.00,2026-03-12,RZP3015,Commercial invoice RZP3015
-EXC-LED-016,Urban Company Technologies Private Limited,14500.00,2026-03-16,RZP3016,Payment RZP3016
-EXC-LED-017,Cred Dreamplug Technologies Private Limited,23000.00,2026-03-16,RZP3017,Payment RZP3017
-EXC-LED-018,Meesho Fashnear Technologies,19200.00,2026-03-16,RZP3018,Payment RZP3018
-EXC-LED-019,ICICI Bank Limited,41000.00,2026-03-16,RZP3019,Payment RZP3019
-EXC-LED-020,Larsen & Toubro Limited,53000.00,2026-03-16,RZP3020,Payment RZP3020
+EXC-LED-001,Synthetic Merchant EXC 001,1113.00,2026-03-02,SYN-EXC-001,Synthetic payment SYN-EXC-001
+EXC-LED-002,Synthetic Merchant EXC 002,1226.00,2026-03-03,SYN-EXC-002,Synthetic payment SYN-EXC-002
+EXC-LED-003,Synthetic Merchant EXC 003,1339.00,2026-03-04,SYN-EXC-003,Synthetic payment SYN-EXC-003
+EXC-LED-004,Synthetic Merchant EXC 004,1452.00,2026-03-05,SYN-EXC-004,Synthetic payment SYN-EXC-004
+EXC-LED-005,Synthetic Merchant EXC 005,1565.00,2026-03-06,SYN-EXC-005,Synthetic payment SYN-EXC-005
+EXC-LED-006,Synthetic Merchant EXC 006,1678.00,2026-03-07,SYN-EXC-006,Synthetic payment SYN-EXC-006
+EXC-LED-007,Synthetic Merchant EXC 007,1791.00,2026-03-08,SYN-EXC-007,Synthetic payment SYN-EXC-007
+EXC-LED-008,Synthetic Merchant EXC 008,1904.00,2026-03-09,SYN-EXC-008,Synthetic payment SYN-EXC-008
+EXC-LED-009,Synthetic Merchant EXC 009,2017.00,2026-03-10,SYN-EXC-009,Synthetic payment SYN-EXC-009
+EXC-LED-010,Synthetic Merchant EXC 010,2130.00,2026-03-11,SYN-EXC-010,Synthetic payment SYN-EXC-010
+EXC-LED-011,Synthetic Merchant EXC 011,2243.00,2026-03-12,SYN-EXC-011,Synthetic payment SYN-EXC-011
+EXC-LED-012,Synthetic Merchant EXC 012,2356.00,2026-03-13,SYN-EXC-012,Synthetic payment SYN-EXC-012
+EXC-LED-013,Synthetic Merchant EXC 013,2469.00,2026-03-14,SYN-EXC-013,Synthetic payment SYN-EXC-013
+EXC-LED-014,Synthetic Merchant EXC 014,2582.00,2026-03-15,SYN-EXC-014,Synthetic payment SYN-EXC-014
+EXC-LED-015,Synthetic Merchant EXC 015,2695.00,2026-03-16,SYN-EXC-015,Synthetic payment SYN-EXC-015
+EXC-LED-016,Synthetic Merchant EXC 016,2808.00,2026-03-17,SYN-EXC-016,Synthetic payment SYN-EXC-016
+EXC-LED-017,Synthetic Merchant EXC 017,2921.00,2026-03-18,SYN-EXC-017,Synthetic payment SYN-EXC-017
+EXC-LED-018,Synthetic Merchant EXC 018,3034.00,2026-03-19,SYN-EXC-018,Synthetic payment SYN-EXC-018
+EXC-LED-019,Synthetic Merchant EXC 019,3147.00,2026-03-20,SYN-EXC-019,Synthetic payment SYN-EXC-019
+EXC-LED-020,Synthetic Merchant EXC 020,3260.00,2026-03-01,SYN-EXC-020,Synthetic payment SYN-EXC-020

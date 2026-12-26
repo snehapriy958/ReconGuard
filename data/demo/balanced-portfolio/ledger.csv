@@ -1,41 +1,41 @@
 ledger_id,vendor_name,amount,txn_date,reference_id,description
-BAL-LED-001,HDFC Bank Limited,14200.00,2026-03-02,RZP4001,Standard payment RZP4001
-BAL-LED-002,Tata Consultancy Services,67000.00,2026-03-03,RZP4002,Standard payment RZP4002
-BAL-LED-003,Infosys Limited,45000.00,2026-03-04,RZP4003,Standard payment RZP4003
-BAL-LED-004,Reliance Industries Limited,185000.00,2026-03-05,RZP4004,Standard payment RZP4004
-BAL-LED-005,ICICI Bank Limited,38000.00,2026-03-06,RZP4005,Standard payment RZP4005
-BAL-LED-006,Bharti Airtel Limited,24000.00,2026-03-07,RZP4006,Standard payment RZP4006
-BAL-LED-007,Larsen & Toubro Limited,95000.00,2026-03-08,RZP4007,Standard payment RZP4007
-BAL-LED-008,Wipro Limited,31000.00,2026-03-09,RZP4008,Standard payment RZP4008
-BAL-LED-009,Mahindra & Mahindra Limited,54000.00,2026-03-10,RZP4009,Standard payment RZP4009
-BAL-LED-010,Zomato Limited,16800.00,2026-03-11,RZP4010,Standard payment RZP4010
-BAL-LED-011,Swiggy Bundl Technologies Private Limited,42000.00,2026-03-12,RZP4011,Standard payment RZP4011
-BAL-LED-012,Nykaa E-Retail Private Limited,28500.00,2026-03-13,RZP4012,Standard payment RZP4012
-BAL-LED-013,Flipkart Internet Private Limited,115000.00,2026-03-14,RZP4013,Standard payment RZP4013
-BAL-LED-014,BigBasket Innovative Retail Concepts,22000.00,2026-03-15,RZP4014,Standard payment RZP4014
-BAL-LED-015,PhonePe Private Limited,49000.00,2026-03-16,RZP4015,Standard payment RZP4015
-BAL-LED-016,Ola Cabs Private Limited,34500.00,2026-03-17,RZP4016,Standard payment RZP4016
-BAL-LED-017,Urban Company Technologies Private Limited,72000.00,2026-03-18,RZP4017,Standard payment RZP4017
-BAL-LED-018,Cred Dreamplug Technologies Private Limited,58000.00,2026-03-19,RZP4018,Standard payment RZP4018
-BAL-LED-019,Meesho Fashnear Technologies,39000.00,2026-03-20,RZP4019,Standard payment RZP4019
-BAL-LED-020,Adani Enterprises Limited,88000.00,2026-03-01,RZP4020,Standard payment RZP4020
-BAL-LED-021,Tata Consultancy Services,52000.00,2026-03-02,RZP4021,Standard payment RZP4021
-BAL-LED-022,Infosys Limited,61000.00,2026-03-03,RZP4022,Standard payment RZP4022
-BAL-LED-023,HDFC Bank Limited,29500.00,2026-03-04,RZP4023,Standard payment RZP4023
-BAL-LED-024,Wipro Limited,44000.00,2026-03-05,RZP4024,Standard payment RZP4024
-BAL-LED-025,Reliance Industries Limited,132000.00,2026-03-06,RZP4025,Standard payment RZP4025
-BAL-LED-026,Zomato Limited,18900.00,2026-03-07,RZP4026,Standard payment RZP4026
-BAL-LED-027,Swiggy Bundl Technologies Private Limited,20000.00,2026-03-21,RZP4027,Split settlement invoice RZP4027
-BAL-LED-028,Nykaa E-Retail Private Limited,15000.00,2026-03-22,RZP4028,Invoice RZP4028
-BAL-LED-029,Zomato Limited,5000.00,2026-03-23,RZP4029,Batch item 1 RZP4029
-BAL-LED-030,Zomato Limited,7000.00,2026-03-24,RZP4030,Batch item 2 RZP4030
-BAL-LED-031,BigBasket Innovative Retail Concepts,6000.00,2026-03-24,RZP4031,Daily batch item A
-BAL-LED-032,BigBasket Innovative Retail Concepts,9000.00,2026-03-25,RZP4032,Daily batch item B
-BAL-LED-033,BigBasket Innovative Retail Concepts,5000.00,2026-03-25,RZP4033,Daily batch item C
-BAL-LED-034,Flipkart Internet Private Limited,48000.00,2026-03-25,RZP4034,Commercial transaction RZP4034
-BAL-LED-035,Ola Cabs Private Limited,19500.00,2026-03-25,RZP4035,Commercial transaction RZP4035
-BAL-LED-036,Urban Company Technologies Private Limited,32000.00,2026-03-25,RZP4036,Commercial transaction RZP4036
-BAL-LED-037,Cred Dreamplug Technologies Private Limited,41000.00,2026-03-25,RZP4037,Commercial transaction RZP4037
-BAL-LED-038,Bharti Airtel Limited,56000.00,2026-03-26,RZP4038,Pending un-settled transaction RZP4038
-BAL-LED-039,Mahindra & Mahindra Limited,82500.00,2026-03-26,RZP4039,Pending un-settled transaction RZP4039
-BAL-LED-040,Meesho Fashnear Technologies,24000.00,2026-03-26,RZP4040,Pending un-settled transaction RZP4040
+BAL-LED-001,Synthetic Merchant BAL 001,1137.00,2026-03-02,SYN-BAL-001,Synthetic payment SYN-BAL-001
+BAL-LED-002,Synthetic Merchant BAL 002,1274.00,2026-03-03,SYN-BAL-002,Synthetic payment SYN-BAL-002
+BAL-LED-003,Synthetic Merchant BAL 003,1411.00,2026-03-04,SYN-BAL-003,Synthetic payment SYN-BAL-003
+BAL-LED-004,Synthetic Merchant BAL 004,1548.00,2026-03-05,SYN-BAL-004,Synthetic payment SYN-BAL-004
+BAL-LED-005,Synthetic Merchant BAL 005,1685.00,2026-03-06,SYN-BAL-005,Synthetic payment SYN-BAL-005
+BAL-LED-006,Synthetic Merchant BAL 006,1822.00,2026-03-07,SYN-BAL-006,Synthetic payment SYN-BAL-006
+BAL-LED-007,Synthetic Merchant BAL 007,1959.00,2026-03-08,SYN-BAL-007,Synthetic payment SYN-BAL-007
+BAL-LED-008,Synthetic Merchant BAL 008,2096.00,2026-03-09,SYN-BAL-008,Synthetic payment SYN-BAL-008
+BAL-LED-009,Synthetic Merchant BAL 009,2233.00,2026-03-10,SYN-BAL-009,Synthetic payment SYN-BAL-009
+BAL-LED-010,Synthetic Merchant BAL 010,2370.00,2026-03-11,SYN-BAL-010,Synthetic payment SYN-BAL-010
+BAL-LED-011,Synthetic Merchant BAL 011,2507.00,2026-03-12,SYN-BAL-011,Synthetic payment SYN-BAL-011
+BAL-LED-012,Synthetic Merchant BAL 012,2644.00,2026-03-13,SYN-BAL-012,Synthetic payment SYN-BAL-012
+BAL-LED-013,Synthetic Merchant BAL 013,2781.00,2026-03-14,SYN-BAL-013,Synthetic payment SYN-BAL-013
+BAL-LED-014,Synthetic Merchant BAL 014,2918.00,2026-03-15,SYN-BAL-014,Synthetic payment SYN-BAL-014
+BAL-LED-015,Synthetic Merchant BAL 015,3055.00,2026-03-16,SYN-BAL-015,Synthetic payment SYN-BAL-015
+BAL-LED-016,Synthetic Merchant BAL 021,4100.00,2026-03-02,SYN-BAL-021,Synthetic payment SYN-BAL-021
+BAL-LED-017,Synthetic Merchant BAL 022,4200.00,2026-03-03,SYN-BAL-022,Synthetic payment SYN-BAL-022
+BAL-LED-018,Synthetic Merchant BAL 023,4300.00,2026-03-04,SYN-BAL-023,Synthetic payment SYN-BAL-023
+BAL-LED-019,Synthetic Merchant BAL 024,4400.00,2026-03-05,SYN-BAL-024,Synthetic payment SYN-BAL-024
+BAL-LED-020,Synthetic Merchant BAL 025,4500.00,2026-03-06,SYN-BAL-025,Synthetic payment SYN-BAL-025
+BAL-LED-021,Synthetic Merchant BAL 026,2240.00,2026-03-07,SYN-BAL-026,Synthetic payment SYN-BAL-026
+BAL-LED-022,Synthetic Merchant BAL 026,3360.00,2026-03-07,SYN-BAL-026,Synthetic payment SYN-BAL-026
+BAL-LED-023,Synthetic Merchant BAL 027,2280.00,2026-03-08,SYN-BAL-027,Synthetic payment SYN-BAL-027
+BAL-LED-024,Synthetic Merchant BAL 027,3420.00,2026-03-08,SYN-BAL-027,Synthetic payment SYN-BAL-027
+BAL-LED-025,Synthetic Merchant BAL 028,2320.00,2026-03-09,SYN-BAL-028,Synthetic payment SYN-BAL-028
+BAL-LED-026,Synthetic Merchant BAL 028,3480.00,2026-03-09,SYN-BAL-028,Synthetic payment SYN-BAL-028
+BAL-LED-027,Synthetic Merchant BAL 029,2360.00,2026-03-10,SYN-BAL-029,Synthetic payment SYN-BAL-029
+BAL-LED-028,Synthetic Merchant BAL 029,3540.00,2026-03-10,SYN-BAL-029,Synthetic payment SYN-BAL-029
+BAL-LED-029,Synthetic Merchant BAL 030,2400.00,2026-03-11,SYN-BAL-030,Synthetic payment SYN-BAL-030
+BAL-LED-030,Synthetic Merchant BAL 030,3600.00,2026-03-11,SYN-BAL-030,Synthetic payment SYN-BAL-030
+BAL-LED-031,Synthetic Merchant BAL 031,4503.00,2026-03-12,SYN-BAL-031,Synthetic payment SYN-BAL-031
+BAL-LED-032,Synthetic Merchant BAL 032,4616.00,2026-03-13,SYN-BAL-032,Synthetic payment SYN-BAL-032
+BAL-LED-033,Synthetic Merchant BAL 033,4729.00,2026-03-14,SYN-BAL-033,Synthetic payment SYN-BAL-033
+BAL-LED-034,Synthetic Merchant BAL 034,4842.00,2026-03-15,SYN-BAL-034,Synthetic payment SYN-BAL-034
+BAL-LED-035,Synthetic Merchant BAL 035,4955.00,2026-03-16,SYN-BAL-035,Synthetic payment SYN-BAL-035
+BAL-LED-036,Synthetic Merchant BAL 036,5068.00,2026-03-17,SYN-BAL-036,Synthetic payment SYN-BAL-036
+BAL-LED-037,Synthetic Merchant BAL 037,5181.00,2026-03-18,SYN-BAL-037,Synthetic payment SYN-BAL-037
+BAL-LED-038,Synthetic Merchant BAL 038,5294.00,2026-03-19,SYN-BAL-038,Synthetic payment SYN-BAL-038
+BAL-LED-039,Synthetic Merchant BAL 039,5407.00,2026-03-20,SYN-BAL-039,Synthetic payment SYN-BAL-039
+BAL-LED-040,Synthetic Merchant BAL 040,5520.00,2026-03-01,SYN-BAL-040,Synthetic payment SYN-BAL-040

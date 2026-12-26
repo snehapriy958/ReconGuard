@@ -6,6 +6,8 @@ Use Vercel Hobby for a personal, non-commercial Next.js portfolio, Render Free f
 
 Render Free is intended for hobby evaluation and explicitly discourages production applications. Use only synthetic demonstration data. Render Free provides 512 MB and 0.1 CPU. Vercel Hobby functions have a 4.5 MB request limit and a 300-second default maximum duration. The proxy streams responses and limits uploads to 4.5 MB. The application timeout is 120 seconds. Cold starts can exceed local timings.
 
+The proxy and client apply a 120-second POST timeout. The remediated Linux image at 512 MiB and 0.1 CPU needed 81.35 seconds from start to readiness and 90.50 seconds for a warm bounded reconciliation. A sleeping service can add startup delay before a request completes. Verify readiness, end-to-end latency and memory on the actual host. A client timeout can occur while server-side processing continues. Keep demo concurrency bounded and monitor 429 and 503 responses.
+
 Provider references [Vercel](https://vercel.com/legal/terms), [Render](https://render.com/docs/free), [Render compute](https://render.com/docs/compute-plans), [Vercel limits](https://vercel.com/docs/functions/limitations), [Neon](https://neon.com/docs/introduction/plans).
 
 ## Local production checks

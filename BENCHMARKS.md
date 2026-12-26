@@ -24,6 +24,8 @@ For planning, allow 16 KiB per candidate, plus 9 MiB per request for source data
 
 The local production-profile smoke test measured 5.51 s to readiness, 192.7 MiB idle and 234.5 MiB peak process-tree RSS during a 250-record request taking 6.75 s. These Windows measurements have no CPU or memory constraint and do not establish hosted performance.
 
+The remediated Linux image, limited to 512 MiB and 0.1 CPU, reached readiness 81.35 s after container start. A warm 250-ledger, 261-settlement request generated 3,696 candidates and completed in 90.50 s, with 206.4 MiB peak container memory. This leaves about 29.5 s of the 120 s proxy timeout for additional delays. An earlier image measured 67.8 s to readiness and 79.31 s for the request. Cold starts and hosted contention can exceed the available budget. These local observations include concurrent verification workloads and do not establish hosted performance.
+
 ## Reproduction
 
 ```sh

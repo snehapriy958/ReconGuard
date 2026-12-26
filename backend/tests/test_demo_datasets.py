@@ -96,6 +96,13 @@ def test_c_csv_schemas_are_strictly_valid():
             assert "txn_date" in r and len(r["txn_date"]) == 10
 
 
+def test_curated_fixtures_match_synthetic_generator():
+    from scripts.generate_demo_fixtures import files
+
+    for path, expected in files():
+        assert path.read_bytes().replace(b"\r\n", b"\n") == expected
+
+
 def test_d_ids_are_globally_unique_across_all_demo_scenarios():
     all_ledger_ids = set()
     all_settlement_ids = set()

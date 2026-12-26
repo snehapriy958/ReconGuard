@@ -24,6 +24,7 @@ Use Python 3.12, Node.js 22 and PostgreSQL. From the repository root, set `DATAB
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-production.txt
 $env:DATABASE_URL = 'postgresql+psycopg2://USER:PASSWORD@localhost:5432/reconguard'
+$env:RECONGUARD_EMBEDDING_BACKEND = 'fallback_ngram_hash'
 .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
 .\.venv\Scripts\python.exe -m backend.app.seed_showcase
 .\.venv\Scripts\python.exe -m uvicorn backend.app.api.main:app --port 8000
@@ -33,6 +34,6 @@ In a second terminal run `cd frontend`, `npm ci` and `npm run dev`. Open http://
 
 ## Engineering evidence
 
-The pipeline supports grouped matches, calibrated confidence, authenticated reviews, workspace isolation and ordered audit events. PostgreSQL integration tests verify concurrent writes and migration behavior. The shared showcase contains 500 ledger records and 523 settlements. See [benchmarks](BENCHMARKS.md) for measurements and limitations.
+The pipeline supports grouped matches, confidence scoring, authenticated reviews, workspace isolation and ordered audit events. The active artifact uses an identity calibrator. PostgreSQL integration tests verify concurrent writes and migration behavior. The shared showcase contains 500 ledger records and 523 settlements. See [benchmarks](BENCHMARKS.md) for measurements and limitations.
 
 Read [architecture](ARCHITECTURE.md), [deployment](DEPLOYMENT.md) and [security](SECURITY.md) before preparing a release.
