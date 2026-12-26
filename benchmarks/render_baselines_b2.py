@@ -124,4 +124,5 @@ def main():
     fig.suptitle('Phase B2 manual workload'); fig.tight_layout(); fig.savefig(assets/'baselines_b2_workload.png',dpi=160); plt.close(fig)
     print('Rendered B2 README, docs and charts from reports/benchmarks/baselines.json')
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    raise SystemExit("Legacy documentation renderer retired. See BENCHMARKS.md and reports/benchmarks/baselines.json.")

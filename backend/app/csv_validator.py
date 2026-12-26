@@ -6,6 +6,7 @@ import io
 import math
 from datetime import datetime
 from typing import Literal
+from backend.app.security import MAX_ROWS
 
 REQUIRED_LEDGER_COLUMNS = ["ledger_id", "vendor_name", "amount", "txn_date"]
 REQUIRED_SETTLEMENT_COLUMNS = ["settlement_id", "vendor_name", "amount", "txn_date"]
@@ -56,6 +57,8 @@ def validate_and_parse_csv(
         return records, [{"file": file_type, "message": f"Malformed CSV format: {e}"}]
 
     # Normalize header names (lowercase, stripped)
+    if len(header_row) > 64:
+        return [], [{"file": file_type, "message": "Too many CSV columns"}]
     header_map: dict[str, int] = {}
     for idx, col in enumerate(header_row):
         normalized = col.strip().lower()
@@ -77,10 +80,21 @@ def validate_and_parse_csv(
             })
         return records, errors
 
+    try:
+        rows = []
+        for row in reader:
+            if len(rows) >= MAX_ROWS:
+                return [], [{"file": file_type, "message": f"CSV exceeds {MAX_ROWS} rows"}]
+            if len(row) > 64 or any(len(value) > 4096 for value in row):
+                return [], [{"file": file_type, "message": "CSV field or column limit exceeded"}]
+            rows.append(row)
+    except csv.Error:
+        return [], [{"file": file_type, "message": "Malformed CSV format"}]
+
     seen_ids: set[str] = set()
 
     # 4. Validate data rows (row index starts at 2 because row 1 is header)
-    for row_idx, row in enumerate(reader, start=2):
+    for row_idx, row in enumerate(rows, start=2):
         if len(errors) >= max_errors:
             break
 

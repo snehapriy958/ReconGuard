@@ -151,7 +151,7 @@ def test_held_out_test_never_used_in_threshold_selection_source():
     assert "test_df[feature_cols]" not in source, "threshold selection must not score the held-out test set"
 
 def test_calibration_fit_never_touches_test_split():
-    import inspect
-    import ml.training.calibrate as cal
-    source = inspect.getsource(cal)
+    # The legacy module executes training and writes artifacts on import.
+    source = (ROOT / "ml/training/calibrate.py").read_text(encoding="utf-8")
+    assert "calibrator.fit(X_val_fit, y_val_fit)" in source
     assert "test_df[feature_cols]" not in source, "calibration fitting must not touch the held-out test set"

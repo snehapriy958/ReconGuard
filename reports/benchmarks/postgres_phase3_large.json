@@ -1,0 +1,120 @@
+{
+  "seed": 42,
+  "method": "isolated schemas and fresh worker processes; row mode inserts each mapping separately",
+  "round_trips": "Not measured. Cursor events and server statement calls are distinct from network round trips.",
+  "runs": {
+    "20000": {
+      "dataset_sha256": {
+        "ledger.csv": "67bf55b35ce481f88b056d2bb488538eee8d098bfacfeb8aa1a8ba2c1e90c4ca",
+        "settlement.csv": "6778eeee41a2a9a7804b0983f2d7d08a69fa22eb132fae2f41edba137992232d",
+        "_hidden_ledger_truth.csv": "f383a48f262969871f3aa87ecd884900b2c78526887b5518dbc2eed7d0af8c6e",
+        "_hidden_settlement_truth.csv": "0330370eb1664c743d93ff42b74ecf696a3d398d193c256ecbebca02100bae09",
+        "_hidden_match_map.json": "2dd1226a7121690329df02a2443a291ae1150df5bb8b6ab879ac0dba18645cb9"
+      },
+      "bulk": [
+        {
+          "mode": "bulk",
+          "postgres": "PostgreSQL 17.10 on x86_64-windows, compiled by msvc-19.44.35227, 64-bit",
+          "setup_seconds": 0.24223830000028101,
+          "model_load_seconds": 1.8425161000004664,
+          "validation_seconds": 0.8648929999999382,
+          "process_seconds": 775.6590286999999,
+          "end_to_end_seconds": 776.5239216999998,
+          "source_records": [
+            20000,
+            20383
+          ],
+          "candidate_groups": 304071,
+          "decision_counts": [
+            18106,
+            701,
+            285264
+          ],
+          "records_per_second": 52.00483703269796,
+          "cpu_seconds_app": 867.34375,
+          "sqlalchemy": {
+            "cursor_events": 2770,
+            "executemany_events": 2763,
+            "begin_events": 2,
+            "commit_events": 1,
+            "rollback_events": 1,
+            "cursor_seconds": 174.7950355999892
+          },
+          "pg_stat_statements": {
+            "calls_delta": 5326,
+            "rows_delta": 2761520,
+            "execution_ms_delta": 78193.12039999999,
+            "scope": "whole disposable database including statistics query overhead"
+          },
+          "startup_rss_after_import_bytes": 140554240,
+          "loaded_model_rss_bytes": 207130624,
+          "schema_table_and_index_bytes": 889815040,
+          "resources": {
+            "app_peak_rss_bytes": 2575384576,
+            "postgres_tree_peak_summed_rss_bytes": 318218240,
+            "postgres_tree_peak_uss_bytes": 26710016,
+            "postgres_peak_processes": 10,
+            "postgres_peak_client_connections_including_monitor": 3,
+            "postgres_sampled_cpu_seconds": 110.390625,
+            "host_available_memory_min_bytes": 2609115136,
+            "host_cpu_percent_mean": 27.627069438995683,
+            "sampling_errors": []
+          },
+          "stage_seconds": {
+            "input_preparation_seconds": 0.14144500000020344,
+            "idempotency_query_seconds": 0.019298600000183797,
+            "audit_event_api_seconds": 26.968433299904063,
+            "batch_status_transition_seconds": 9.999999747378752e-06,
+            "batch_setup_seconds": 0.003151199999592791,
+            "source_record_persistence_seconds": 0.0169568999999683,
+            "dataframe_preparation_seconds": 0.055920000000696746,
+            "blocking_v1": 55.53843640000014,
+            "blocking_v2": 8.1948196000003,
+            "candidate_group_assembly_seconds": 0.40396510000027774,
+            "feature_extraction": 290.43877130000055,
+            "model_scoring": 1.3033081000003222,
+            "evidence_shap": 27.047187400225994,
+            "shap_computation_seconds": 14.60458700000072,
+            "risk_flags_seconds": 26.513244700135147,
+            "decision_orm_construction_seconds": 18.042526800146334,
+            "evidence_row_construction_seconds": 7.822934699680445,
+            "evidence_row_preparation_seconds": 12.442600400225274,
+            "financial_aggregation_seconds": 1.2052525998878991,
+            "exception_record_construction_seconds": 44.47263820000444,
+            "review_task_construction_seconds": 0.7475799000048937,
+            "candidate_processing_loop_seconds": 179.9628186,
+            "db_writes": 0.012856500000452797,
+            "orm_flush_seconds": 2.4000000848900527e-06,
+            "bulk_insert_source_records_seconds": 1.6388858999998774,
+            "bulk_insert_decisions_seconds": 31.913460300000224,
+            "bulk_insert_evidence_records_seconds": 82.57371349999994,
+            "bulk_insert_review_tasks_seconds": 0.12134400000013557,
+            "bulk_insert_exception_records_seconds": 31.17445350000071,
+            "bulk_insert_audit_events_seconds": 71.54367860000002,
+            "orm_commit_seconds": 0.012854100000367907,
+            "batch_finalization_seconds": 222.4985741999999
+          },
+          "correctness": {
+            "decisions": 304071,
+            "candidate_group_hash": "02fd2e7bf92ca3ede6898c8a1b0c76c214fa7c8024874eadaed4138b05bc6c8a",
+            "decision_sha256": "dfdf68c1874b781ca34568745de6fd25cc2abfa5630666cd571afe6569b4bce6",
+            "evidence_rows": 1520355,
+            "evidence_sha256": "6525ec57e12f80454019c911c4517612ce0b53e8a5890108d4687dd816030e39",
+            "review_rows": 701,
+            "review_sha256": "033fa73ea4b66ec3bffabdf05192cd1d761cb4720e85ec09a4b245a84b597d0d",
+            "exception_rows": 285264,
+            "exception_sha256": "ef5e7426a91424ab5279d265b0762cf3565905e19244aab79cda78f107d843ed",
+            "source_rows": 40383,
+            "audit_rows": 608145,
+            "audit_sequence_sha256": "174e18fe740ef4a14d22933c4fb91b83af067e9de06d7dfa47f0785cb29c7dd0"
+          }
+        }
+      ],
+      "bulk_latency": {
+        "p50_seconds": 776.5239216999998,
+        "p95_nearest_rank_seconds": 776.5239216999998,
+        "n": 1
+      }
+    }
+  }
+}

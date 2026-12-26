@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, String, DateTime, JSON, Integer
+from sqlalchemy import Column, String, DateTime, JSON, Integer, ForeignKey, UniqueConstraint, CheckConstraint
 
 from backend.app.db import Base
 
@@ -17,12 +17,20 @@ class AuditEvent(Base):
     test_audit_events_cannot_be_modified.
     """
     __tablename__ = "audit_events"
+    __table_args__ = (
+        UniqueConstraint("batch_id", "sequence_number", name="uq_audit_batch_sequence"),
+        CheckConstraint("(batch_id IS NULL AND sequence_number IS NULL) OR "
+                        "(batch_id IS NOT NULL AND sequence_number IS NOT NULL AND sequence_number > 0)",
+                        name="ck_audit_sequence"),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     event_id = Column(String, nullable=False, unique=True, default=_uid)
 
     entity_type = Column(String, nullable=False)  # BATCH / DECISION / REVIEW / EXCEPTION
     entity_id = Column(String, nullable=False, index=True)
+    batch_id = Column(String, ForeignKey("batches.id"), nullable=True)
+    sequence_number = Column(Integer, nullable=True)
 
     event_type = Column(String, nullable=False)  # BATCH_CREATED, MODEL_EVALUATED, REVIEW_APPROVED, ...
 

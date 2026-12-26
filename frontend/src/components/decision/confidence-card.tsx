@@ -40,8 +40,8 @@ export function ConfidenceCard({
           {Math.round(thresholds.low * 100)}%
         </p>
         <p className="mt-2 text-xs text-slate-400">
-          This number reflects the model&apos;s calibrated probability only.
-          Operational risk (below) never modifies it.
+          This is an estimated match probability. It does not guarantee correctness.
+          Check the evidence and operational risks before approving.
         </p>
       </CardContent>
     </Card>

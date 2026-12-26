@@ -2,7 +2,7 @@
 ReconLens — semantic embedding features.
 
 Primary backend: local sentence-transformers model (no OpenAI, no API key —
-see docs/architecture.md Phase 2 notes for why, and for the caveat about
+see ARCHITECTURE.md Phase 2 notes for why, and for the caveat about
 needing the model weights pre-baked into the Docker image for the "no
 external dependency at demo time" property to actually hold).
 
@@ -170,13 +170,16 @@ class EmbeddingCache:
     which matters once this scales past 600 transactions.
     """
 
-    def __init__(self, backend_name: str, cache_dir: Path = CACHE_DIR):
+    def __init__(self, backend_name: str, cache_dir: Path = CACHE_DIR, persistent: bool = True):
         self.backend_name = backend_name
         self.cache_dir = cache_dir
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.persistent = persistent
+        if persistent:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._mem: dict[str, np.ndarray] = {}
         self._path = self.cache_dir / f"{self._safe_name(backend_name)}.npz"
-        self._load_disk()
+        if persistent:
+            self._load_disk()
 
     @staticmethod
     def _safe_name(name: str) -> str:
@@ -191,9 +194,9 @@ class EmbeddingCache:
             return
 
         try:
-            data = np.load(self._path, allow_pickle=False)
-            for k in data.files:
-                self._mem[k] = data[k]
+            with np.load(self._path, allow_pickle=False) as data:
+                for k in data.files:
+                    self._mem[k] = data[k]
         except (OSError, ValueError, zipfile.BadZipFile):
             # Recover from an interrupted/corrupted cache write.
             try:
@@ -210,6 +213,9 @@ class EmbeddingCache:
     def flush(self):
         import os
         import tempfile
+
+        if not self.persistent:
+            return
 
         fd, tmp_name = tempfile.mkstemp(
             dir=self.cache_dir,
@@ -249,7 +255,7 @@ def get_shared_backend() -> "EmbeddingBackend":
     falling back — cheap once per process, but a real, measured 68-second
     latency bug when done on every single API request (Phase 6.4's
     decision-detail endpoint recomputes features per request; see
-    docs/frontend.md "Important Failures"). Batch processing in
+    ARCHITECTURE.md "Important Failures"). Batch processing in
     pipeline.py was never affected since it only calls extract_group_features
     once per batch — this cache benefits the new per-request usage without
     changing any existing behavior for the batch path.

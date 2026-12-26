@@ -50,7 +50,7 @@ describe("ConfidenceCard", () => {
         thresholds={{ high: 0.90, low: 1 / 3 }}
       />
     );
-    expect(screen.getByText(/never modifies it/)).toBeInTheDocument();
+    expect(screen.getByText(/does not guarantee correctness/)).toBeInTheDocument();
   });
 
   it("displays real threshold values, not hardcoded ones", () => {

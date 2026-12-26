@@ -532,4 +532,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("Legacy documentation renderer retired. See BENCHMARKS.md and the preserved benchmark JSON files.")

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type { Decision, DecisionLabel, RelationshipType } from "@/lib/api-types";
 import {
   DECISION_LABELS,
@@ -12,7 +12,6 @@ import {
   formatProbability,
 } from "@/lib/decision-display";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/dashboard/states";
 import { RelationshipDisplay } from "@/components/dashboard/relationship-display";
 import { RiskFlags } from "@/components/dashboard/risk-flags";
@@ -46,7 +45,6 @@ function FilterChip({
 }
 
 export function DecisionTable({ decisions }: { decisions: Decision[] }) {
-  const router = useRouter();
   const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("ALL");
   const [relationshipFilter, setRelationshipFilter] = useState<RelationshipFilter>("ALL");
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("ALL");
@@ -184,15 +182,14 @@ export function DecisionTable({ decisions }: { decisions: Decision[] }) {
                 return (
                   <tr
                     key={d.decision_id}
-                    onClick={() => router.push(`/decisions/${d.decision_id}`)}
-                    className="cursor-pointer border-b border-slate-100 last:border-0 hover:bg-slate-50"
+                    className="border-b border-slate-100 last:border-0 hover:bg-slate-50"
                   >
                     <td className="p-3">
-                      <RelationshipDisplay
-                        relationshipType={d.relationship_type}
-                        ledgerIds={d.ledger_record_ids}
-                        settlementIds={d.settlement_record_ids}
-                      />
+                      <Link className="underline decoration-slate-300 hover:decoration-slate-800"
+                        href={`/decisions/${d.decision_id}`} aria-label={`Inspect decision ${d.decision_id}`}>
+                        <RelationshipDisplay relationshipType={d.relationship_type}
+                          ledgerIds={d.ledger_record_ids} settlementIds={d.settlement_record_ids} />
+                      </Link>
                     </td>
                     <td className="p-3 text-slate-600">
                       {RELATIONSHIP_LABELS[d.relationship_type]}

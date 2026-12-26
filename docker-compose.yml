@@ -1,13 +1,10 @@
-version: "3.9"
 services:
   postgres:
     image: postgres:16
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: reconlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a strong database password}
       POSTGRES_DB: reconlens
-    ports:
-      - "5432:5432"
     volumes:
       - reconlens_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,20 +19,21 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:reconlens@postgres:5432/reconlens
+      DATABASE_URL: ${DATABASE_URL:?Set a PostgreSQL URL pointing to postgres}
+      RECONGUARD_ENV: development
+      RECONGUARD_AUTH_SECRET: ${RECONGUARD_AUTH_SECRET:?Set a secret of at least 32 bytes}
+      RECONGUARD_CORS_ORIGINS: ${RECONGUARD_CORS_ORIGINS:?Set trusted frontend origins}
+      RECONGUARD_DEMO_ENABLED: ${RECONGUARD_DEMO_ENABLED:-0}
       RECONGUARD_MODEL_ARTIFACT: models/reconguard_a2_realistic_seed42_ngram_v1.joblib
       RECONGUARD_EMBEDDING_BACKEND: fallback_ngram_hash
     ports:
       - "8010:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=3)"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 90s
-    command: >
-      sh -c "alembic -c backend/alembic.ini upgrade head &&
-             uvicorn backend.app.api.main:app --host 0.0.0.0 --port 8000"
 
 volumes:
   reconlens_pgdata:

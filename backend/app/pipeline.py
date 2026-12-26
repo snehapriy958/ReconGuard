@@ -4,6 +4,9 @@ ReconLens — batch processing pipeline. This is where the ML system (Phases
 threshold changes — this module only orchestrates and persists.
 """
 import json
+import hashlib
+import io
+import logging
 import os
 import time
 from datetime import datetime, timezone
@@ -14,7 +17,8 @@ import numpy as np
 import pandas as pd
 from sqlalchemy.orm import Session
 
-from backend.app.audit import record_event
+from backend.app.audit import record_event, insert_batch_events
+from sqlalchemy.exc import IntegrityError
 from backend.app.bulk_persistence import bulk_insert_rows
 from backend.app.idempotency import compute_batch_hash
 from backend.app.models.batch import Batch, _uid as _new_batch_id
@@ -43,6 +47,11 @@ from ml.features.group_extractor import build_all_candidate_groups, extract_grou
 from ml.features.embeddings import get_shared_backend
 
 _bundle_cache = None
+logger = logging.getLogger("reconlens")
+
+
+class CandidateLimitError(ValueError):
+    """An online demo exceeds the permitted persisted candidate count."""
 
 
 def _validate_bundle_embedding_backend(expected_backend: str | None, actual_backend: str) -> None:
@@ -77,7 +86,18 @@ def _validate_bundle_embedding_fingerprint(expected: dict | None, actual: dict |
 def _load_model_bundle():
     global _bundle_cache
     if _bundle_cache is None:
-        _bundle_cache = joblib.load(MODEL_BUNDLE_PATH)
+        from backend.app.security import production
+        artifact = MODEL_BUNDLE_PATH
+        if production():
+            default_path = ROOT / "models/reconguard_a2_realistic_seed42_ngram_v1.joblib"
+            expected = os.getenv("RECONGUARD_MODEL_SHA256")
+            if not expected and MODEL_BUNDLE_PATH.resolve() == default_path.resolve():
+                expected = "eef23d0be4061efc80b79ae7fea8314dec501943a42d91a53698f055fbdd850b"
+            data = MODEL_BUNDLE_PATH.read_bytes()
+            if not expected or hashlib.sha256(data).hexdigest() != expected.lower():
+                raise RuntimeError("Model artifact checksum missing or invalid")
+            artifact = io.BytesIO(data)
+        _bundle_cache = joblib.load(artifact)
         expected_backend = _bundle_cache.get("embedding_backend")
         expected_version = _bundle_cache.get("embedding_backend_version")
         expected_fingerprint = _bundle_cache.get("embedding_backend_fingerprint")
@@ -150,7 +170,7 @@ def _sanitize_records(records: list[dict]) -> list[dict]:
     Python's json.dumps happily serializes NaN by default, but that's not
     valid JSON per RFC 8259 — Postgres' JSON column type correctly rejects
     it, which is what surfaced this while running the first real batch
-    (see docs/workflow.md "Important Failures").
+    (see ARCHITECTURE.md "Important Failures").
     """
     clean = []
     for r in records:
@@ -159,7 +179,20 @@ def _sanitize_records(records: list[dict]) -> list[dict]:
 
 
 def process_batch(db: Session, ledger_records: list[dict], settlement_records: list[dict],
-                  stage_timings: dict[str, float] | None = None) -> Batch:
+                  stage_timings: dict[str, float] | None = None, *, workspace_id: str = "legacy",
+                  max_candidates: int | None = None) -> Batch:
+    """Own the transaction, including rollback on unexpected failures."""
+    try:
+        return _process_batch(db, ledger_records, settlement_records, stage_timings,
+                              workspace_id=workspace_id, max_candidates=max_candidates)
+    except Exception:
+        db.rollback()
+        raise
+
+
+def _process_batch(db: Session, ledger_records: list[dict], settlement_records: list[dict],
+                   stage_timings: dict[str, float] | None = None, *, workspace_id: str,
+                   max_candidates: int | None = None) -> Batch:
     """ledger_records / settlement_records: lists of dicts matching the
     public CSV schema (ledger_id/vendor_name/amount/txn_date/reference_id/
     description, and settlement_id/... respectively).
@@ -190,25 +223,22 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
     audit_rows: list[dict] = []
 
     def persist_failed_batch(error: Exception, stage: str) -> Batch:
-        """Roll back all batch work, then atomically persist only failure state/audit."""
-        db.rollback()
-        failed = Batch(
-            id=active_batch_id, status="FAILED", batch_hash=batch_hash,
-            n_ledger_records=len(ledger_records), n_settlement_records=len(settlement_records),
-            created_at=batch_created_at, failure_reason=f"{type(error).__name__}: {error}",
-        )
+        """Output writes are inside a savepoint. Keep the claimed batch row."""
+        batch.status = "FAILED"
+        batch.summary = None
+        batch.completed_at = None
+        batch.failure_reason = f"Processing failed during {stage}."
+        logger.error(json.dumps({"event": "batch_failed", "stage": stage, "error_type": type(error).__name__}))
         failure_events = list(audit_rows[:startup_audit_count])
         record_event(
             db, "BATCH", active_batch_id, "PROCESSING_FAILED", actor_type="SYSTEM",
             previous_state="PROCESSING", new_state="FAILED",
-            payload={"stage": stage, "error": failed.failure_reason},
+            payload={"stage": stage, "error": batch.failure_reason},
             flush=False, event_sink=failure_events,
         )
-        db.add(failed)
-        db.flush()
-        bulk_insert_rows(db, AuditEvent, failure_events, stage_timings=stage_timings)
+        insert_batch_events(db, active_batch_id, failure_events, stage_timings=stage_timings)
         db.commit()
-        return failed
+        return batch
 
     prep_started = time.perf_counter()
     ledger_records = _sanitize_records(ledger_records)
@@ -217,27 +247,51 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
     add_time("input_preparation_seconds", prep_started)
 
     query_started = time.perf_counter()
-    existing = db.query(Batch).filter(Batch.batch_hash == batch_hash).first()
+    existing = (db.query(Batch).filter(Batch.workspace_id == workspace_id, Batch.batch_hash == batch_hash)
+                .with_for_update().populate_existing().first())
     add_time("idempotency_query_seconds", query_started)
-    if existing is not None:
+    if existing is not None and existing.status != "FAILED":
         emit_event("BATCH", existing.id, "DUPLICATE_SUBMISSION_DETECTED", actor_type="SYSTEM",
                    payload={"batch_hash": batch_hash, "original_status": existing.status})
-        bulk_insert_rows(db, AuditEvent, audit_rows, stage_timings=stage_timings)
+        insert_batch_events(db, existing.id, audit_rows, stage_timings=stage_timings)
         db_write("orm_commit_seconds", db.commit)
         return existing
 
     batch_setup_started = time.perf_counter()
     batch_created_at = datetime.now(timezone.utc)
-    batch = Batch(
-        id=_new_batch_id("BATCH"), created_at=batch_created_at,
-        status="CREATED", batch_hash=batch_hash,
-        n_ledger_records=len(ledger_records), n_settlement_records=len(settlement_records),
-    )
-    db.add(batch)
+    if existing is not None:
+        batch = existing
+        if (db.query(SourceRecord).filter_by(batch_id=batch.id).first()
+                or db.query(ReconciliationDecision).filter_by(batch_id=batch.id).first()):
+            raise RuntimeError("Failed batch contains outputs; manual recovery required")
+        batch.status = "CREATED"
+        batch.failure_reason = None
+        batch.summary = None
+        batch.completed_at = None
+        emit_event("BATCH", batch.id, "BATCH_RETRY_STARTED", actor_type="SYSTEM",
+                   previous_state="FAILED", new_state="CREATED")
+    else:
+        batch = Batch(
+            id=_new_batch_id("BATCH"), created_at=batch_created_at,
+            status="CREATED", batch_hash=batch_hash, workspace_id=workspace_id,
+            n_ledger_records=len(ledger_records), n_settlement_records=len(settlement_records),
+        )
+        db.add(batch)
+        try:
+            # Claim the unique workspace/hash before expensive inference. PostgreSQL
+            # waits for a competing insert to commit or roll back.
+            db.flush()
+        except IntegrityError:
+            db.rollback()
+            winner = db.query(Batch).filter_by(workspace_id=workspace_id, batch_hash=batch_hash).first()
+            if winner is None:
+                raise
+            return _process_batch(db, ledger_records, settlement_records, stage_timings,
+                                  workspace_id=workspace_id, max_candidates=max_candidates)
+        emit_event("BATCH", batch.id, "BATCH_CREATED", actor_type="SYSTEM",
+                   previous_state=None, new_state="CREATED",
+                   payload={"n_ledger": len(ledger_records), "n_settlement": len(settlement_records)})
     active_batch_id = batch.id
-    emit_event("BATCH", batch.id, "BATCH_CREATED", actor_type="SYSTEM",
-               previous_state=None, new_state="CREATED",
-               payload={"n_ledger": len(ledger_records), "n_settlement": len(settlement_records)})
 
     t0 = time.time()
 
@@ -277,6 +331,8 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
             stage_timings["blocking_v2"] = stage_timings.get("blocking_v2", 0.0) + time.perf_counter() - start
         started = time.perf_counter()
         groups = build_all_candidate_groups(v1_pairs, v2_structural)
+        if max_candidates is not None and len(groups) > max_candidates:
+            raise CandidateLimitError("Too many candidate relationships. Split the batch.")
         add_time("candidate_group_assembly_seconds", started)
 
         has_description = "description" in ledger_df.columns and "description" in settlement_df.columns
@@ -292,6 +348,8 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
         high_t, low_t = policy["high_threshold"], policy["low_threshold"]
         competition_t = float((bundle.get("risk_policy") or {}).get("high_competition_threshold", 5))
 
+    except CandidateLimitError:
+        raise
     except Exception as e:
         return persist_failed_batch(e, "candidate_generation_or_inference")
 
@@ -473,16 +531,17 @@ def process_batch(db: Session, ledger_records: list[dict], settlement_records: l
     emit_event("BATCH", active_batch_id, "BATCH_COMPLETED", actor_type="SYSTEM",
                previous_state="PROCESSING", new_state="COMPLETED", payload=batch.summary)
     try:
-        db_write("orm_flush_seconds", db.flush)
-        bulk_insert_rows(db, SourceRecord, source_rows, stage_timings=stage_timings)
-        bulk_insert_rows(db, ReconciliationDecision, decision_rows, stage_timings=stage_timings)
-        bulk_insert_rows(db, EvidenceRecord, evidence_rows, stage_timings=stage_timings)
-        bulk_insert_rows(db, ReviewTask, review_rows, stage_timings=stage_timings)
-        bulk_insert_rows(db, ExceptionRecord, exception_rows, stage_timings=stage_timings)
-        bulk_insert_rows(db, AuditEvent, audit_rows, stage_timings=stage_timings)
-        db_write("orm_commit_seconds", db.commit)
+        with db.begin_nested():
+            db_write("orm_flush_seconds", db.flush)
+            bulk_insert_rows(db, SourceRecord, source_rows, stage_timings=stage_timings)
+            bulk_insert_rows(db, ReconciliationDecision, decision_rows, stage_timings=stage_timings)
+            bulk_insert_rows(db, EvidenceRecord, evidence_rows, stage_timings=stage_timings)
+            bulk_insert_rows(db, ReviewTask, review_rows, stage_timings=stage_timings)
+            bulk_insert_rows(db, ExceptionRecord, exception_rows, stage_timings=stage_timings)
+            insert_batch_events(db, active_batch_id, audit_rows, stage_timings=stage_timings)
     except Exception as e:
         return persist_failed_batch(e, "bulk_persistence")
+    db_write("orm_commit_seconds", db.commit)
     add_time("batch_finalization_seconds", started)
 
     return batch

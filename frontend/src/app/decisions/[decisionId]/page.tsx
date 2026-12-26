@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { use } from "react";
+import { use, useState } from "react";
+import { PageControls } from "@/components/dashboard/page-controls";
 import { getDecision, getDecisionAudit, ApiError } from "@/lib/api-client";
 import { useApi } from "@/lib/use-api";
 import { LoadingState, ErrorState } from "@/components/dashboard/states";
@@ -21,7 +22,8 @@ export default function DecisionDetailPage({
 }) {
   const { decisionId } = use(params);
   const state = useApi(() => getDecision(decisionId), [decisionId]);
-  const auditState = useApi(() => getDecisionAudit(decisionId), [decisionId]);
+  const [auditOffset, setAuditOffset] = useState(0);
+  const auditState = useApi(() => getDecisionAudit(decisionId, auditOffset), [decisionId, auditOffset]);
 
   return (
     <main className="mx-auto max-w-3xl p-8">
@@ -75,6 +77,11 @@ export default function DecisionDetailPage({
               <div className="text-slate-500">
                 {RELATIONSHIP_LABELS[state.data.relationship_type]}
               </div>
+              {state.data.review && (
+                <Link className="text-blue-700 underline" href={`/reviews/${state.data.review.review_id}`}>
+                  Human review · {state.data.review.status.replaceAll("_", " ")}
+                </Link>
+              )}
             </div>
           </div>
 
@@ -120,7 +127,10 @@ export default function DecisionDetailPage({
           />
 
           {/* SECTION G — audit timeline, scoped to THIS decision only */}
-          {auditState.status === "success" && <AuditTimeline events={auditState.data.events} />}
+          {auditState.status === "success" && <>
+            <AuditTimeline events={auditState.data.events} />
+            <PageControls page={auditState.data.page} onOffset={setAuditOffset} />
+          </>}
           {auditState.status === "loading" && <LoadingState label="Loading audit timeline…" />}
           {auditState.status === "error" && (
             <ErrorState error={auditState.error} onRetry={auditState.refetch} />

@@ -59,11 +59,12 @@ def test_bulk_insert_rows_chunks_without_reordering(db):
 def test_process_batch_persists_one_transaction_and_ordered_audit(db):
     commit_count = 0
 
-    def counted_commit(session):
+    def counted_commit(session, transaction):
         nonlocal commit_count
-        commit_count += 1
+        if transaction.parent is None:
+            commit_count += 1
 
-    event.listen(db, "after_commit", counted_commit)
+    event.listen(db, "after_transaction_end", counted_commit)
     ledger = [{"ledger_id": "BULK-L1", "vendor_name": "Example", "amount": 120.0,
                "txn_date": "2026-05-01", "reference_id": "BULK-REF", "description": "invoice"}]
     settlement = [{"settlement_id": "BULK-S1", "vendor_name": "Example", "amount": 120.0,

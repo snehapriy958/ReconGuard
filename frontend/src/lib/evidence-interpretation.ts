@@ -9,13 +9,13 @@
 // not a coincidence — cited inline.
 //
 // Every threshold here is a stated interpretation choice, grounded where
-// possible in documented dataset characteristics (see docs/feature_catalog.md,
-// docs/architecture.md), not an arbitrary guess.
+// possible in documented dataset characteristics (see ARCHITECTURE.md,
+// ARCHITECTURE.md), not an arbitrary guess.
 
 export type EvidenceStrength = "strong" | "moderate" | "weak";
 
 // ---------------- Amount ----------------
-// docs/feature_catalog.md documents relative_amount_diff's observed range
+// ARCHITECTURE.md documents relative_amount_diff's observed range
 // as [0, ~0.05] for true matches (bounded by the synthetic corruption
 // model's fee-deduction ceiling). 1% and 3% split that range into three
 // roughly even, intuitive bands.
@@ -34,7 +34,7 @@ export function interpretAmount(relativeAmountDiff: number): {
 
 // ---------------- Date ----------------
 // The generator's settlement-lag cap is 5 days, and structural batch spans
-// are bounded at 3 days (see docs/candidate_generation.md) — so 0 days is
+// are bounded at 3 days (see ARCHITECTURE.md) — so 0 days is
 // same-day, up to 3 is within a normal batch window, up to 7 covers the
 // generator's realistic lag ceiling with a small margin, beyond that is
 // genuinely unusual.
@@ -53,7 +53,7 @@ export function interpretDate(dateDiffDays: number): {
 
 // ---------------- Vendor ----------------
 // Primary business-facing metric is token-set similarity, not Jaro-Winkler
-// — docs/feature_catalog.md documents Jaro-Winkler as prone to an inflated
+// — ARCHITECTURE.md documents Jaro-Winkler as prone to an inflated
 // baseline on unrelated names sharing short substrings, so it's shown in
 // the technical breakdown but not used to drive the headline label.
 export function interpretVendor(tokenSetSimilarity: number): {

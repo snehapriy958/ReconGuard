@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { EvidenceBreakdown } from "../evidence-breakdown";
 import { RawRecordComparison, WhatChanged } from "../record-comparison";
 import { OperationalRiskCard } from "../operational-risk-card";

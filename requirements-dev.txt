@@ -1,1 +1,4 @@
 pytest-cov==7.0.0
+pytest==9.1.1
+httpx2==2.18.2
+pyarrow==25.0.1

@@ -101,7 +101,7 @@ def train_lightgbm_search(train_df, val_df, feature_cols):
         results.append({"config_index": i, "params": params, "val_metrics": m, "model": model})
 
     # Selection: highest val PR-AUC (more informative than F1 alone under
-    # imbalance — see docs/model_comparison.md), not accuracy.
+    # imbalance — see BENCHMARKS.md), not accuracy.
     best = max(results, key=lambda r: r["val_metrics"]["pr_auc"] or 0)
     return best, results
 

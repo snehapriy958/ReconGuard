@@ -2,7 +2,7 @@ import os
 os.environ["RECONLENS_TEST_SQLITE"] = "1"
 
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.security_client import TestClient
 
 from backend.app.db import Base, engine, SessionLocal
 from backend.app.pipeline import process_batch
@@ -176,7 +176,7 @@ def test_review_list_and_detail_include_batch_and_structural_context(db):
     if review is None:
         pytest.skip("This tiny deterministic fixture produced no NEEDS_REVIEW case — "
                     "covered instead by real end-to-end verification against the "
-                    "populated demo batch (see docs/frontend.md).")
+                    "populated demo batch (see ARCHITECTURE.md).")
 
     list_resp = client.get("/reviews")
     assert list_resp.status_code == 200

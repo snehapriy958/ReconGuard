@@ -207,7 +207,7 @@ def test_review_approve_preserves_original_ml_decision(db: Session):
     review = db.query(ReviewTask).first()
     if review is None:
         pytest.skip("This tiny deterministic batch produced no NEEDS_REVIEW case — "
-                    "covered instead by the real end-to-end batch in docs/workflow.md")
+                    "covered instead by the real end-to-end batch in ARCHITECTURE.md")
     ml_decision_before = review.decision.decision
     approve_review(db, review.id, reviewer_id="test_reviewer")
     assert review.decision.decision == ml_decision_before  # untouched

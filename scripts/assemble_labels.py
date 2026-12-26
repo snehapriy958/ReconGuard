@@ -13,7 +13,7 @@ not built to produce, and unifying the two into one feature schema is
 deferred to a follow-on iteration rather than rushed here. This means the
 Phase 3 Logistic Regression baseline addresses one-to-one reconciliation
 only; split/batch classification remains an open item, stated in
-docs/model_baseline.md, not hidden.
+BENCHMARKS.md, not hidden.
 
 LEAKAGE RULE (stricter than "don't split a transaction group across
 splits"): a candidate pair is only assigned to a split if BOTH its ledger

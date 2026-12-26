@@ -1,0 +1,44 @@
+# Benchmarks
+
+All measured datasets are synthetic. Results depend on hardware, candidate density, database and runtime. They do not establish real-world financial accuracy.
+
+## Historical evidence
+
+The [SQLite C3 report](reports/benchmarks/systems_c3.json) records 20,000 transactions at 460.76 s median over three repeats, with 1,386 SQL statements per batch. Earlier C2 reported 1,472.74 s and 2,718,543 statements. These historical counters must be interpreted using the original methodology. The [baseline comparison](reports/benchmarks/baselines.json) reports 99.91% auto-match precision on 77,303 synthetic candidates and 42.60 abstract cost units per 1,000 source records. Costs are not currency.
+
+## PostgreSQL
+
+The [interactive report](reports/benchmarks/postgres_phase3_interactive.json) and [large report](reports/benchmarks/postgres_phase3_large.json) contain isolated schema runs, checksums, timing, memory and statement counters. The 20,000-record bulk run took 776.52 s and peaked at 2,456 MiB locally. It is an offline workload. The Phase 3 250-record bulk median was 6.85 s with 244 MiB peak RSS.
+
+SQLAlchemy cursor events count executions at the client boundary. PostgreSQL statement statistics count server calls. Neither is a measurement of network round trips. Bulk inserts may use multiple statements. The reports retain their original provenance and limitations.
+
+## Showcase measurements
+
+Seed 42 produced 500 ledger and 523 settlement records with 7,805 candidates. Local seeding took 35.91 s, peaked at 263.3 MiB and added 23,035,904 database bytes. A 250-ledger interactive run produced 3,696 candidates in 13.33 s with 238.1 MiB peak RSS. These are single local observations, not hosted guarantees.
+
+## Demo storage and capacity
+
+The demo permits four registered workspaces and one batch per workspace. Each run is capped at 5,000 candidates. A shared showcase is stored once. The observed showcase added 23,035,904 bytes including its 39,025 evidence rows and 15,613 audit events.
+
+For planning, allow 16 KiB per candidate, plus 9 MiB per request for source data, and double the result for indexes and database overhead. Four full workspaces then require approximately 697 MiB, plus the showcase and existing database. This is a conservative estimate. PostgreSQL may retain space after deletes. The 700,000,000-byte pre-run gate and serialized processing prevent additional runs once the threshold is reached. One in-flight run can exceed the threshold. Monitor actual size and retain headroom below the provider limit.
+
+The local production-profile smoke test measured 5.51 s to readiness, 192.7 MiB idle and 234.5 MiB peak process-tree RSS during a 250-record request taking 6.75 s. These Windows measurements have no CPU or memory constraint and do not establish hosted performance.
+
+## Reproduction
+
+```sh
+python benchmarks/postgres_phase3.py --local --sizes 250 --repeats 3 --modes bulk --output reports/benchmarks/local_new.json
+python -m pytest -m slow
+```
+
+The benchmark needs PostgreSQL binaries and psutil. Use a new output path. Large runs require substantial memory and time. Decision parity is checked by canonical digest tests in `backend/tests/test_transaction_reliability.py`. Historical SQLite statement counts and newer cursor/server metrics have different measurement boundaries. Some historical provenance cannot be independently reconstructed from the recorded JSON alone.
+
+## Evaluation protocol and provenance
+
+Ground-truth transactions are assigned to splits before source corruption. The scaled protocol uses 55% training, 10% calibration, 10% validation and 25% test. The A2 experiments use independent generated splits with derived seeds and disjoint IDs. The legacy 600-transaction protocol used 70% training, 15% validation and 15% test and had no dedicated calibration split.
+
+Candidate rows can share source records. Evaluation reports 1,000-resample anchor-transaction and contiguous 14-day-block bootstrap intervals, using the wider interval as the headline. Training folds purge shared source records and ground-truth IDs across date bands. Threshold selection uses validation. Frozen test results should not be reused for tuning.
+
+The B2 comparison uses fresh test batches after the first B batches informed rule redesign. F1 treats review-routed true matches as misses. The cost metric weights false positives at 10, no-match false negatives at 3 and reviews at 1. Workload counts unique source records. Earlier workload intervals used inconsistent sampled numerators and denominators. The corrected paired resampling uses the same sampled source population.
+
+The [structural diagnosis](reports/benchmarks/phase_s2_structural_recall_validation.json) is validation-only and its per-type threshold comparisons are descriptive. No threshold change was adopted. The [historical inventory](reports/benchmarks/docs_historical_metrics.json) records the former documentation inventory. Its existence does not establish independent reproduction of every historical claim.

@@ -35,7 +35,7 @@ export function useApi<T>(
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/use-memo
+    // eslint-disable-next-line react-hooks/use-memo, react-hooks/exhaustive-deps -- callers supply the fetch dependencies
   }, [...deps, tick]);
 
   useEffect(() => {

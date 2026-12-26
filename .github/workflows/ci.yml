@@ -1,24 +1,44 @@
 name: CI
-
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: reconguard
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: reconguard
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U reconguard"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt -r requirements-dev.txt
-      - run: pytest -m "not slow" --cov=backend --cov-report=term-missing --cov-report=xml --cov-report=json:coverage-ci.json
+      - run: pip install --only-binary=:all: --require-hashes -r requirements-production.lock
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
         env:
+          RECONLENS_TEST_SQLITE: "1"
+          RECONGUARD_TEST_POSTGRES_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
           HF_HUB_OFFLINE: "1"
           TRANSFORMERS_OFFLINE: "1"
-      - run: python benchmarks/generate_presentation.py --check
+      - run: pytest -q -m slow
+        env:
+          RECONLENS_TEST_SQLITE: "1"
+          RECONGUARD_TEST_POSTGRES_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+      - run: alembic -c backend/alembic.ini upgrade head && alembic -c backend/alembic.ini check
+        env:
+          DATABASE_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
+      - run: pip install pip-audit && pip-audit --require-hashes --disable-pip -r requirements-production.lock
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -33,5 +53,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=high
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t reconguard-api .

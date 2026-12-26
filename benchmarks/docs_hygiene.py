@@ -68,4 +68,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("Legacy documentation inventory retired. Historical inventory JSON is preserved.")

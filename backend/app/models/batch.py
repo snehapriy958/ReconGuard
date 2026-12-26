@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, String, DateTime, Integer, JSON
+from sqlalchemy import Column, String, DateTime, Integer, JSON, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from backend.app.db import Base
@@ -13,10 +13,13 @@ def _uid(prefix: str) -> str:
 
 class Batch(Base):
     __tablename__ = "batches"
+    __table_args__ = (UniqueConstraint("workspace_id", "batch_hash", name="uq_batches_workspace_hash"),)
 
     id = Column(String, primary_key=True, default=lambda: _uid("BATCH"))
     status = Column(String, nullable=False, default="CREATED")  # CREATED/PROCESSING/COMPLETED/FAILED
-    batch_hash = Column(String, nullable=False, unique=True, index=True)  # idempotency key
+    workspace_id = Column(String, nullable=False, index=True, default="legacy")
+    batch_hash = Column(String, nullable=False)  # idempotency key within workspace
+    audit_sequence = Column(Integer, nullable=False, default=0, server_default="0")
     n_ledger_records = Column(Integer, default=0)
     n_settlement_records = Column(Integer, default=0)
     summary = Column(JSON, nullable=True)  # populated after processing — see workflow/pipeline.py

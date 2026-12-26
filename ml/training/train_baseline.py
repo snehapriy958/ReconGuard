@@ -106,7 +106,7 @@ def main():
 
     # Selection rule stated before looking at test: prefer the variant with
     # higher validation F1; ties broken toward 'balanced' since false positives
-    # (see docs/model_baseline.md) are the costlier error class in this domain,
+    # (see BENCHMARKS.md) are the costlier error class in this domain,
     # and class_weight='balanced' is the variant designed to not under-predict
     # the minority class.
     chosen_label = "balanced" if results["balanced"]["f1"] >= results["unweighted"]["f1"] else "unweighted"

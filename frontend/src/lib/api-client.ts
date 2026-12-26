@@ -20,10 +20,11 @@ import type {
   DemoDatasetsResponse,
   ReconciliationStatementResponse,
   PortfolioAnalyticsResponse,
+  PageInfo, PageOptions, TransactionItem,
 } from "./api-types";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? (process.env.NODE_ENV === "production" ? "/api/backend" : "http://localhost:8000");
 
 export class ApiError extends Error {
   status: number;
@@ -43,9 +44,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     : { "Content-Type": "application/json" };
 
   let res: Response;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), init?.method === "POST" ? 120000 : 90000);
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
+      credentials: "include",
+      signal: controller.signal,
       headers: {
         ...defaultHeaders,
         ...(init?.headers as Record<string, string>),
@@ -56,12 +61,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     // HTTP error status so the UI can show "can't reach the backend"
     // rather than a generic error.
     throw new ApiError(
-      `Could not reach the ReconGuard API at ${API_BASE_URL}. Is the backend running?`,
+      controller.signal.aborted ? "The request timed out. Check your batches before retrying a submission." :
+        `Could not reach the ReconGuard API at ${API_BASE_URL}. Is the backend running?`,
       0
     );
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event("reconguard-session-expired"));
+    }
     let detailText = res.statusText;
     let detailPayload: unknown = undefined;
     try {
@@ -83,6 +94,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+function queryString(options?: object): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(options ?? {})) {
+    if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+  }
+  return params.size ? `?${params}` : "";
+}
+
+export function getSession(): Promise<{ authenticated: boolean; demo_enabled: boolean }> {
+  return request("/auth/session");
+}
+
+export function startDemo(): Promise<{ authenticated: boolean }> {
+  return request("/auth/demo", { method: "POST" });
+}
+
+export function loginWithToken(token: string): Promise<{ authenticated: boolean }> {
+  return request("/auth/login", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+}
+
+export function logout(): Promise<{ authenticated: boolean }> {
+  return request("/auth/logout", { method: "POST" });
+}
+
 // ---------------- batches ----------------
 
 export function listBatches(): Promise<{ batches: BatchListItem[] }> {
@@ -94,9 +129,28 @@ export function getBatch(batchId: string): Promise<BatchDetail> {
 }
 
 export function getBatchDecisions(
-  batchId: string
-): Promise<{ batch_id: string; decisions: Decision[] }> {
-  return request(`/batches/${batchId}/decisions`);
+  batchId: string, options?: PageOptions & { decision?: string; relationship?: string }
+): Promise<{ batch_id: string; decisions: Decision[]; page?: PageInfo }> {
+  return request(`/batches/${batchId}/decisions${queryString(options)}`);
+}
+
+export function getBatchTransactions(batchId: string, options?: PageOptions & { record_type?: string }):
+  Promise<{ transactions: TransactionItem[]; page: PageInfo }> {
+  return request(`/batches/${batchId}/transactions${queryString(options)}`);
+}
+
+export function getBatchAudit(batchId: string, options?: PageOptions & { event_type?: string }):
+  Promise<{ events: AuditEventItem[]; page: PageInfo }> {
+  return request(`/batches/${batchId}/audit${queryString(options)}`);
+}
+
+export interface BatchInsights {
+  confidence_buckets: { bucket: number; count: number }[];
+  thresholds: { low: number | null; high: number | null };
+  exception_categories: { category: string; count: number }[];
+}
+export function getBatchInsights(batchId: string): Promise<BatchInsights> {
+  return request(`/batches/${batchId}/insights`);
 }
 
 export function uploadBatch(
@@ -123,11 +177,12 @@ export function getDecision(decisionId: string): Promise<DecisionDetail> {
 
 export function listReviews(
   status?: string,
-  batchId?: string
-): Promise<{ reviews: ReviewListItem[] }> {
+  batchId?: string, options?: PageOptions
+): Promise<{ reviews: ReviewListItem[]; page?: PageInfo }> {
   const params = new URLSearchParams();
   if (status) params.set("status", status);
   if (batchId) params.set("batch_id", batchId);
+  if (options) for (const [key, value] of Object.entries(options)) if (value !== undefined) params.set(key, String(value));
   const qs = params.toString();
   return request(`/reviews${qs ? `?${qs}` : ""}`);
 }
@@ -138,23 +193,21 @@ export function getReview(reviewId: string): Promise<ReviewDetail> {
 
 export function approveReview(
   reviewId: string,
-  reviewerId: string,
   comment?: string
 ): Promise<{ review_id: string; status: string }> {
   return request(`/reviews/${reviewId}/approve`, {
     method: "POST",
-    body: JSON.stringify({ reviewer_id: reviewerId, comment }),
+    body: JSON.stringify({ comment }),
   });
 }
 
 export function rejectReview(
   reviewId: string,
-  reviewerId: string,
   comment?: string
 ): Promise<{ review_id: string; status: string }> {
   return request(`/reviews/${reviewId}/reject`, {
     method: "POST",
-    body: JSON.stringify({ reviewer_id: reviewerId, comment }),
+    body: JSON.stringify({ comment }),
   });
 }
 
@@ -162,11 +215,12 @@ export function rejectReview(
 
 export function listExceptions(
   category?: string,
-  batchId?: string
-): Promise<{ exceptions: ExceptionListItem[] }> {
+  batchId?: string, options?: PageOptions
+): Promise<{ exceptions: ExceptionListItem[]; page?: PageInfo }> {
   const params = new URLSearchParams();
   if (category) params.set("category", category);
   if (batchId) params.set("batch_id", batchId);
+  if (options) for (const [key, value] of Object.entries(options)) if (value !== undefined) params.set(key, String(value));
   const qs = params.toString();
   return request(`/exceptions${qs ? `?${qs}` : ""}`);
 }
@@ -178,9 +232,9 @@ export function getException(exceptionId: string): Promise<ExceptionDetail> {
 // ---------------- audit ----------------
 
 export function getDecisionAudit(
-  decisionId: string
-): Promise<{ decision_id: string; events: AuditEventItem[] }> {
-  return request(`/decisions/${decisionId}/audit`);
+  decisionId: string, offset = 0
+): Promise<{ decision_id: string; events: AuditEventItem[]; page?: PageInfo }> {
+  return request(`/decisions/${decisionId}/audit?limit=50&offset=${offset}`);
 }
 
 export function getAuditTrail(

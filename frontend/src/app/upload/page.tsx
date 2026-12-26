@@ -130,6 +130,10 @@ export default function UploadPage() {
   async function handleSubmit() {
     if (!ledgerInfo || !settlementInfo) return;
     if (!ledgerInfo.isValid || !settlementInfo.isValid) return;
+    if (ledgerInfo.size + settlementInfo.size > 4_400_000) {
+      setApiError({ message: "The combined CSV files must be under 4.4 MB for the hosted demo." });
+      return;
+    }
 
     setIsSubmitting(true);
     setApiError(null);
@@ -294,7 +298,7 @@ export default function UploadPage() {
                 {ledgerInfo ? ledgerInfo.name : "Select or drag ledger CSV"}
               </p>
               <p className="mt-1 text-[11px] text-slate-400">
-                Supports UTF-8 encoded .csv up to 10 MB
+                Supports UTF-8 encoded .csv up to 4 MB
               </p>
             </div>
 
@@ -407,7 +411,7 @@ export default function UploadPage() {
                 {settlementInfo ? settlementInfo.name : "Select or drag settlement CSV"}
               </p>
               <p className="mt-1 text-[11px] text-slate-400">
-                Supports UTF-8 encoded .csv up to 10 MB
+                Supports UTF-8 encoded .csv up to 4 MB
               </p>
             </div>
 
@@ -488,8 +492,9 @@ export default function UploadPage() {
         <p>
           ReconGuard processes batches synchronously end-to-end. Upon clicking Reconcile, the system
           executes pairwise and structural candidate blocking, extracts 22 ML features, runs calibrated LightGBM
-          inference, and generates an immutable audit timeline. Batches with hundreds of records typically complete
-          in 2 to 6 seconds.
+          inference, and generates an immutable audit timeline. Processing time depends on the number
+          of candidate relationships. Online runs support up to 250 ledger and 300 settlement records.
+          Hosted uploads support up to 4.4 MB across both CSV files.
         </p>
       </div>
 

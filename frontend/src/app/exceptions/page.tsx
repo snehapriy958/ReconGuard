@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { listExceptions } from "@/lib/api-client";
 import { useApi } from "@/lib/use-api";
@@ -10,21 +10,14 @@ import { RelationshipDisplay } from "@/components/dashboard/relationship-display
 import { RiskFlags } from "@/components/dashboard/risk-flags";
 import { formatProbability } from "@/lib/decision-display";
 import { humanizeRootCause, rootCauseTone } from "@/lib/root-cause-display";
+import { PageControls } from "@/components/dashboard/page-controls";
 
 export default function ExceptionQueuePage() {
-  const state = useApi(() => listExceptions(), []);
-  const [causeFilter, setCauseFilter] = useState<string | "ALL">("ALL");
-
-  const causes = useMemo(() => {
-    if (state.status !== "success") return [];
-    const set = new Set(state.data.exceptions.map((e) => e.primary_root_cause).filter(Boolean) as string[]);
-    return Array.from(set);
-  }, [state]);
-
-  const filtered =
-    state.status === "success"
-      ? state.data.exceptions.filter((e) => causeFilter === "ALL" || e.primary_root_cause === causeFilter)
-      : [];
+  const [offset, setOffset] = useState(0);
+  const [category, setCategory] = useState("");
+  const [search, setSearch] = useState("");
+  const state = useApi(() => listExceptions(category || undefined, undefined, { limit: 50, offset, search }), [category, offset, search]);
+  const filtered = state.status === "success" ? state.data.exceptions : [];
 
   return (
     <main className="mx-auto max-w-4xl p-8">
@@ -34,25 +27,17 @@ export default function ExceptionQueuePage() {
         evidence behind each explanation.
       </p>
 
-      {state.status === "success" && causes.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2">
-          <button
-            onClick={() => setCauseFilter("ALL")}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${causeFilter === "ALL" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
-          >
-            All
-          </button>
-          {causes.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCauseFilter(c)}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${causeFilter === c ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
-            >
-              {humanizeRootCause(c)}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <label className="text-sm">Category<select className="ml-2 rounded border bg-white p-2" value={category}
+          onChange={e => { setCategory(e.target.value); setOffset(0); }}><option value="">All</option>
+          {["NO_CANDIDATE_FOUND", "STRUCTURAL_AMBIGUITY", "HIGH_COMPETITION", "INSUFFICIENT_EVIDENCE", "LOW_MATCH_CONFIDENCE"].map(c => <option key={c} value={c}>{c.replaceAll("_", " ")}</option>)}
+        </select></label>
+        <form onSubmit={e => { e.preventDefault(); setSearch(String(new FormData(e.currentTarget).get("search") || "")); setOffset(0); }}>
+          <label className="text-sm">Search <input name="search" maxLength={100} className="rounded border bg-white p-2" /></label>
+          <button className="ml-2 rounded border px-3 py-2 text-sm">Search</button>
+        </form>
+      </div>
+      {state.status === "success" && <PageControls page={state.data.page} onOffset={setOffset} />}
 
       {state.status === "loading" && <LoadingState label="Loading exceptions…" />}
       {state.status === "error" && <ErrorState error={state.error} onRetry={state.refetch} />}

@@ -1,14 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within, fireEvent } from "@testing-library/react";
-import { vi } from "vitest";
 import { DecisionTable } from "../decision-table";
 import type { Decision } from "@/lib/api-types";
-
-// The router is required by the table (row click navigation) but not under
-// test here — mocked so tests focus on rendering/filtering behavior.
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
-}));
 
 function makeDecision(overrides: Partial<Decision>): Decision {
   return {
@@ -30,6 +23,12 @@ function makeDecision(overrides: Partial<Decision>): Decision {
 }
 
 describe("DecisionTable — real data rendering", () => {
+  it("links each decision to its evidence detail", () => {
+    render(<DecisionTable decisions={[makeDecision({})]} />);
+    expect(screen.getByRole("link", { name: "Inspect decision DEC-0001" }))
+      .toHaveAttribute("href", "/decisions/DEC-0001");
+  });
+
   it("renders the actual calibrated probability, not a placeholder", () => {
     render(<DecisionTable decisions={[makeDecision({ probability: { raw: 0.99, calibrated: 0.7068 } })]} />);
     expect(screen.getByText("71%")).toBeInTheDocument();

@@ -6,8 +6,7 @@ import { Download } from "lucide-react";
 import {
   getBatch,
   getAuditTrail,
-  getBatchDecisions,
-  listExceptions,
+  getBatchInsights,
 } from "@/lib/api-client";
 import { useApi } from "@/lib/use-api";
 import { LoadingState, ErrorState } from "@/components/dashboard/states";
@@ -16,8 +15,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { AuditTimeline } from "@/components/decision/audit-timeline";
 import { OutcomeDistributionChart } from "@/components/dashboard/charts/outcome-distribution-chart";
-import { ConfidenceDistributionChart } from "@/components/dashboard/charts/confidence-distribution-chart";
-import { RootCauseDistributionChart } from "@/components/dashboard/charts/root-cause-distribution-chart";
+import { BatchInsightsPanel } from "@/components/dashboard/batch-insights";
 import { FinancialSummarySection } from "@/components/dashboard/financial-summary-section";
 import { ExportDialog } from "@/components/dashboard/export-dialog";
 
@@ -43,16 +41,8 @@ export default function BatchDashboard({
     () => getAuditTrail("BATCH", batchId),
     [batchId]
   );
+  const insights = useApi(() => getBatchInsights(batchId), [batchId]);
 
-  const decisionsState = useApi(
-    () => getBatchDecisions(batchId),
-    [batchId]
-  );
-
-  const exceptionsState = useApi(
-    () => listExceptions(undefined, batchId),
-    [batchId]
-  );
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -93,7 +83,7 @@ export default function BatchDashboard({
                   </div>
 
                   <h1 className="font-mono text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-                    {state.data.batch_id}
+                    {state.data.read_only ? "Shared showcase" : state.data.batch_id}
                   </h1>
 
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -124,6 +114,11 @@ export default function BatchDashboard({
                   </div>
                 )}
               </div>
+              {state.data.read_only && <p className="mt-3 text-sm text-slate-600">Preloaded synthetic results · Shared read-only</p>}
+              <nav className="mt-4 flex flex-wrap gap-4 text-sm font-medium text-slate-700" aria-label="Batch views">
+                <Link className="underline" href={`/batches/${batchId}/transactions`}>Source transactions</Link>
+                <Link className="underline" href={`/batches/${batchId}/audit`}>Full audit timeline</Link>
+              </nav>
             </header>
 
             {state.data.status === "FAILED" && (
@@ -278,18 +273,9 @@ export default function BatchDashboard({
                     <OutcomeDistributionChart
                       summary={state.data.summary}
                     />
+                    {insights.status === "success" && <BatchInsightsPanel data={insights.data} />}
+                    {insights.status === "error" && <ErrorState error={insights.error} onRetry={insights.refetch} />}
 
-                    {decisionsState.status === "success" && (
-                      <ConfidenceDistributionChart
-                        decisions={decisionsState.data.decisions}
-                      />
-                    )}
-
-                    {exceptionsState.status === "success" && (
-                      <RootCauseDistributionChart
-                        exceptions={exceptionsState.data.exceptions}
-                      />
-                    )}
                   </div>
                 </section>
 

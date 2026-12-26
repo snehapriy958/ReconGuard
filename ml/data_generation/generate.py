@@ -6,7 +6,7 @@ independently corrupted source record sets (ledger + settlement) from it,
 simulating the real-world disagreement between Razorpay's internal ledger
 and a bank settlement file.
 
-Design rules this file exists to enforce (see docs/architecture.md §6):
+Design rules this file exists to enforce (see ARCHITECTURE.md §6):
   1. Ground truth is generated once and never mutated after corruption.
   2. The internal ground-truth transaction id is carried on every derived
      record for evaluation purposes ONLY — it is stripped before features
@@ -320,7 +320,7 @@ def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float =
     #          a batch line spanning train and test would leak split membership
     #          across the boundary we're trying to keep clean (see module docstring §3).
     #
-    #          BUG FOUND, DIAGNOSED, AND FIXED (see docs/architecture.md Phase 3
+    #          BUG FOUND, DIAGNOSED, AND FIXED (see ARCHITECTURE.md Phase 3
     #          notes for the full write-up — this is the project's documented
     #          "what broke" story):
     #

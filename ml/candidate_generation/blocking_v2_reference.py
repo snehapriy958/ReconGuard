@@ -27,14 +27,14 @@ from ml.features.normalize import normalize_vendor
 MAX_GROUP_SIZE = 3          # bounded per spec section 9; matches the generator's own max batch/split size
 DATE_WINDOW_DAYS = 4        # Phase 1's batch generator now clusters group members within
                             # MAX_BATCH_DATE_SPAN_DAYS=3 of each other (fixed after a real bug — see
-                            # docs/architecture.md Phase 3 notes). 4 days gives a 1-day margin over
+                            # ARCHITECTURE.md Phase 3 notes). 4 days gives a 1-day margin over
                             # that guarantee without the wide window this used to need to compensate
                             # for the old, unrealistic date spread.
 RELATIVE_TOLERANCE = 0.025  # matches the generator's known fee-deduction ceiling (0.5%-2.5%) exactly,
                             # rather than padding past it. Measured on this dataset: 0.03/₹10 and
                             # 0.025/₹7 both hit 100% structural recall, but 0.025/₹7 does it with ~16%
                             # fewer candidates (9,838 vs 11,762) — see
-                            # scripts/compare_blocking_v1_v2.py sweep results in docs/architecture.md.
+                            # scripts/compare_blocking_v1_v2.py sweep results in ARCHITECTURE.md.
                             # Tightening further (0.02/₹5 or below) starts losing many-to-one recall
                             # (12/14, 10/14), which is why this is the floor, not an arbitrary middle value.
 ABSOLUTE_TOLERANCE_FLOOR = 7.0

@@ -21,7 +21,7 @@ import csv
 import io
 import datetime
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.security_client import TestClient
 
 from backend.app.db import Base, engine, SessionLocal, get_db
 from backend.app.api.main import app

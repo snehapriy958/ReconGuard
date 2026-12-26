@@ -2,12 +2,16 @@
 
 import { Menu, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "./breadcrumbs";
+import { logout } from "@/lib/api-client";
+import { useState } from "react";
+import Link from "next/link";
 
 interface HeaderProps {
   onOpenMobileNav: () => void;
 }
 
 export function Header({ onOpenMobileNav }: HeaderProps) {
+  const [logoutError, setLogoutError] = useState(false);
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 sm:px-6 backdrop-blur-xs">
       {/* Mobile Menu Trigger & Mobile Brand */}
@@ -38,6 +42,12 @@ export function Header({ onOpenMobileNav }: HeaderProps) {
 
       {/* Right context tag */}
       <div className="flex items-center gap-2">
+        <Link href="/" className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white">Explore Demo</Link>
+        <button className="text-xs underline" onClick={async () => {
+          try { await logout(); window.location.reload(); }
+          catch { setLogoutError(true); }
+        }}>Sign out</button>
+        {logoutError && <span role="alert">Sign out failed</span>}
         <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
           Financial Operations

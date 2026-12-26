@@ -22,11 +22,14 @@ from backend.app.models.review import ReviewTask
 from backend.app.models.exception import ExceptionRecord
 
 
-def get_portfolio_analytics(db: Session) -> dict[str, Any]:
+def get_portfolio_analytics(db: Session, workspace_id: str | None = None) -> dict[str, Any]:
     """
     Compute deterministic cross-batch portfolio analytics from persisted batch records.
     """
-    batches = db.query(Batch).order_by(Batch.created_at.asc()).all()
+    batch_query = db.query(Batch)
+    if workspace_id is not None:
+        batch_query = batch_query.filter(Batch.workspace_id == workspace_id)
+    batches = batch_query.order_by(Batch.created_at.asc()).all()
 
     completed_batches = 0
     processing_batches = 0
@@ -111,13 +114,14 @@ def get_portfolio_analytics(db: Session) -> dict[str, Any]:
         exception_rate = 0.0
 
     # Backlog and exception counts from existing models
-    open_review_backlog = (
-        db.query(ReviewTask)
-        .filter(ReviewTask.status.in_(["OPEN", "IN_REVIEW"]))
-        .count()
-    )
-
-    exception_record_count = db.query(ExceptionRecord).count()
+    from backend.app.models.decision import ReconciliationDecision
+    reviews = db.query(ReviewTask).filter(ReviewTask.status.in_(["OPEN", "IN_REVIEW"]))
+    exceptions = db.query(ExceptionRecord)
+    if workspace_id is not None:
+        reviews = reviews.join(ReconciliationDecision).join(Batch).filter(Batch.workspace_id == workspace_id)
+        exceptions = exceptions.join(ReconciliationDecision).join(Batch).filter(Batch.workspace_id == workspace_id)
+    open_review_backlog = reviews.count()
+    exception_record_count = exceptions.count()
 
     return {
         "total_batches": {

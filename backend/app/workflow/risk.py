@@ -10,7 +10,7 @@ signal for a human deciding whether to trust automation more or less on a
 given case, not a hidden threshold override.
 
 Every threshold here is a stated project assumption, not a tuned model
-parameter — see docs/risk_policy.md for the reasoning behind each one.
+parameter — see SECURITY.md for the reasoning behind each one.
 """
 
 WEAK_REFERENCE_SIMILARITY_THRESHOLD = 0.3

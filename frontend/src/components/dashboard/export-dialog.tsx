@@ -7,7 +7,6 @@ import {
   FileSpreadsheet,
   FileCheck2,
   AlertTriangle,
-  CheckCircle2,
   Loader2,
   ShieldCheck,
 } from "lucide-react";

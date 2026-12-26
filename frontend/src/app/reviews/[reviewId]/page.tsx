@@ -122,11 +122,11 @@ export default function ReviewDetailPage({
                 assignedReviewer={reviewState.data.assigned_reviewer}
               />
 
-              <ReviewActions
+              {reviewState.data.read_only ? <p className="rounded-lg bg-slate-100 p-4 text-sm">Shared showcase · Read-only. Run the sample to practice a review in your own session.</p> : <ReviewActions
                 reviewId={reviewState.data.review_id}
                 status={reviewState.data.status}
                 onResolved={refreshAfterAction}
-              />
+              />}
             </>
           )}
         </div>

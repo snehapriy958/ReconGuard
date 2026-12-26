@@ -110,4 +110,5 @@ def main():
     fig.suptitle('Frozen A2 threshold sensitivity (descriptive test results)'); fig.tight_layout(); fig.savefig(assets/'baselines_threshold_sensitivity.png',dpi=160); plt.close(fig)
     print('Generated docs/BASELINES.md, README Phase B block, and charts from baselines.json')
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    raise SystemExit("Legacy documentation renderer retired. See BENCHMARKS.md and reports/benchmarks/baselines.json.")

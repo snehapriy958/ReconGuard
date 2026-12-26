@@ -12,6 +12,17 @@ server.log
 cache/
 .git/
 .github/
+.aws/
+.codex/
+.agents/
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+**/*.pem
+**/*.key
 __pycache__/
 **/__pycache__/
 *.py[cod]

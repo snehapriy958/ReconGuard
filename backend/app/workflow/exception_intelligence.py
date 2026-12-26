@@ -41,7 +41,7 @@ VENDOR_WEAK_THRESHOLD = 0.5
 
 # Precedence when multiple dimensions are simultaneously weak: amount first
 # because Phase 4's LightGBM feature importance ranked abs_amount_diff far
-# above every other feature (see docs/model_comparison.md); reference
+# above every other feature (see BENCHMARKS.md); reference
 # second because Phase 4's ablation showed removing reference features cost
 # the most accuracy of any feature group; vendor and date follow.
 DIMENSION_PRECEDENCE = ["amount", "reference", "vendor", "date"]

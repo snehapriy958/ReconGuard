@@ -46,6 +46,7 @@ export interface BatchListItem {
   n_settlement_records: number;
   created_at: string;
   summary: BatchSummary | null;
+  read_only?: boolean;
 }
 
 export interface BatchDetail {
@@ -55,7 +56,12 @@ export interface BatchDetail {
   created_at: string;
   completed_at: string | null;
   failure_reason: string | null;
+  read_only?: boolean;
 }
+
+export interface PageInfo { total: number; limit: number; offset: number }
+export interface PageOptions { limit?: number; offset?: number; search?: string }
+export interface TransactionItem { id: string; type: string; data: SourceRecordData }
 
 export type RelationshipType = "one_to_one" | "one_to_many" | "many_to_one";
 
@@ -108,6 +114,7 @@ export interface SourceRecordData {
 }
 
 export interface DecisionDetail extends Decision {
+  review?: { review_id: string; status: ReviewStatus } | null;
   evidence: EvidenceItem[];
   ledger_records: (SourceRecordData | null)[];
   settlement_records: (SourceRecordData | null)[];
@@ -125,6 +132,7 @@ export interface DecisionDetail extends Decision {
 export type ReviewStatus = "OPEN" | "IN_REVIEW" | "APPROVED" | "REJECTED";
 
 export interface ReviewListItem {
+  read_only?: boolean;
   review_id: string;
   decision_id: string;
   status: ReviewStatus;
@@ -141,6 +149,7 @@ export interface ReviewListItem {
 }
 
 export interface ReviewDetail extends ReviewListItem {
+  read_only?: boolean;
   evidence_snapshot: { feature: string; value: number; contribution: number }[] | null;
   assigned_reviewer: string | null;
   resolved_at: string | null;

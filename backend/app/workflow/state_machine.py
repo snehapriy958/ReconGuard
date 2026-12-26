@@ -33,7 +33,7 @@ TERMINAL_STATES = {s for s, targets in VALID_TRANSITIONS.items() if not targets}
 # decisions within it do). Kept as an explicit, separate machine rather
 # than overloading the decision-level vocabulary, which was the source of
 # a real bug caught while running the first end-to-end batch (see
-# docs/workflow.md "Important Failures").
+# ARCHITECTURE.md "Important Failures").
 BATCH_VALID_TRANSITIONS = {
     "CREATED": {"PROCESSING", "FAILED"},
     "PROCESSING": {"COMPLETED", "FAILED"},

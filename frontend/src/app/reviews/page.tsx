@@ -7,7 +7,6 @@ import { useApi } from "@/lib/use-api";
 import {
   LoadingState,
   ErrorState,
-  EmptyState,
 } from "@/components/dashboard/states";
 import { Badge } from "@/components/ui/badge";
 import { RelationshipDisplay } from "@/components/dashboard/relationship-display";
@@ -18,6 +17,7 @@ import {
   formatProbability,
 } from "@/lib/decision-display";
 import type { ReviewStatus } from "@/lib/api-types";
+import { PageControls } from "@/components/dashboard/page-controls";
 
 const STATUS_TABS: {
   key: ReviewStatus | "ALL";
@@ -31,10 +31,12 @@ const STATUS_TABS: {
 
 export default function ReviewQueuePage() {
   const [tab, setTab] = useState<ReviewStatus | "ALL">("OPEN");
+  const [offset, setOffset] = useState(0);
+  const [search, setSearch] = useState("");
 
   const state = useApi(
-    () => listReviews(tab === "ALL" ? undefined : tab),
-    [tab]
+    () => listReviews(tab === "ALL" ? undefined : tab, undefined, { limit: 50, offset, search }),
+    [tab, offset, search]
   );
 
   const sorted =
@@ -48,7 +50,7 @@ export default function ReviewQueuePage() {
 
   const openCount =
     tab === "OPEN" && state.status === "success"
-      ? sorted.length
+      ? state.data.page?.total ?? sorted.length
       : null;
 
   return (
@@ -108,7 +110,7 @@ export default function ReviewQueuePage() {
           {STATUS_TABS.map((t) => (
             <button
               key={t.key}
-              onClick={() => setTab(t.key)}
+              onClick={() => { setTab(t.key); setOffset(0); }}
               className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
                 tab === t.key
                   ? "bg-slate-950 text-white shadow-sm"
@@ -119,6 +121,11 @@ export default function ReviewQueuePage() {
             </button>
           ))}
         </div>
+        <form className="mb-4" onSubmit={e => { e.preventDefault(); setSearch(String(new FormData(e.currentTarget).get("search") || "")); setOffset(0); }}>
+          <label className="text-sm">Search record ID <input name="search" maxLength={100} className="rounded border bg-white p-2" /></label>
+          <button className="ml-2 rounded border px-3 py-2 text-sm">Search</button>
+        </form>
+        {state.status === "success" && <PageControls page={state.data.page} onOffset={setOffset} />}
 
         {/* Loading */}
         {state.status === "loading" && (

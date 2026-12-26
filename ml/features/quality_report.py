@@ -77,5 +77,5 @@ if __name__ == "__main__":
     with open(ROOT / "data/processed/features.metadata.json") as f:
         metadata = json.load(f)
     report = generate_report(feature_df, metadata)
-    write_report(report, ROOT / "reports")
-    print(f"Report written to reports/feature_quality_report.md ({len(report['features'])} features)")
+    write_report(report, ROOT / "reports/generated")
+    print(f"Report written to reports/generated/feature_quality_report.md ({len(report['features'])} features)")

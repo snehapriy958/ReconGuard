@@ -23,7 +23,6 @@ export function ReviewActions({
 }) {
   const [submitting, setSubmitting] = useState<"approve" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reviewerId, setReviewerId] = useState("");
 
   if (status !== "OPEN") {
     return (
@@ -37,17 +36,13 @@ export function ReviewActions({
   }
 
   async function act(action: "approve" | "reject") {
-    if (!reviewerId.trim()) {
-      setError("Enter a reviewer name before submitting.");
-      return;
-    }
     setSubmitting(action);
     setError(null);
     try {
       if (action === "approve") {
-        await approveReview(reviewId, reviewerId.trim());
+        await approveReview(reviewId);
       } else {
-        await rejectReview(reviewId, reviewerId.trim());
+        await rejectReview(reviewId);
       }
       onResolved();
     } catch (e) {
@@ -71,18 +66,7 @@ export function ReviewActions({
   return (
     <Card>
       <CardContent className="p-4">
-        <label htmlFor="reviewer-name-input" className="block text-xs font-medium text-slate-500">
-          Reviewer name
-        </label>
-        <input
-          id="reviewer-name-input"
-          type="text"
-          value={reviewerId}
-          onChange={(e) => setReviewerId(e.target.value)}
-          placeholder="e.g. priya"
-          disabled={submitting !== null}
-          className="mt-1 w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm disabled:bg-slate-50"
-        />
+        <p className="text-xs font-medium text-slate-500">Actions use your signed-in identity.</p>
 
         {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 

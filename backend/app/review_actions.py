@@ -25,7 +25,8 @@ class ReviewAlreadyResolvedError(Exception):
 
 
 def _resolve(db: Session, review_id: str, reviewer_id: str, action: str, comment: str | None) -> ReviewTask:
-    review = db.query(ReviewTask).filter(ReviewTask.id == review_id).first()
+    review = (db.query(ReviewTask).filter(ReviewTask.id == review_id)
+              .with_for_update().populate_existing().first())
     if review is None:
         raise ReviewNotFoundError(f"No review task {review_id!r}")
     if review.status in ("APPROVED", "REJECTED"):
@@ -38,12 +39,12 @@ def _resolve(db: Session, review_id: str, reviewer_id: str, action: str, comment
     previous_workflow_state = decision.workflow_state
 
     if action == "APPROVE_MATCH":
-        review.status = "APPROVED"
         decision.workflow_state = transition(decision.workflow_state, "APPROVED_BY_REVIEWER")
+        review.status = "APPROVED"
         event_type = "REVIEW_APPROVED"
     elif action == "REJECT_MATCH":
-        review.status = "REJECTED"
         decision.workflow_state = transition(decision.workflow_state, "REJECTED_BY_REVIEWER")
+        review.status = "REJECTED"
         event_type = "REVIEW_REJECTED"
     else:
         raise ValueError(f"Unknown review action: {action!r}")
@@ -56,14 +57,19 @@ def _resolve(db: Session, review_id: str, reviewer_id: str, action: str, comment
     # query into the audit trail (Phase 6.7's job, not this one's).
     review.assigned_reviewer = reviewer_id
 
-    record_event(
-        db, "REVIEW", review.id, event_type, actor_type="HUMAN", actor_id=reviewer_id,
-        previous_state=previous_workflow_state, new_state=decision.workflow_state,
-        payload={"action": action, "comment": comment,
-                 "model_decision_preserved": decision.decision,  # explicit proof the ML decision wasn't touched
-                 "model_calibrated_probability": decision.calibrated_probability},
-    )
-    db.commit()
+    try:
+        record_event(
+            db, "REVIEW", review.id, event_type, actor_type="HUMAN", actor_id=reviewer_id,
+            batch_id=decision.batch_id, previous_state=previous_workflow_state,
+            new_state=decision.workflow_state,
+            payload={"action": action, "comment": comment,
+                     "model_decision_preserved": decision.decision,
+                     "model_calibrated_probability": decision.calibrated_probability},
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     return review
 
 

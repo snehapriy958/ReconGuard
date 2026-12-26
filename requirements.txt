@@ -12,7 +12,8 @@ pytest==9.1.1
 python-multipart==0.0.32
 RapidFuzz==3.14.5
 scikit-learn==1.8.0
-sentence-transformers==6.0.0
+sentence-transformers==6.2.0
 SQLAlchemy==2.0.52
 torch==2.13.0
+transformers==5.25.1
 uvicorn==0.52.4

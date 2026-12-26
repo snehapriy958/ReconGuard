@@ -4,7 +4,7 @@ export type EventCategory = "SYSTEM" | "MODEL" | "WORKFLOW" | "HUMAN" | "EXCEPTI
 
 // Derived directly from the real event_type strings emitted in
 // backend/app/pipeline.py and backend/app/review_actions.py — not guessed.
-// See docs/frontend.md "Phase 6.7" for the full taxonomy this was built from.
+// See ARCHITECTURE.md "Phase 6.7" for the full taxonomy this was built from.
 const EVENT_CATEGORY: Record<string, EventCategory> = {
   BATCH_CREATED: "SYSTEM",
   PROCESSING_STARTED: "SYSTEM",

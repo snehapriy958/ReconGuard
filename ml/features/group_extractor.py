@@ -99,7 +99,8 @@ def extract_group_features(
     has_description: bool,
 ) -> pd.DataFrame:
     backend = get_shared_backend()
-    cache = EmbeddingCache(backend.backend_name)
+    import os
+    cache = EmbeddingCache(backend.backend_name, persistent=os.getenv("RECONGUARD_EPHEMERAL_EMBEDDINGS") != "1")
     normalized_vendor = lru_cache(maxsize=4096)(normalize_vendor)
     parsed_date = lru_cache(maxsize=65536)(parse_date)
     in_process_embeddings: dict[str, np.ndarray] = {}

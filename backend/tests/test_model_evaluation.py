@@ -15,7 +15,7 @@ os.environ["RECONLENS_TEST_SQLITE"] = "1"
 from unittest.mock import patch
 from pathlib import Path
 import pytest
-from fastapi.testclient import TestClient
+from backend.tests.security_client import TestClient
 
 from backend.app.api.main import app
 from backend.app.model_evaluation import get_model_evaluation_data

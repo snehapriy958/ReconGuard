@@ -7,7 +7,9 @@ coverage.xml
 coverage-ci.json
 node_modules/
 .env
+.env.*
 .env.local
+.aws/
 *.db
 frontend/.next/
 frontend/out/
@@ -17,3 +19,5 @@ cache/
 cache/embeddings/*.npz
 cache/embeddings/sentence-transformers__all-MiniLM-L6-v2.npz
 data/benchmarks/
+
+reports/generated/

@@ -1,27 +1,13 @@
-"""
-ReconLens — database engine setup.
-
-PRODUCTION TARGET IS POSTGRESQL. This sandbox has a real PostgreSQL 16
-instance running (installed and started for this project — see
-docs/architecture.md Phase 5 notes) and DATABASE_URL defaults to it.
-
-SQLite is used ONLY as an isolated-test fallback (e.g. if DATABASE_URL is
-unset and no Postgres is reachable), per spec section 21's explicit
-allowance — never silently substituted as the "real" persistence layer.
-All models use only cross-dialect-portable SQLAlchemy types (no
-Postgres-only column types) specifically so the test suite can run against
-SQLite without masking a dialect-specific bug that would only appear in
-production Postgres.
-"""
+"""PostgreSQL persistence with an explicit isolated SQLite test override."""
 import os
+from pathlib import Path
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.pool import StaticPool
 
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql+psycopg2://postgres:reconlens@localhost:5432/reconlens"
-)
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg2://localhost/reconguard")
 
 # Isolated-test override: tests explicitly request SQLite via this env var
 # rather than ever silently falling back to it in normal operation.
@@ -36,6 +22,8 @@ connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite")
 # every connection on one shared in-memory DB for the life of the engine,
 # which is what an isolated-test SQLite setup actually needs.
 engine_kwargs = {"connect_args": connect_args}
+if DATABASE_URL.startswith("postgresql"):
+    engine_kwargs.update(pool_size=3, max_overflow=0, pool_timeout=5, pool_pre_ping=True, pool_recycle=300)
 if DATABASE_URL == "sqlite:///:memory:":
     engine_kwargs["poolclass"] = StaticPool
 engine = create_engine(DATABASE_URL, **engine_kwargs)
@@ -51,11 +39,36 @@ def get_db():
         db.close()
 
 
+def validate_production_database_url(value: str) -> None:
+    url = make_url(value)
+    if url.get_backend_name() != "postgresql" or not url.host:
+        raise RuntimeError("Production requires a PostgreSQL database URL")
+    if url.host not in ("localhost", "127.0.0.1", "::1"):
+        if not url.username or not url.password or url.query.get("sslmode") not in ("require", "verify-ca", "verify-full"):
+            raise RuntimeError("Remote production PostgreSQL requires credentials and TLS")
+
+
 def init_db():
     """Create all tables. In production this should be superseded by Alembic
     migrations (scaffolded in backend/alembic/) — used directly here only to
     stand the schema up for this sandbox's demonstration and test runs."""
+    from backend.app.security import production
+    if production():
+        if not os.environ.get("DATABASE_URL") or not DATABASE_URL.startswith("postgresql"):
+            raise RuntimeError("Production requires a PostgreSQL DATABASE_URL")
+        validate_production_database_url(DATABASE_URL)
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+        from alembic.runtime.migration import MigrationContext
+        config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+        expected = ScriptDirectory.from_config(config).get_current_head()
+        with engine.connect() as connection:
+            current = MigrationContext.configure(connection).get_current_revision()
+        if current != expected:
+            raise RuntimeError("Database migrations must be applied before serving")
+        return
     from backend.app.models import (  # noqa: F401 — import registers tables on Base
         batch, source_record, decision, evidence, review, exception as exc_model, audit,
     )
+    from backend.app import demo_sessions  # noqa: F401
     Base.metadata.create_all(bind=engine)
