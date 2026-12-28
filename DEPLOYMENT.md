@@ -53,6 +53,53 @@ python -m backend.app.demo_sessions
 
 The seed is idempotent. If the hosting plan cannot run a one-off command, use the release image locally against the authorized database over TLS. No paid worker is required. Do not run the seed on each web startup.
 
+## Manual restricted staging handover
+
+1. Check out the approved candidate and record `git rev-parse HEAD`. Keep the existing public repository unchanged. If hosting integrations need GitHub, create a separate private repository and transfer only the approved branch. Restrict provider access to that repository. Keep automatic deployments off while configuring protection.
+2. Record explicit acceptance of the open LightGBM and Debian findings for synthetic staging only. Review [SECURITY.md](SECURITY.md). Public launch remains blocked. Confirm free-plan eligibility and quotas. Stop if payment is required or protection is unavailable.
+3. Create a dedicated Neon Free project and database role with migration privileges in that database. Store the connection string in a secret manager. Use `postgresql+psycopg2://`, URL-encode credentials and require `sslmode=verify-full` with a trusted CA. The Linux system CA bundle is `/etc/ssl/certs/ca-certificates.crt`, which can be supplied as `sslrootcert` if needed. Confirm the hostname matches the Neon endpoint. Never commit or log the URL.
+4. Create the Vercel Hobby project from the private branch with root `frontend`, Next.js, Node.js 22, install `npm ci` and build `npm run build`. Configure **Deployment Protection → All Deployments → Vercel Authentication** before exposing a deployment. Disable bypass links and automation bypass. Restrict tester access and verify generated and production URLs while signed out. Stop if protection cannot be enabled before exposure.
+5. Create a Render Free Docker web service from the approved branch with root `.`, Dockerfile `./Dockerfile`, and health path `/health`. The API is publicly reachable, so configure the staging gate before the first deploy. Set the variables below in the respective provider secret settings. Generate two independent random secrets of at least 32 bytes. Set the exact protected frontend HTTPS origin on Render, with no trailing slash. Do not use wildcard origins or `NEXT_PUBLIC_API_BASE_URL`. Configure the frontend with the HTTPS Render URL before deploying it.
+6. Deploy the selected commit to Render and then Vercel. Check both deployment details for the exact commit. The backend container runs Alembic to head before starting one worker. Check startup logs for migration success and readiness without printing credentials.
+7. From a trusted operator environment, build the same candidate image and supply production settings in a protected environment file outside the repository. The file must contain the database URL and the Render settings below. Replace the file path with the protected local path. The second seed must return the same batch ID. Never seed on every web startup.
+
+```sh
+docker build -t reconguard-api .
+docker run --rm --env-file /secure/path/reconguard.env reconguard-api alembic -c backend/alembic.ini upgrade head
+docker run --rm --env-file /secure/path/reconguard.env reconguard-api alembic -c backend/alembic.ini current
+docker run --rm --env-file /secure/path/reconguard.env reconguard-api alembic -c backend/alembic.ini check
+docker run --rm --env-file /secure/path/reconguard.env reconguard-api python -m backend.app.seed_showcase
+docker run --rm --env-file /secure/path/reconguard.env reconguard-api python -m backend.app.seed_showcase
+docker run --rm --env-file /secure/path/reconguard.env reconguard-api python -m backend.app.demo_sessions
+```
+
+8. Issue short-lived credentials in a trusted environment with the same `RECONGUARD_AUTH_SECRET` as Render. Run `python -m backend.app.issue_token --workspace tester-a --subject tester-a --role reviewer --ttl 3600` and issue a separate viewer token for `showcase-v1`. Repeat with a distinct workspace for isolation testing. Deliver tokens securely to approved testers only. Use **Access token sign in** in the frontend. Do not put tokens in URLs, logs or Git.
+9. Verify signed-out access is blocked for all Vercel URLs and an unapproved account is denied. On Render, `GET /health` must return 200 and direct `GET /ready` and `GET /batches` without the gate key must return 403. Through the protected frontend, confirm sign-in sets a Secure, HttpOnly, SameSite=Lax cookie, anonymous demo creation is disabled, and the shared showcase is read-only. Verify tester A cannot read or change tester B's batches. Run a bounded synthetic reconciliation and inspect decisions, evidence and audit events. Check retry after a timeout by inspecting the existing batch first. Confirm database TLS validation, resource usage, cold and warm latency, storage headroom and expired-session cleanup. Record results and failures before sharing access.
+10. Keep staging restricted and public launch disabled. Monitor free-tier usage and 429/503 responses. A sleeping Render service can exceed the 120-second proxy timeout. If a check fails, keep access restricted and investigate before retrying. Rotate exposed secrets and reissue affected tokens.
+
+### Variable placement
+
+| Setting | Render | Vercel |
+|---|---|---|
+| `DATABASE_URL` | Secret TLS connection string | Unset |
+| `RECONGUARD_AUTH_SECRET` | Secret, at least 32 bytes | Unset |
+| `RECONGUARD_STAGING_GATE_SECRET` | Secret, at least 32 bytes | Same server-only secret |
+| `RECONGUARD_STAGING_LOCK` | `1` | `1` |
+| `RECONGUARD_ENV` | `production` | Unset |
+| `RECONGUARD_DEMO_ENABLED` | `0` | Unset |
+| `RECONGUARD_EMBEDDING_BACKEND` | `fallback_ngram_hash` | Unset |
+| `RECONGUARD_CORS_ORIGINS` | Exact protected frontend HTTPS origin | Unset |
+| `RECONGUARD_API_INTERNAL_URL` | Unset | HTTPS Render service URL |
+| `PORT` | Provider supplied | Unset |
+
+The gate key is injected by the server-side proxy. Keep both secrets out of `NEXT_PUBLIC_` variables. Local checks cannot establish hosted TLS, access protection, capacity or latency.
+
+### Local handover verification
+
+The production frontend build and Linux Docker build were verified for source commit `e297335ca8aeb6fc8f6d75fb63dc5634aee514c5`. The Docker build reused cached layers. A disposable PostgreSQL 17 container and the API container ran without published ports. Alembic reached `e63a1b4c2103`, and `alembic check` found no new upgrade operations. Two consecutive showcase seeds returned the same batch ID. The API returned 200 for liveness, 403 for ungated readiness, 200 for gated readiness and 401 for a gated request without an application identity. The containers were stopped after testing.
+
+These checks used local PostgreSQL without TLS. Verify TLS, provider access protection, cold starts and resource limits on the actual hosts. The subsequent handover documentation commit does not change the application or image inputs.
+
 ## Monitoring and recovery
 
 `/health` checks liveness and `/ready` checks database connectivity and the loaded artifact. In locked staging, `/ready` requires the gate key. Monitor 503/429 responses, database size and provider usage. Demo cleanup runs on demo session creation and logout. An operator can run the cleanup command above during idle periods.
