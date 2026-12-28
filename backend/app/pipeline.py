@@ -535,6 +535,7 @@ def _process_batch(db: Session, ledger_records: list[dict], settlement_records: 
     batch.completed_at = _dt.datetime.now(_dt.timezone.utc)
     emit_event("BATCH", active_batch_id, "BATCH_COMPLETED", actor_type="SYSTEM",
                previous_state="PROCESSING", new_state="COMPLETED", payload=batch.summary)
+    persistence_started = time.perf_counter()
     try:
         with db.begin_nested():
             db_write("orm_flush_seconds", db.flush)
@@ -545,7 +546,9 @@ def _process_batch(db: Session, ledger_records: list[dict], settlement_records: 
             bulk_insert_rows(db, ExceptionRecord, exception_rows, stage_timings=stage_timings)
             insert_batch_events(db, active_batch_id, audit_rows, stage_timings=stage_timings)
     except Exception as e:
+        add_time("persistence_savepoint_seconds", persistence_started)
         return persist_failed_batch(e, "bulk_persistence")
+    add_time("persistence_savepoint_seconds", persistence_started)
     db_write("orm_commit_seconds", db.commit)
     add_time("batch_finalization_seconds", started)
 

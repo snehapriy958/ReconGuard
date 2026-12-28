@@ -35,6 +35,33 @@ jobs:
           RECONGUARD_TEST_POSTGRES_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
           HF_HUB_OFFLINE: "1"
           TRANSFORMERS_OFFLINE: "1"
+      - name: Persistence ceilings and PostgreSQL recovery
+        run: pytest -q -rP backend/tests/test_persistence_observability.py
+        env:
+          RECONLENS_TEST_SQLITE: "1"
+          RECONGUARD_TEST_POSTGRES_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
+          HF_HUB_OFFLINE: "1"
+      - name: Restore comparable persistence history
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/rg-trend-history
+          key: rg-trend-${{ runner.os }}-${{ runner.arch }}-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            rg-trend-${{ runner.os }}-${{ runner.arch }}-${{ github.ref_name }}-
+      - name: Bounded persistence trend
+        run: python benchmarks/persistence_regression.py --repeats 20 --history "$RUNNER_TEMP/rg-trend-history" --output "$RUNNER_TEMP/persistence-trend.json"
+        env:
+          RECONGUARD_BENCH_DATABASE_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          HF_HUB_OFFLINE: "1"
+      - name: Save comparable persistence history
+        if: success() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/rg-trend-history
+          key: rg-trend-${{ runner.os }}-${{ runner.arch }}-${{ github.ref_name }}-${{ github.run_id }}
       - run: alembic -c backend/alembic.ini upgrade head && alembic -c backend/alembic.ini check
         env:
           DATABASE_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard

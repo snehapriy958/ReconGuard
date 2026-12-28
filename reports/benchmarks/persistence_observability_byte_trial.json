@@ -1,0 +1,2581 @@
+{
+  "mode": "byte_trial",
+  "trial_byte_target": 16384,
+  "warmups": 1,
+  "embedding_cache": "ephemeral",
+  "driver": "postgresql+psycopg2",
+  "runtime": {
+    "postgres_version": [
+      17,
+      12
+    ],
+    "driver_version": "2.9.12 (dt dec pq3 ext lo64)",
+    "model_sha256": "eef23d0be4061efc80b79ae7fea8314dec501943a42d91a53698f055fbdd850b"
+  },
+  "workload": {
+    "ledger": 24,
+    "settlement": 24,
+    "seed": "fixed-v2"
+  },
+  "trend": {
+    "n": 25,
+    "p50_seconds": 0.1257393840005534,
+    "p95_seconds": 0.18829898499916453,
+    "status": "within_band",
+    "first_half_p50": 0.11917976249969797,
+    "last_half_p50": 0.141689417499947,
+    "ratio": 1.1888714537445575
+  },
+  "runs": [
+    {
+      "seconds": 0.1210290580002038,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0002360420003242325,
+        "idempotency_query_seconds": 0.0021239090001472505,
+        "audit_event_api_seconds": 0.0014619679996030754,
+        "batch_status_transition_seconds": 1.0329999895475339e-05,
+        "batch_setup_seconds": 0.00154351399942243,
+        "source_record_persistence_seconds": 1.952799993887311e-05,
+        "dataframe_preparation_seconds": 0.0025871280004139408,
+        "blocking_v1": 0.046117420999507885,
+        "blocking_v2": 0.0028514559999166522,
+        "candidate_group_assembly_seconds": 1.5530999917245936e-05,
+        "feature_extraction": 0.020837880000726727,
+        "model_scoring": 0.001707043999886082,
+        "evidence_shap": 0.008396497999456187,
+        "shap_computation_seconds": 0.007692047999626084,
+        "risk_flags_seconds": 0.0014414720026252326,
+        "decision_orm_construction_seconds": 0.0011787499979618588,
+        "evidence_row_construction_seconds": 0.0004450939977687085,
+        "evidence_row_preparation_seconds": 0.0007044499998301035,
+        "exception_record_construction_seconds": 0.0006531500002893154,
+        "financial_aggregation_seconds": 4.928799990011612e-05,
+        "candidate_processing_loop_seconds": 0.008341710999957286,
+        "db_writes": 0.004037029999381048,
+        "orm_flush_seconds": 2.064000000245869e-06,
+        "bulk_insert_source_records_seconds": 0.0025185889999193023,
+        "bulk_insert_decisions_seconds": 0.003370778999851609,
+        "bulk_insert_evidence_records_seconds": 0.0068984250001449254,
+        "bulk_insert_review_tasks_seconds": 2.6759998945635743e-06,
+        "bulk_insert_exception_records_seconds": 0.0010655550004230463,
+        "bulk_insert_audit_events_seconds": 0.004768675000377698,
+        "persistence_savepoint_seconds": 0.021479926999745658,
+        "orm_commit_seconds": 0.004034965999380802,
+        "batch_finalization_seconds": 0.02565186099946004
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11552316399956908,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00017802900038077496,
+        "idempotency_query_seconds": 0.0015292070002033142,
+        "audit_event_api_seconds": 0.0014242110009945463,
+        "batch_status_transition_seconds": 8.375999641430099e-06,
+        "batch_setup_seconds": 0.001128651000726677,
+        "source_record_persistence_seconds": 2.0820999452553224e-05,
+        "dataframe_preparation_seconds": 0.002537891999963904,
+        "blocking_v1": 0.037516702999710105,
+        "blocking_v2": 0.003980968999712786,
+        "candidate_group_assembly_seconds": 2.109100023517385e-05,
+        "feature_extraction": 0.020314573999712593,
+        "model_scoring": 0.0018107369996869238,
+        "evidence_shap": 0.008869650000633555,
+        "shap_computation_seconds": 0.008170554000571428,
+        "risk_flags_seconds": 0.0014522659985232167,
+        "decision_orm_construction_seconds": 0.001213587999700394,
+        "evidence_row_construction_seconds": 0.00044414299918571487,
+        "evidence_row_preparation_seconds": 0.0006990960000621271,
+        "exception_record_construction_seconds": 0.0006728399994244683,
+        "financial_aggregation_seconds": 5.3985001613909844e-05,
+        "candidate_processing_loop_seconds": 0.00835663999987446,
+        "db_writes": 0.0058702889991764096,
+        "orm_flush_seconds": 2.8459999157348648e-06,
+        "bulk_insert_source_records_seconds": 0.002862518999791064,
+        "bulk_insert_decisions_seconds": 0.0031107139993764577,
+        "bulk_insert_evidence_records_seconds": 0.005865539999831526,
+        "bulk_insert_review_tasks_seconds": 1.933999556058552e-06,
+        "bulk_insert_exception_records_seconds": 0.0013726369998039445,
+        "bulk_insert_audit_events_seconds": 0.0060249629996178555,
+        "persistence_savepoint_seconds": 0.02251592900029209,
+        "orm_commit_seconds": 0.005867442999260675,
+        "batch_finalization_seconds": 0.028513096000096994
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11330083899974852,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0004824150000786176,
+        "idempotency_query_seconds": 0.0014997270000094431,
+        "audit_event_api_seconds": 0.001595044002897339,
+        "batch_status_transition_seconds": 8.406999768340029e-06,
+        "batch_setup_seconds": 0.0011209659996893606,
+        "source_record_persistence_seconds": 1.89969996426953e-05,
+        "dataframe_preparation_seconds": 0.0023183409994089743,
+        "blocking_v1": 0.0419772909999665,
+        "blocking_v2": 0.002565535999565327,
+        "candidate_group_assembly_seconds": 1.5610999980708584e-05,
+        "feature_extraction": 0.017493178000222542,
+        "model_scoring": 0.0013600649999716552,
+        "evidence_shap": 0.00844007299747318,
+        "shap_computation_seconds": 0.00768877100017562,
+        "risk_flags_seconds": 0.0013692809970962116,
+        "decision_orm_construction_seconds": 0.0012535549994936446,
+        "evidence_row_construction_seconds": 0.0004779550035891589,
+        "evidence_row_preparation_seconds": 0.0007513019972975599,
+        "exception_record_construction_seconds": 0.0007169760010583559,
+        "financial_aggregation_seconds": 5.3614997341355775e-05,
+        "candidate_processing_loop_seconds": 0.00866399300048215,
+        "db_writes": 0.0037186149993431172,
+        "orm_flush_seconds": 1.8729997464106418e-06,
+        "bulk_insert_source_records_seconds": 0.002896924000197032,
+        "bulk_insert_decisions_seconds": 0.003394385000319744,
+        "bulk_insert_evidence_records_seconds": 0.00590932100021746,
+        "bulk_insert_review_tasks_seconds": 2.3349994080490433e-06,
+        "bulk_insert_exception_records_seconds": 0.0011275190008745994,
+        "bulk_insert_audit_events_seconds": 0.006268909999562311,
+        "persistence_savepoint_seconds": 0.022490336999908322,
+        "orm_commit_seconds": 0.0037167419995967066,
+        "batch_finalization_seconds": 0.026349336999373918
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.1169071439999243,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00017913099964061985,
+        "idempotency_query_seconds": 0.0012461209998946288,
+        "audit_event_api_seconds": 0.0018209439995189314,
+        "batch_status_transition_seconds": 1.0400000064691994e-05,
+        "batch_setup_seconds": 0.001381635000143433,
+        "source_record_persistence_seconds": 2.547000076447148e-05,
+        "dataframe_preparation_seconds": 0.0025409280005987966,
+        "blocking_v1": 0.039081048000298324,
+        "blocking_v2": 0.0034162620004281052,
+        "candidate_group_assembly_seconds": 1.7254000340471976e-05,
+        "feature_extraction": 0.022903516000042146,
+        "model_scoring": 0.0015819489999557845,
+        "evidence_shap": 0.009564687998135923,
+        "shap_computation_seconds": 0.008559236999644781,
+        "risk_flags_seconds": 0.0015037949997349642,
+        "decision_orm_construction_seconds": 0.001324045003457286,
+        "evidence_row_construction_seconds": 0.0005575810009759152,
+        "evidence_row_preparation_seconds": 0.001005450998491142,
+        "exception_record_construction_seconds": 0.0007275850011865259,
+        "financial_aggregation_seconds": 6.428399956348585e-05,
+        "candidate_processing_loop_seconds": 0.009883722999802558,
+        "db_writes": 0.004236409000441199,
+        "orm_flush_seconds": 2.9559996619354934e-06,
+        "bulk_insert_source_records_seconds": 0.002612912999211403,
+        "bulk_insert_decisions_seconds": 0.0025764020001588506,
+        "bulk_insert_evidence_records_seconds": 0.0058697380000012345,
+        "bulk_insert_review_tasks_seconds": 2.0039997252752073e-06,
+        "bulk_insert_exception_records_seconds": 0.0010485740003787214,
+        "bulk_insert_audit_events_seconds": 0.004873000999396027,
+        "persistence_savepoint_seconds": 0.020163117999800306,
+        "orm_commit_seconds": 0.004233453000779264,
+        "batch_finalization_seconds": 0.02463371600060782
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.1316447649996917,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0002225360003649257,
+        "idempotency_query_seconds": 0.0020592300006683217,
+        "audit_event_api_seconds": 0.0015184969997790176,
+        "batch_status_transition_seconds": 1.0421000297355931e-05,
+        "batch_setup_seconds": 0.001331452000158606,
+        "source_record_persistence_seconds": 2.1892999939154834e-05,
+        "dataframe_preparation_seconds": 0.0024861719994078157,
+        "blocking_v1": 0.040340844999263936,
+        "blocking_v2": 0.003068379999604076,
+        "candidate_group_assembly_seconds": 2.20239999180194e-05,
+        "feature_extraction": 0.028316939000433194,
+        "model_scoring": 0.0017650370000410476,
+        "evidence_shap": 0.008852069996464706,
+        "shap_computation_seconds": 0.008060349999141181,
+        "risk_flags_seconds": 0.001395795999087568,
+        "decision_orm_construction_seconds": 0.0012093070008631912,
+        "evidence_row_construction_seconds": 0.00047682600052212365,
+        "evidence_row_preparation_seconds": 0.0007917199973235256,
+        "exception_record_construction_seconds": 0.0007466020015272079,
+        "financial_aggregation_seconds": 5.299199892760953e-05,
+        "candidate_processing_loop_seconds": 0.008691015999829688,
+        "db_writes": 0.004301818999920215,
+        "orm_flush_seconds": 3.366999408171978e-06,
+        "bulk_insert_source_records_seconds": 0.002893138000217732,
+        "bulk_insert_decisions_seconds": 0.004591273000187357,
+        "bulk_insert_evidence_records_seconds": 0.007589969000036945,
+        "bulk_insert_review_tasks_seconds": 3.53599989466602e-06,
+        "bulk_insert_exception_records_seconds": 0.0013749140007348615,
+        "bulk_insert_audit_events_seconds": 0.009005269999761367,
+        "persistence_savepoint_seconds": 0.028850766999312327,
+        "orm_commit_seconds": 0.004298452000512043,
+        "batch_finalization_seconds": 0.03333514299993112
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.12907195200023125,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00022174400055519072,
+        "idempotency_query_seconds": 0.0017501779993835953,
+        "audit_event_api_seconds": 0.001834678996601724,
+        "batch_status_transition_seconds": 1.2344000424491242e-05,
+        "batch_setup_seconds": 0.0017317110005024006,
+        "source_record_persistence_seconds": 2.754400065896334e-05,
+        "dataframe_preparation_seconds": 0.003593699999328237,
+        "blocking_v1": 0.04535707299964997,
+        "blocking_v2": 0.0031571150002491777,
+        "candidate_group_assembly_seconds": 1.6963000234682113e-05,
+        "feature_extraction": 0.021969948000332806,
+        "model_scoring": 0.0016391110002587084,
+        "evidence_shap": 0.009353478996672493,
+        "shap_computation_seconds": 0.008323444999405183,
+        "risk_flags_seconds": 0.0017746799985616235,
+        "decision_orm_construction_seconds": 0.0016034729987950413,
+        "evidence_row_construction_seconds": 0.0006151949992272421,
+        "evidence_row_preparation_seconds": 0.00103003399726731,
+        "exception_record_construction_seconds": 0.0008378620004805271,
+        "financial_aggregation_seconds": 7.275299776665634e-05,
+        "candidate_processing_loop_seconds": 0.011090926999713702,
+        "db_writes": 0.005352703999960795,
+        "orm_flush_seconds": 2.153999957954511e-06,
+        "bulk_insert_source_records_seconds": 0.0028429880003386643,
+        "bulk_insert_decisions_seconds": 0.003183445999638934,
+        "bulk_insert_evidence_records_seconds": 0.005803298000500945,
+        "bulk_insert_review_tasks_seconds": 4.0380000427830964e-06,
+        "bulk_insert_exception_records_seconds": 0.00152825299937831,
+        "bulk_insert_audit_events_seconds": 0.006195977000061248,
+        "persistence_savepoint_seconds": 0.022789214000113134,
+        "orm_commit_seconds": 0.0053505500000028405,
+        "batch_finalization_seconds": 0.028375896999932593
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.13968661699982476,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0002877329998227651,
+        "idempotency_query_seconds": 0.0014679559999422054,
+        "audit_event_api_seconds": 0.001493026002208353,
+        "batch_status_transition_seconds": 8.256000000983477e-06,
+        "batch_setup_seconds": 0.0009902299998429953,
+        "source_record_persistence_seconds": 1.958800021384377e-05,
+        "dataframe_preparation_seconds": 0.003194357000211312,
+        "blocking_v1": 0.05916403799983527,
+        "blocking_v2": 0.0030128520002108417,
+        "candidate_group_assembly_seconds": 1.6631999642413575e-05,
+        "feature_extraction": 0.022045757999876514,
+        "model_scoring": 0.0015268910001395852,
+        "evidence_shap": 0.009786761999748705,
+        "shap_computation_seconds": 0.008920803999899363,
+        "risk_flags_seconds": 0.001568773001054069,
+        "decision_orm_construction_seconds": 0.0013331300024219672,
+        "evidence_row_construction_seconds": 0.0005636259975290159,
+        "evidence_row_preparation_seconds": 0.0008659579998493427,
+        "exception_record_construction_seconds": 0.0006823059993621428,
+        "financial_aggregation_seconds": 5.855200197402155e-05,
+        "candidate_processing_loop_seconds": 0.009526441000161867,
+        "db_writes": 0.00531203600075969,
+        "orm_flush_seconds": 2.0740008039865643e-06,
+        "bulk_insert_source_records_seconds": 0.0032494059996679425,
+        "bulk_insert_decisions_seconds": 0.003352116999849386,
+        "bulk_insert_evidence_records_seconds": 0.006004440999276994,
+        "bulk_insert_review_tasks_seconds": 2.1039995772298425e-06,
+        "bulk_insert_exception_records_seconds": 0.0010076640000988846,
+        "bulk_insert_audit_events_seconds": 0.005572577999373607,
+        "persistence_savepoint_seconds": 0.021991972000250826,
+        "orm_commit_seconds": 0.0053099619999557035,
+        "batch_finalization_seconds": 0.027474952999909874
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.1257393840005534,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0002813399996739463,
+        "idempotency_query_seconds": 0.0012926520003020414,
+        "audit_event_api_seconds": 0.0018781590015350957,
+        "batch_status_transition_seconds": 7.974999789439607e-06,
+        "batch_setup_seconds": 0.0010830210003405227,
+        "source_record_persistence_seconds": 1.6532000699953642e-05,
+        "dataframe_preparation_seconds": 0.002949278000414779,
+        "blocking_v1": 0.034651130000384,
+        "blocking_v2": 0.002999776000251586,
+        "candidate_group_assembly_seconds": 1.645300017116824e-05,
+        "feature_extraction": 0.025207890999809024,
+        "model_scoring": 0.001986991999729071,
+        "evidence_shap": 0.009402412001691118,
+        "shap_computation_seconds": 0.008276253999611072,
+        "risk_flags_seconds": 0.0018272310007887427,
+        "decision_orm_construction_seconds": 0.0017287269974985975,
+        "evidence_row_construction_seconds": 0.0007281079997483175,
+        "evidence_row_preparation_seconds": 0.0011261580020800466,
+        "exception_record_construction_seconds": 0.0007906280006864108,
+        "financial_aggregation_seconds": 8.030799835978542e-05,
+        "candidate_processing_loop_seconds": 0.011737442000594456,
+        "db_writes": 0.010281240000949765,
+        "orm_flush_seconds": 2.5950002964236774e-06,
+        "bulk_insert_source_records_seconds": 0.0027808380000351463,
+        "bulk_insert_decisions_seconds": 0.0028876970000055735,
+        "bulk_insert_evidence_records_seconds": 0.0056858790003389,
+        "bulk_insert_review_tasks_seconds": 2.544999915699009e-06,
+        "bulk_insert_exception_records_seconds": 0.001754527000230155,
+        "bulk_insert_audit_events_seconds": 0.005921941000451625,
+        "persistence_savepoint_seconds": 0.022898517000612628,
+        "orm_commit_seconds": 0.010278645000653341,
+        "batch_finalization_seconds": 0.03335387799961609
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11723792100019637,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00018256800012750318,
+        "idempotency_query_seconds": 0.0013321380001798389,
+        "audit_event_api_seconds": 0.0014354779959830921,
+        "batch_status_transition_seconds": 8.2970000221394e-06,
+        "batch_setup_seconds": 0.0010781619994304492,
+        "source_record_persistence_seconds": 1.865699960035272e-05,
+        "dataframe_preparation_seconds": 0.0023185420004665502,
+        "blocking_v1": 0.039558682000460976,
+        "blocking_v2": 0.0028417370003808173,
+        "candidate_group_assembly_seconds": 1.6171000424947124e-05,
+        "feature_extraction": 0.022230468000088877,
+        "model_scoring": 0.0015053090000947122,
+        "evidence_shap": 0.009957884001778439,
+        "shap_computation_seconds": 0.009082833000320534,
+        "risk_flags_seconds": 0.001490031999310304,
+        "decision_orm_construction_seconds": 0.0012607110002136324,
+        "evidence_row_construction_seconds": 0.0005221849996814854,
+        "evidence_row_preparation_seconds": 0.0008750510014579049,
+        "exception_record_construction_seconds": 0.0006713540014970931,
+        "financial_aggregation_seconds": 5.529100508283591e-05,
+        "candidate_processing_loop_seconds": 0.009116879999965022,
+        "db_writes": 0.003630352000982384,
+        "orm_flush_seconds": 1.9840008462779224e-06,
+        "bulk_insert_source_records_seconds": 0.0030952130000514444,
+        "bulk_insert_decisions_seconds": 0.0030982100006440305,
+        "bulk_insert_evidence_records_seconds": 0.006532796000101371,
+        "bulk_insert_review_tasks_seconds": 3.0860001061228104e-06,
+        "bulk_insert_exception_records_seconds": 0.0011644510004771291,
+        "bulk_insert_audit_events_seconds": 0.005568306999521155,
+        "persistence_savepoint_seconds": 0.022430981999605137,
+        "orm_commit_seconds": 0.0036283680001361063,
+        "batch_finalization_seconds": 0.026214313999844308
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11897658299949398,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00021619299968733685,
+        "idempotency_query_seconds": 0.0017678869999144808,
+        "audit_event_api_seconds": 0.0015580850003971136,
+        "batch_status_transition_seconds": 8.727000022190623e-06,
+        "batch_setup_seconds": 0.0013013789994147373,
+        "source_record_persistence_seconds": 2.4538999241485726e-05,
+        "dataframe_preparation_seconds": 0.002427606000310334,
+        "blocking_v1": 0.039897316999486065,
+        "blocking_v2": 0.002986860999953933,
+        "candidate_group_assembly_seconds": 2.040999970631674e-05,
+        "feature_extraction": 0.022878618000504503,
+        "model_scoring": 0.0017557590008436819,
+        "evidence_shap": 0.00894469199647574,
+        "shap_computation_seconds": 0.008109174999844981,
+        "risk_flags_seconds": 0.001483218001339992,
+        "decision_orm_construction_seconds": 0.001202924999233801,
+        "evidence_row_construction_seconds": 0.0005524490006791893,
+        "evidence_row_preparation_seconds": 0.0008355169966307585,
+        "exception_record_construction_seconds": 0.0006673879979643971,
+        "financial_aggregation_seconds": 6.244300129765179e-05,
+        "candidate_processing_loop_seconds": 0.00907038800050941,
+        "db_writes": 0.004741448999993736,
+        "orm_flush_seconds": 2.4749997464823537e-06,
+        "bulk_insert_source_records_seconds": 0.0027042740002798382,
+        "bulk_insert_decisions_seconds": 0.0029894010003772564,
+        "bulk_insert_evidence_records_seconds": 0.0056167630000345525,
+        "bulk_insert_review_tasks_seconds": 3.015999936906155e-06,
+        "bulk_insert_exception_records_seconds": 0.001489767000748543,
+        "bulk_insert_audit_events_seconds": 0.005520603000150004,
+        "persistence_savepoint_seconds": 0.02159501200003433,
+        "orm_commit_seconds": 0.004738974000247254,
+        "batch_finalization_seconds": 0.026488829999834707
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11938294199990196,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00034609799968166044,
+        "idempotency_query_seconds": 0.0015436620005857549,
+        "audit_event_api_seconds": 0.0014921530009814887,
+        "batch_status_transition_seconds": 1.7483999727119226e-05,
+        "batch_setup_seconds": 0.0013440949996947893,
+        "source_record_persistence_seconds": 2.3536000298918225e-05,
+        "dataframe_preparation_seconds": 0.0024489770003128797,
+        "blocking_v1": 0.03987979100020311,
+        "blocking_v2": 0.005062938000264694,
+        "candidate_group_assembly_seconds": 2.2263000573730096e-05,
+        "feature_extraction": 0.02313402700019651,
+        "model_scoring": 0.001607238999895344,
+        "evidence_shap": 0.008867509996889567,
+        "shap_computation_seconds": 0.008084445999884338,
+        "risk_flags_seconds": 0.0013979609993839404,
+        "decision_orm_construction_seconds": 0.0011730329979400267,
+        "evidence_row_construction_seconds": 0.0004900490002910374,
+        "evidence_row_preparation_seconds": 0.0007830639970052289,
+        "exception_record_construction_seconds": 0.0006408550007108715,
+        "financial_aggregation_seconds": 5.31230007254635e-05,
+        "candidate_processing_loop_seconds": 0.008506964999469346,
+        "db_writes": 0.004361862999758159,
+        "orm_flush_seconds": 2.2040003386791795e-06,
+        "bulk_insert_source_records_seconds": 0.0032650769999236218,
+        "bulk_insert_decisions_seconds": 0.0028790799997295835,
+        "bulk_insert_evidence_records_seconds": 0.005759824000051594,
+        "bulk_insert_review_tasks_seconds": 2.7249998311162926e-06,
+        "bulk_insert_exception_records_seconds": 0.0011420259997976245,
+        "bulk_insert_audit_events_seconds": 0.005141180000464374,
+        "persistence_savepoint_seconds": 0.02134400200066011,
+        "orm_commit_seconds": 0.00435965899941948,
+        "batch_finalization_seconds": 0.02584164099971531
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11217140700046002,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00025507999998808373,
+        "idempotency_query_seconds": 0.0015109089999896241,
+        "audit_event_api_seconds": 0.0013697340018552495,
+        "batch_status_transition_seconds": 7.865000043238979e-06,
+        "batch_setup_seconds": 0.0010778209998534294,
+        "source_record_persistence_seconds": 2.2383999748853967e-05,
+        "dataframe_preparation_seconds": 0.0023791909998180927,
+        "blocking_v1": 0.03619674699984898,
+        "blocking_v2": 0.003864080000312242,
+        "candidate_group_assembly_seconds": 2.0731000404339284e-05,
+        "feature_extraction": 0.021934666999186447,
+        "model_scoring": 0.0017776429995137732,
+        "evidence_shap": 0.008668130997648404,
+        "shap_computation_seconds": 0.007923432000097819,
+        "risk_flags_seconds": 0.0014056319996598177,
+        "decision_orm_construction_seconds": 0.0012179369987279642,
+        "evidence_row_construction_seconds": 0.00047828299921093276,
+        "evidence_row_preparation_seconds": 0.0007446989975505858,
+        "exception_record_construction_seconds": 0.0006177490013214992,
+        "financial_aggregation_seconds": 5.2242000492697116e-05,
+        "candidate_processing_loop_seconds": 0.00830394799959322,
+        "db_writes": 0.0038263840006038663,
+        "orm_flush_seconds": 2.4150003810063936e-06,
+        "bulk_insert_source_records_seconds": 0.0034903470004792325,
+        "bulk_insert_decisions_seconds": 0.002517300999897998,
+        "bulk_insert_evidence_records_seconds": 0.005813719000798301,
+        "bulk_insert_review_tasks_seconds": 2.4050004867604002e-06,
+        "bulk_insert_exception_records_seconds": 0.0014362479996634647,
+        "bulk_insert_audit_events_seconds": 0.00506894999944052,
+        "persistence_savepoint_seconds": 0.02142113399986556,
+        "orm_commit_seconds": 0.00382396900022286,
+        "batch_finalization_seconds": 0.02537424600086524
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.12751755899989803,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00024880799992388347,
+        "idempotency_query_seconds": 0.0015622400005668169,
+        "audit_event_api_seconds": 0.0015817779958524625,
+        "batch_status_transition_seconds": 9.708999641588889e-06,
+        "batch_setup_seconds": 0.0014557519998561474,
+        "source_record_persistence_seconds": 2.4238000150944572e-05,
+        "dataframe_preparation_seconds": 0.002316617999895243,
+        "blocking_v1": 0.035414162000051874,
+        "blocking_v2": 0.003181762999702187,
+        "candidate_group_assembly_seconds": 1.9879000319633633e-05,
+        "feature_extraction": 0.03556707500047196,
+        "model_scoring": 0.0015549060008197557,
+        "evidence_shap": 0.009506321000117168,
+        "shap_computation_seconds": 0.008721293000235164,
+        "risk_flags_seconds": 0.0014362349966177135,
+        "decision_orm_construction_seconds": 0.00137739399815473,
+        "evidence_row_construction_seconds": 0.0004890479967798456,
+        "evidence_row_preparation_seconds": 0.0007850279998820042,
+        "exception_record_construction_seconds": 0.0007027059991742135,
+        "financial_aggregation_seconds": 5.505699846253265e-05,
+        "candidate_processing_loop_seconds": 0.008910825999919325,
+        "db_writes": 0.005632715000501776,
+        "orm_flush_seconds": 2.3540005713584833e-06,
+        "bulk_insert_source_records_seconds": 0.0030173219993230305,
+        "bulk_insert_decisions_seconds": 0.003147105000607553,
+        "bulk_insert_evidence_records_seconds": 0.0055052640000212705,
+        "bulk_insert_review_tasks_seconds": 2.705000042624306e-06,
+        "bulk_insert_exception_records_seconds": 0.0012020759995721164,
+        "bulk_insert_audit_events_seconds": 0.005499694000718591,
+        "persistence_savepoint_seconds": 0.021351828000661044,
+        "orm_commit_seconds": 0.005630360999930417,
+        "batch_finalization_seconds": 0.027143293999870366
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.15163753599972551,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00031393500012200093,
+        "idempotency_query_seconds": 0.0017333260002487805,
+        "audit_event_api_seconds": 0.0015854410003157682,
+        "batch_status_transition_seconds": 1.2493999747675844e-05,
+        "batch_setup_seconds": 0.0015851739999561687,
+        "source_record_persistence_seconds": 2.6972999876306858e-05,
+        "dataframe_preparation_seconds": 0.0035310670000399114,
+        "blocking_v1": 0.05483744299999671,
+        "blocking_v2": 0.003165371000250161,
+        "candidate_group_assembly_seconds": 2.239399964309996e-05,
+        "feature_extraction": 0.03515484599938645,
+        "model_scoring": 0.001702745999864419,
+        "evidence_shap": 0.010309855000741663,
+        "shap_computation_seconds": 0.009472736999668996,
+        "risk_flags_seconds": 0.00154906299940194,
+        "decision_orm_construction_seconds": 0.001394793998770183,
+        "evidence_row_construction_seconds": 0.0005456680019051419,
+        "evidence_row_preparation_seconds": 0.0008371180010726675,
+        "exception_record_construction_seconds": 0.0006946009998500813,
+        "financial_aggregation_seconds": 5.708199751097709e-05,
+        "candidate_processing_loop_seconds": 0.009525008999844431,
+        "db_writes": 0.006188052000652533,
+        "orm_flush_seconds": 1.844000507844612e-06,
+        "bulk_insert_source_records_seconds": 0.003399050000552961,
+        "bulk_insert_decisions_seconds": 0.003403405999961251,
+        "bulk_insert_evidence_records_seconds": 0.006367193000187399,
+        "bulk_insert_review_tasks_seconds": 3.868000021611806e-06,
+        "bulk_insert_exception_records_seconds": 0.001601263000338804,
+        "bulk_insert_audit_events_seconds": 0.004796788000021479,
+        "persistence_savepoint_seconds": 0.022632344999692577,
+        "orm_commit_seconds": 0.006186208000144688,
+        "batch_finalization_seconds": 0.02895499100031884
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.12140401199940243,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00021473000015248545,
+        "idempotency_query_seconds": 0.0013663970003108261,
+        "audit_event_api_seconds": 0.0015089100024852087,
+        "batch_status_transition_seconds": 7.986000127857551e-06,
+        "batch_setup_seconds": 0.0010034759998234222,
+        "source_record_persistence_seconds": 2.0139999833190814e-05,
+        "dataframe_preparation_seconds": 0.002450971999678586,
+        "blocking_v1": 0.04431681400001253,
+        "blocking_v2": 0.0029598290002468275,
+        "candidate_group_assembly_seconds": 2.1281999579514377e-05,
+        "feature_extraction": 0.022200749999683467,
+        "model_scoring": 0.0016277579998131841,
+        "evidence_shap": 0.008676891002323828,
+        "shap_computation_seconds": 0.007817976000296767,
+        "risk_flags_seconds": 0.001621961998353072,
+        "decision_orm_construction_seconds": 0.0012948949970450485,
+        "evidence_row_construction_seconds": 0.0005568989990933915,
+        "evidence_row_preparation_seconds": 0.0008589150020270608,
+        "exception_record_construction_seconds": 0.0007309619995794492,
+        "financial_aggregation_seconds": 5.605799742625095e-05,
+        "candidate_processing_loop_seconds": 0.009391215000505326,
+        "db_writes": 0.004075379000823887,
+        "orm_flush_seconds": 2.395000592514407e-06,
+        "bulk_insert_source_records_seconds": 0.0032022590003180085,
+        "bulk_insert_decisions_seconds": 0.0032245709999187966,
+        "bulk_insert_evidence_records_seconds": 0.0064109690001714625,
+        "bulk_insert_review_tasks_seconds": 2.5350000214530155e-06,
+        "bulk_insert_exception_records_seconds": 0.0011816289998023422,
+        "bulk_insert_audit_events_seconds": 0.0047808140006964095,
+        "persistence_savepoint_seconds": 0.022257886999796028,
+        "orm_commit_seconds": 0.004072984000231372,
+        "batch_finalization_seconds": 0.026470454999980575
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.1302382249996299,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0002543479995438247,
+        "idempotency_query_seconds": 0.0018536320003477158,
+        "audit_event_api_seconds": 0.001851688998613099,
+        "batch_status_transition_seconds": 1.0751000445452519e-05,
+        "batch_setup_seconds": 0.0012334070006545517,
+        "source_record_persistence_seconds": 5.9064999732072465e-05,
+        "dataframe_preparation_seconds": 0.0024099410002236255,
+        "blocking_v1": 0.04247966399998404,
+        "blocking_v2": 0.003433085000324354,
+        "candidate_group_assembly_seconds": 1.870600044640014e-05,
+        "feature_extraction": 0.022018672999365663,
+        "model_scoring": 0.002079885000057402,
+        "evidence_shap": 0.009424276000572718,
+        "shap_computation_seconds": 0.008360353000171017,
+        "risk_flags_seconds": 0.0018444869992890744,
+        "decision_orm_construction_seconds": 0.0014385099966602866,
+        "evidence_row_construction_seconds": 0.0006037709999873186,
+        "evidence_row_preparation_seconds": 0.0010639230004017008,
+        "exception_record_construction_seconds": 0.0007276139976966078,
+        "financial_aggregation_seconds": 7.007800195424352e-05,
+        "candidate_processing_loop_seconds": 0.011707339999702526,
+        "db_writes": 0.009340581999822462,
+        "orm_flush_seconds": 2.5350000214530155e-06,
+        "bulk_insert_source_records_seconds": 0.003036145999431028,
+        "bulk_insert_decisions_seconds": 0.0029140390006432426,
+        "bulk_insert_evidence_records_seconds": 0.00567694700021093,
+        "bulk_insert_review_tasks_seconds": 2.9349994292715564e-06,
+        "bulk_insert_exception_records_seconds": 0.0012599479996424634,
+        "bulk_insert_audit_events_seconds": 0.006184124999890628,
+        "persistence_savepoint_seconds": 0.022542739000527945,
+        "orm_commit_seconds": 0.009338046999801008,
+        "batch_finalization_seconds": 0.03205606000028638
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.15566046799995092,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00022726600036548916,
+        "idempotency_query_seconds": 0.0019766200002777623,
+        "audit_event_api_seconds": 0.001806238001336169,
+        "batch_status_transition_seconds": 1.0460999874339905e-05,
+        "batch_setup_seconds": 0.0013463579998642672,
+        "source_record_persistence_seconds": 2.572999983385671e-05,
+        "dataframe_preparation_seconds": 0.003817648000222107,
+        "blocking_v1": 0.05608560899963777,
+        "blocking_v2": 0.0044504029992822325,
+        "candidate_group_assembly_seconds": 2.2814999283582438e-05,
+        "feature_extraction": 0.03083383099965431,
+        "model_scoring": 0.0016744100003052154,
+        "evidence_shap": 0.011687724001603783,
+        "shap_computation_seconds": 0.010670392999600153,
+        "risk_flags_seconds": 0.0018937570039270213,
+        "decision_orm_construction_seconds": 0.0014699909997943905,
+        "evidence_row_construction_seconds": 0.0006696349992125761,
+        "evidence_row_preparation_seconds": 0.0010173310020036297,
+        "exception_record_construction_seconds": 0.0007725240002400824,
+        "financial_aggregation_seconds": 7.147900032578036e-05,
+        "candidate_processing_loop_seconds": 0.011280984000222816,
+        "db_writes": 0.005461877999550779,
+        "orm_flush_seconds": 4.267999429430347e-06,
+        "bulk_insert_source_records_seconds": 0.003143192000607087,
+        "bulk_insert_decisions_seconds": 0.003561657000318519,
+        "bulk_insert_evidence_records_seconds": 0.00705704399933893,
+        "bulk_insert_review_tasks_seconds": 3.807999746641144e-06,
+        "bulk_insert_exception_records_seconds": 0.0014697469996463042,
+        "bulk_insert_audit_events_seconds": 0.006971986999815272,
+        "persistence_savepoint_seconds": 0.025893263000398292,
+        "orm_commit_seconds": 0.005457610000121349,
+        "batch_finalization_seconds": 0.03153212799952598
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.15872913600014726,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0001938499999596388,
+        "idempotency_query_seconds": 0.0016495209993081517,
+        "audit_event_api_seconds": 0.001966651001566788,
+        "batch_status_transition_seconds": 8.777000402915291e-06,
+        "batch_setup_seconds": 0.0012357149998933892,
+        "source_record_persistence_seconds": 2.4498000129824504e-05,
+        "dataframe_preparation_seconds": 0.0045239250002850895,
+        "blocking_v1": 0.051483731999724114,
+        "blocking_v2": 0.004079330999957165,
+        "candidate_group_assembly_seconds": 2.123200010828441e-05,
+        "feature_extraction": 0.03576909900039027,
+        "model_scoring": 0.002691181000045617,
+        "evidence_shap": 0.011000277000675851,
+        "shap_computation_seconds": 0.00972531200022786,
+        "risk_flags_seconds": 0.0020464409981286735,
+        "decision_orm_construction_seconds": 0.0016673320023983251,
+        "evidence_row_construction_seconds": 0.0008324310019816039,
+        "evidence_row_preparation_seconds": 0.0012749650004479918,
+        "exception_record_construction_seconds": 0.0008603760006735683,
+        "financial_aggregation_seconds": 8.038800024223747e-05,
+        "candidate_processing_loop_seconds": 0.012507520999861299,
+        "db_writes": 0.005498607000845368,
+        "orm_flush_seconds": 3.717000254255254e-06,
+        "bulk_insert_source_records_seconds": 0.0037713090005127015,
+        "bulk_insert_decisions_seconds": 0.003663923000203795,
+        "bulk_insert_evidence_records_seconds": 0.007334400999752688,
+        "bulk_insert_review_tasks_seconds": 2.37400035985047e-06,
+        "bulk_insert_exception_records_seconds": 0.0012806479999198928,
+        "bulk_insert_audit_events_seconds": 0.006640767999670061,
+        "persistence_savepoint_seconds": 0.026700714999606134,
+        "orm_commit_seconds": 0.005494890000591113,
+        "batch_finalization_seconds": 0.03237529799935146
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.26795029799995973,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00026396700013719965,
+        "idempotency_query_seconds": 0.002140153999789618,
+        "audit_event_api_seconds": 0.0042978199971912545,
+        "batch_status_transition_seconds": 1.5500999325013254e-05,
+        "batch_setup_seconds": 0.0020108480002818396,
+        "source_record_persistence_seconds": 3.932700019504409e-05,
+        "dataframe_preparation_seconds": 0.006020926000019244,
+        "blocking_v1": 0.11185053799999878,
+        "blocking_v2": 0.008803916000033496,
+        "candidate_group_assembly_seconds": 3.449700034252601e-05,
+        "feature_extraction": 0.057757253000090714,
+        "model_scoring": 0.0024381359999097185,
+        "evidence_shap": 0.014159366002786555,
+        "shap_computation_seconds": 0.011752681999496417,
+        "risk_flags_seconds": 0.0037580309999611927,
+        "decision_orm_construction_seconds": 0.0029785189963149605,
+        "evidence_row_construction_seconds": 0.0016163430027518189,
+        "evidence_row_preparation_seconds": 0.002406684003290138,
+        "exception_record_construction_seconds": 0.001819755000724399,
+        "financial_aggregation_seconds": 0.00014055599876883207,
+        "candidate_processing_loop_seconds": 0.024899105000258714,
+        "db_writes": 0.004183795000244572,
+        "orm_flush_seconds": 2.3150005290517583e-06,
+        "bulk_insert_source_records_seconds": 0.003236876000300981,
+        "bulk_insert_decisions_seconds": 0.0063344790005430696,
+        "bulk_insert_evidence_records_seconds": 0.011511706999954185,
+        "bulk_insert_review_tasks_seconds": 2.675000359886326e-06,
+        "bulk_insert_exception_records_seconds": 0.0011734529998648213,
+        "bulk_insert_audit_events_seconds": 0.0076077220001025125,
+        "persistence_savepoint_seconds": 0.033141181000246434,
+        "orm_commit_seconds": 0.0041814799997155205,
+        "batch_finalization_seconds": 0.03749450799932674
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.18829898499916453,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00036761000046681147,
+        "idempotency_query_seconds": 0.0021491200004675193,
+        "audit_event_api_seconds": 0.002166421996662393,
+        "batch_status_transition_seconds": 1.1361999895598274e-05,
+        "batch_setup_seconds": 0.001399181000124372,
+        "source_record_persistence_seconds": 2.6220999643555842e-05,
+        "dataframe_preparation_seconds": 0.003674588000649237,
+        "blocking_v1": 0.07136781400004111,
+        "blocking_v2": 0.004359399999884772,
+        "candidate_group_assembly_seconds": 2.4498000129824504e-05,
+        "feature_extraction": 0.035698792000403046,
+        "model_scoring": 0.0021068670002932777,
+        "evidence_shap": 0.012453393000214419,
+        "shap_computation_seconds": 0.011149687000397535,
+        "risk_flags_seconds": 0.0022507889989356045,
+        "decision_orm_construction_seconds": 0.002045416999862937,
+        "evidence_row_construction_seconds": 0.0007892330022514216,
+        "evidence_row_preparation_seconds": 0.0013037059998168843,
+        "exception_record_construction_seconds": 0.0013146259998393361,
+        "financial_aggregation_seconds": 9.94140009424882e-05,
+        "candidate_processing_loop_seconds": 0.014668755999991845,
+        "db_writes": 0.006218691000867693,
+        "orm_flush_seconds": 3.1960007618181407e-06,
+        "bulk_insert_source_records_seconds": 0.005883034000362386,
+        "bulk_insert_decisions_seconds": 0.004272424000191677,
+        "bulk_insert_evidence_records_seconds": 0.009221023999998579,
+        "bulk_insert_review_tasks_seconds": 3.827000000455882e-06,
+        "bulk_insert_exception_records_seconds": 0.0020703939999293652,
+        "bulk_insert_audit_events_seconds": 0.0072483989997635945,
+        "persistence_savepoint_seconds": 0.03270446100032132,
+        "orm_commit_seconds": 0.006215495000105875,
+        "batch_finalization_seconds": 0.03909795399977156
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.1844511129993407,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00023367799985862803,
+        "idempotency_query_seconds": 0.002090930000122171,
+        "audit_event_api_seconds": 0.0020914449969495763,
+        "batch_status_transition_seconds": 1.602100019226782e-05,
+        "batch_setup_seconds": 0.0018662779993974254,
+        "source_record_persistence_seconds": 3.383599960216088e-05,
+        "dataframe_preparation_seconds": 0.005377334000513656,
+        "blocking_v1": 0.06437991400071041,
+        "blocking_v2": 0.004723573000774195,
+        "candidate_group_assembly_seconds": 3.507800010993378e-05,
+        "feature_extraction": 0.03816422100044292,
+        "model_scoring": 0.0028058759999112226,
+        "evidence_shap": 0.012078260997441248,
+        "shap_computation_seconds": 0.010899553999479394,
+        "risk_flags_seconds": 0.002245164999294502,
+        "decision_orm_construction_seconds": 0.0018601949977892218,
+        "evidence_row_construction_seconds": 0.0007545290018242667,
+        "evidence_row_preparation_seconds": 0.0011787069979618536,
+        "exception_record_construction_seconds": 0.0008182330002455274,
+        "financial_aggregation_seconds": 8.755000089877285e-05,
+        "candidate_processing_loop_seconds": 0.013167533000341791,
+        "db_writes": 0.005871346998901572,
+        "orm_flush_seconds": 3.2159996408154257e-06,
+        "bulk_insert_source_records_seconds": 0.003381774000445148,
+        "bulk_insert_decisions_seconds": 0.004577730000164593,
+        "bulk_insert_evidence_records_seconds": 0.008464859999548935,
+        "bulk_insert_review_tasks_seconds": 3.4269996831426397e-06,
+        "bulk_insert_exception_records_seconds": 0.00139751000006072,
+        "bulk_insert_audit_events_seconds": 0.008630950000224402,
+        "persistence_savepoint_seconds": 0.032214872999247746,
+        "orm_commit_seconds": 0.005868130999260757,
+        "batch_finalization_seconds": 0.03830548000041745
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11978314599946316,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.0002050219991360791,
+        "idempotency_query_seconds": 0.0024816129998725955,
+        "audit_event_api_seconds": 0.001712786998723459,
+        "batch_status_transition_seconds": 1.0270000529999379e-05,
+        "batch_setup_seconds": 0.0020612769994841074,
+        "source_record_persistence_seconds": 2.7254000087850727e-05,
+        "dataframe_preparation_seconds": 0.0030223510002542753,
+        "blocking_v1": 0.03829594000035286,
+        "blocking_v2": 0.0030532520004271646,
+        "candidate_group_assembly_seconds": 1.8417000319459476e-05,
+        "feature_extraction": 0.020618890000150714,
+        "model_scoring": 0.0019248019998485688,
+        "evidence_shap": 0.009631817997615144,
+        "shap_computation_seconds": 0.008665485000165063,
+        "risk_flags_seconds": 0.001707437999357353,
+        "decision_orm_construction_seconds": 0.0013917799979026313,
+        "evidence_row_construction_seconds": 0.0006357490001391852,
+        "evidence_row_preparation_seconds": 0.0009663329974500812,
+        "exception_record_construction_seconds": 0.0007419230005325517,
+        "financial_aggregation_seconds": 6.0501997722894885e-05,
+        "candidate_processing_loop_seconds": 0.010105665999617486,
+        "db_writes": 0.005406800999480765,
+        "orm_flush_seconds": 3.4569993658806197e-06,
+        "bulk_insert_source_records_seconds": 0.0031655979992137873,
+        "bulk_insert_decisions_seconds": 0.003213323000636592,
+        "bulk_insert_evidence_records_seconds": 0.0057475700004943064,
+        "bulk_insert_review_tasks_seconds": 2.7059995773015544e-06,
+        "bulk_insert_exception_records_seconds": 0.001177436000034504,
+        "bulk_insert_audit_events_seconds": 0.00570069599962153,
+        "persistence_savepoint_seconds": 0.022260536000430875,
+        "orm_commit_seconds": 0.005403344000114885,
+        "batch_finalization_seconds": 0.027807241000118665
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.12266407000061008,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00029060900033073267,
+        "idempotency_query_seconds": 0.001344323000012082,
+        "audit_event_api_seconds": 0.0015099929987627547,
+        "batch_status_transition_seconds": 1.1031000212824438e-05,
+        "batch_setup_seconds": 0.0011462940001365496,
+        "source_record_persistence_seconds": 2.2793999960413203e-05,
+        "dataframe_preparation_seconds": 0.002757952000138175,
+        "blocking_v1": 0.047278706000724924,
+        "blocking_v2": 0.003335122999487794,
+        "candidate_group_assembly_seconds": 1.998900006583426e-05,
+        "feature_extraction": 0.01986360099999729,
+        "model_scoring": 0.0014843879998807097,
+        "evidence_shap": 0.009163319998151565,
+        "shap_computation_seconds": 0.008338914999512781,
+        "risk_flags_seconds": 0.0016623179999442073,
+        "decision_orm_construction_seconds": 0.0013133049988027778,
+        "evidence_row_construction_seconds": 0.0005142559984960826,
+        "evidence_row_preparation_seconds": 0.0008244049986387836,
+        "exception_record_construction_seconds": 0.0008524310005668667,
+        "financial_aggregation_seconds": 6.132700036687311e-05,
+        "candidate_processing_loop_seconds": 0.009537072000057378,
+        "db_writes": 0.003981480000220472,
+        "orm_flush_seconds": 2.3550001060357317e-06,
+        "bulk_insert_source_records_seconds": 0.002791222999803722,
+        "bulk_insert_decisions_seconds": 0.00287632300023688,
+        "bulk_insert_evidence_records_seconds": 0.006190727000102925,
+        "bulk_insert_review_tasks_seconds": 2.986000254168175e-06,
+        "bulk_insert_exception_records_seconds": 0.0012505810000220663,
+        "bulk_insert_audit_events_seconds": 0.00545711199993093,
+        "persistence_savepoint_seconds": 0.02161374200022692,
+        "orm_commit_seconds": 0.003979125000114436,
+        "batch_finalization_seconds": 0.025732679000611824
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.1317412990001685,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00018419099978927989,
+        "idempotency_query_seconds": 0.0013376000006246613,
+        "audit_event_api_seconds": 0.0020921610048389994,
+        "batch_status_transition_seconds": 8.797000191407278e-06,
+        "batch_setup_seconds": 0.0011462349993962562,
+        "source_record_persistence_seconds": 2.08609999390319e-05,
+        "dataframe_preparation_seconds": 0.003307238999695983,
+        "blocking_v1": 0.03799513600006321,
+        "blocking_v2": 0.003167033999488922,
+        "candidate_group_assembly_seconds": 1.998899915633956e-05,
+        "feature_extraction": 0.02203057700080535,
+        "model_scoring": 0.0017741550000209827,
+        "evidence_shap": 0.011082658002123935,
+        "shap_computation_seconds": 0.009905946000799304,
+        "risk_flags_seconds": 0.002179940002861258,
+        "decision_orm_construction_seconds": 0.0016872179985512048,
+        "evidence_row_construction_seconds": 0.0007572629974674783,
+        "evidence_row_preparation_seconds": 0.0011767120013246313,
+        "exception_record_construction_seconds": 0.0011013779994755168,
+        "financial_aggregation_seconds": 7.424399973388063e-05,
+        "candidate_processing_loop_seconds": 0.012642103999496612,
+        "db_writes": 0.010763234000478406,
+        "orm_flush_seconds": 2.4050004867604002e-06,
+        "bulk_insert_source_records_seconds": 0.0035294720000820234,
+        "bulk_insert_decisions_seconds": 0.003255348000493541,
+        "bulk_insert_evidence_records_seconds": 0.008759357999224449,
+        "bulk_insert_review_tasks_seconds": 2.2240001271711662e-06,
+        "bulk_insert_exception_records_seconds": 0.0012051900002916227,
+        "bulk_insert_audit_events_seconds": 0.0054943120003372314,
+        "persistence_savepoint_seconds": 0.02555543000016769,
+        "orm_commit_seconds": 0.010760828999991645,
+        "batch_finalization_seconds": 0.03649604299971543
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    },
+    {
+      "seconds": 0.11627086800035613,
+      "counts": {
+        "tables": {
+          "batches": {
+            "actual": 5,
+            "ceiling": 7
+          },
+          "source_records": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "decisions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "evidence_records": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "review_tasks": {
+            "actual": 0,
+            "ceiling": 2
+          },
+          "exceptions": {
+            "actual": 1,
+            "ceiling": 2
+          },
+          "audit_events": {
+            "actual": 2,
+            "ceiling": 2
+          },
+          "transaction": {
+            "actual": 2,
+            "ceiling": 4
+          },
+          "other": {
+            "actual": 0,
+            "ceiling": 1
+          }
+        },
+        "unknown": {},
+        "pipeline": {
+          "actual": 14,
+          "ceiling": 18
+        },
+        "exceeded": []
+      },
+      "stage_seconds": {
+        "input_preparation_seconds": 0.00018143499983125366,
+        "idempotency_query_seconds": 0.0015591030005452922,
+        "audit_event_api_seconds": 0.0014565339988621417,
+        "batch_status_transition_seconds": 1.0209999345534015e-05,
+        "batch_setup_seconds": 0.0010131950002687518,
+        "source_record_persistence_seconds": 2.4648000362503808e-05,
+        "dataframe_preparation_seconds": 0.0029179459997976664,
+        "blocking_v1": 0.03730308400008653,
+        "blocking_v2": 0.004651400999136968,
+        "candidate_group_assembly_seconds": 2.9998999707459006e-05,
+        "feature_extraction": 0.020823263000238512,
+        "model_scoring": 0.0015067120002640877,
+        "evidence_shap": 0.00990263800304092,
+        "shap_computation_seconds": 0.009130034000008891,
+        "risk_flags_seconds": 0.0015097649975359673,
+        "decision_orm_construction_seconds": 0.001211233000503853,
+        "evidence_row_construction_seconds": 0.0004861309989792062,
+        "evidence_row_preparation_seconds": 0.0007726040030320291,
+        "exception_record_construction_seconds": 0.0006685710004603607,
+        "financial_aggregation_seconds": 5.5104002058214974e-05,
+        "candidate_processing_loop_seconds": 0.0088753469999574,
+        "db_writes": 0.005395321000833064,
+        "orm_flush_seconds": 2.615000084915664e-06,
+        "bulk_insert_source_records_seconds": 0.0031829049994485104,
+        "bulk_insert_decisions_seconds": 0.0026675659992179135,
+        "bulk_insert_evidence_records_seconds": 0.005678726999576611,
+        "bulk_insert_review_tasks_seconds": 2.4649998522363603e-06,
+        "bulk_insert_exception_records_seconds": 0.001152066000031482,
+        "bulk_insert_audit_events_seconds": 0.005579921999924409,
+        "persistence_savepoint_seconds": 0.021176143000047887,
+        "orm_commit_seconds": 0.005392706000748149,
+        "batch_finalization_seconds": 0.026708171999416663
+      },
+      "correctness": {
+        "decisions": 24,
+        "candidate_group_hash": "9430f850658edca0700d2a1c1873a93e1c2a32ba3ec427ba0568f7e61ef57aac",
+        "decision_sha256": "fef7e05b0a80925d2741291ae726d29b51265a7f0ffd0e4e0c16de49fdd40063",
+        "evidence_rows": 120,
+        "evidence_sha256": "6483491af6430373d7989b3d91f4c2950a35cd5143adce670989172639b251af",
+        "review_rows": 0,
+        "review_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exception_rows": 6,
+        "exception_sha256": "5c50d9b7b0fb678d2238a31e43d38d2f60d8ac95b8f7feb55163dd3745c06a6e",
+        "source_rows": 48,
+        "audit_rows": 51,
+        "audit_sequence_sha256": "0f58bcfcf5a44285e65728a3c67b3debc45be3570ccfd8ef0270a57fc827b063"
+      },
+      "associations": {
+        "source_ids": 48,
+        "decision_ids": 24,
+        "audit_ids": 51
+      }
+    }
+  ]
+}

@@ -11,6 +11,22 @@ from sqlalchemy.orm import Session
 DEFAULT_CHUNK_SIZE = 2_000
 
 
+def parameter_safe_chunk_size(db: Session, model: type, requested: int) -> int:
+    """Bound rows by the dialect's parameter budget, including column defaults.
+
+    This is conservative for executemany drivers that send one row at a time.
+    SQLAlchemy may also rewrite inserts into multi-row statements.
+    """
+    if requested < 1:
+        raise ValueError("chunk_size must be positive")
+    dialect = db.get_bind().dialect
+    budget = getattr(dialect, "insertmanyvalues_max_parameters", None) or 32_700
+    columns = max(1, len(model.__table__.columns))
+    if budget < columns:
+        raise ValueError("Dialect parameter budget cannot accommodate one row")
+    return min(requested, budget // columns)
+
+
 def bulk_insert_rows(
     db: Session,
     model: type,
@@ -24,8 +40,7 @@ def bulk_insert_rows(
     Returns the number of chunks submitted (and therefore INSERT executions).
     Rows are consumed in input order, which is significant for audit event IDs.
     """
-    if chunk_size < 1:
-        raise ValueError("chunk_size must be positive")
+    chunk_size = parameter_safe_chunk_size(db, model, chunk_size)
     if not rows:
         return 0
 

@@ -61,5 +61,29 @@ The [DEV discussion](https://dev.to/sneha_kumari/how-i-reduced-27-million-databa
 | Preserve original decisions on reconsideration | Implemented for review resolution in `backend/app/review_actions.py`. The original model output is retained. Separate versioned supersedes chains are deferred. |
 | Atomicity, retries and idempotency | Verified in `test_transaction_reliability.py` and `test_postgres_reliability.py`. Workspace plus canonicalized source content identifies a batch. A changed payload creates a different batch. Client-key conflict handling and versioned canonicalization are outside the current API contract. |
 | Compare COPY, staging tables and byte-aware chunks | Deferred. Existing bounded executemany is measured in the PostgreSQL reports. No evidence here establishes a need for another insertion path or chunk policy. |
-| Per-table and pipeline execution ceilings, drift alerts | `test_bulk_persistence.py` verifies chunk execution counts. Full per-table ceilings and trend alerting are deferred until comparable-run thresholds are established. |
+| Per-table and pipeline execution ceilings, drift alerts | Implemented in `benchmarks/persistence_regression.py` and enforced by `test_persistence_observability.py`. CI reports actual cursor events against fixed-workload ceilings. Timing signals are advisory. |
+| Lost response and lock contention | Verified against PostgreSQL in `test_persistence_observability.py`. A committed batch is replayed after a simulated lost response. Lock timeouts roll back and allow retry. A waiting duplicate observes the committed winner. |
+| Parameter-aware and byte-aware chunks | The production row cap also respects the SQLAlchemy dialect parameter budget. The psycopg2 test checks actual flattened parameters. Byte-aware sizing was measured and remains experimental. |
 | Global ordering by timestamps or IDs | Not applicable. The contract is logical order within a batch. |
+
+## Persistence regression measurements
+
+The [fixed](reports/benchmarks/persistence_observability_fixed.json) and [byte trial](reports/benchmarks/persistence_observability_byte_trial.json) reports contain 25 warm runs each, after one excluded warmup. Both use the same 24 ledger and 24 settlement records, the pinned model, ephemeral embeddings and disposable PostgreSQL with psycopg2. Each run clears its isolated schema after checking decisions, evidence, exceptions, audit order and generated associations. This small workload produced 24 decisions, 120 evidence rows, six exceptions and 51 audit events. It produced no review tasks. Concurrent review resolution is covered separately in `test_postgres_reliability.py`.
+
+Fixed chunks recorded 12 cursor events against a ceiling of 18. The byte trial recorded 14. Fixed p50/p95 were 128.79/182.78 ms and the 16 KiB JSON-size trial recorded 125.74/188.30 ms. All 50 correctness projections matched. The trial ran after the fixed series on a shared local machine. These results do not establish a universal latency difference. The trial adds serialization and statements without a stable benefit, so production retains fixed chunks.
+
+The fixed-run median feature extraction, SHAP computation, persistence savepoint and commit times were 25.14, 8.85, 21.36 and 4.82 ms respectively. Stage timings can overlap. The report includes per-run timings. The savepoint covers the flush and bulk writes. Commit is measured separately.
+
+Cursor events count client execution callbacks. Each event is attributed to its first target or FROM table. Transaction control is counted separately. These counts do not measure network round trips or PostgreSQL statement statistics. The ceilings apply to the fixed workload and must be reviewed if its shape changes. The rowwise regression test verifies that the ceilings catch a return to per-row inserts.
+
+CI runs 20 warm iterations and reports actual counts and timing. A last-half median above 125% of the first-half median flags a review. Push workflows also retain up to 20 branch summaries in the Actions cache and compare against the median of up to ten matching environment fingerprints after at least three comparable runs. Fingerprints include CPU, platform, Python, SQLAlchemy, PostgreSQL, driver, model and workload. Timing warnings are advisory because hosted runner contention can vary. Pull requests do not save history. Cache eviction or changing runners can leave insufficient history.
+
+To reproduce, set `RECONGUARD_BENCH_DATABASE_URL` to a disposable loopback PostgreSQL database with schema creation rights. Use new output paths.
+
+```sh
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python benchmarks/persistence_regression.py --repeats 25 --output /tmp/rg-fixed.json
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python benchmarks/persistence_regression.py --repeats 25 --byte-trial --output /tmp/rg-byte.json
+python -m pytest -q -rP backend/tests/test_persistence_observability.py
+```
+
+Set `RECONGUARD_TEST_POSTGRES_URL` to the same disposable database for the PostgreSQL tests. They exercise 50, 150 and 300 ms lock timeouts and a waiting duplicate. The benchmark's byte size is a JSON estimate, not the wire size. A single oversized row is submitted alone.
