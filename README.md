@@ -1,39 +1,111 @@
 # ReconGuard
 
-ReconGuard reconciles financial ledger entries with settlement records. It scores candidate relationships, routes uncertain decisions to reviewers, and records evidence and audit events. All public demonstration data is synthetic.
+ReconGuard reconciles ledger and settlement records, routes uncertain matches to human reviewers, and preserves the evidence and audit history behind each decision.
 
-## Explore
+## Engineering highlights
 
-In the local demo, select **Start new demo session** to enter an isolated workspace without registration. Open the shared read-only showcase from Overview, or run the synthetic sample from Reconcile to create a writable batch. Inspect evidence, resolve a review and follow the batch audit timeline. Analytics links to portfolio and model evaluation. Existing authorized workspaces use access token sign in. Restricted staging disables anonymous demo access and uses operator-issued, expiring access tokens. See [deployment](DEPLOYMENT.md) for the staging setup.
+- **99.91% auto-match precision** and **97.99% candidate-group F1** on 77,303 synthetic candidates. Precision applies to 4,567 auto-matched groups, including four false positives.
+- **77.2% lower expected error cost** than the tuned rule-based baseline on the same synthetic evaluation. The metric uses abstract cost weights, not currency.
+- **99.95% fewer SQL statements** in the historical SQLite comparison, from 2,718,543 to 1,386. Historical instrumentation has provenance limitations.
+- **2.21× faster PostgreSQL processing** in the separate 250-ledger-record benchmark, from 15.16 s to 6.85 s median end-to-end.
+- **455 passing tests** across backend and frontend, including three separately run slow tests. The backend run skipped 10 tests. [CI run](https://github.com/snehapriy958/ReconGuard/actions/runs/52781045773) completed with an outstanding dependency-audit failure.
 
-![Reconciliation dashboard](docs/assets/batch-dashboard.png)
+These are recorded synthetic and local results, not production performance or real-world accuracy guarantees. See [benchmark methodology and limitations](BENCHMARKS.md).
 
-![Decision detail](docs/assets/decision-detail.png)
+## Application preview
 
-Screenshots show the application during an earlier local run. The live demo link is pending deployment.
+Screenshots from the current interface using a locally seeded synthetic PostgreSQL showcase.
 
-## Stack
+![ReconGuard landing page](docs/assets/landing.jpg)
 
-Next.js, FastAPI, PostgreSQL, LightGBM, deterministic character n-gram features, SQLAlchemy and Alembic.
+![Workspace overview with persisted showcase metrics](docs/assets/overview.jpg)
 
-## Local quick start
+<details>
+<summary>Batch results, review evidence and audit timeline</summary>
 
-Use Python 3.12, Node.js 22 and PostgreSQL. From the repository root, set `DATABASE_URL` to a local PostgreSQL SQLAlchemy URL.
+![Batch reconciliation results](docs/assets/batch-results.jpg)
+
+![Human review evidence](docs/assets/review-evidence.jpg)
+
+![Batch audit timeline](docs/assets/audit-timeline.jpg)
+
+</details>
+
+## Reconciliation workflow
+
+1. Start a local demo session or sign in with an authorized access token.
+2. Open the read-only shared showcase, or submit synthetic ledger and settlement CSVs in a writable workspace.
+3. Inspect candidate outcomes and unique source-record accounting in the batch results.
+4. Review uncertain decisions using supporting evidence. Reviewer actions preserve the original model decision and appear in the audit timeline.
+
+## Architecture
+
+Next.js serves the workspace, FastAPI verifies identity and workspace access, and PostgreSQL persists batches, decisions, evidence and audit events. SQLAlchemy and Alembic manage persistence and migrations. LightGBM scores candidates using deterministic n-gram features. The active calibration method is `none`, which returns clipped raw probabilities.
+
+The [architecture diagram and component design](ARCHITECTURE.md) describe the blocking, scoring, policy and review boundaries.
+
+## Run locally
+
+### Docker and PostgreSQL
+
+Requirements are Docker with Compose, Node.js 22 and PowerShell 7. The following commands create a local development configuration. Keep the generated values out of Git.
+
+```powershell
+$env:POSTGRES_PASSWORD = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+$env:RECONGUARD_AUTH_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:DATABASE_URL = "postgresql+psycopg2://postgres:$($env:POSTGRES_PASSWORD)@postgres:5432/reconlens"
+$env:RECONGUARD_CORS_ORIGINS = 'http://localhost:3000'
+$env:RECONGUARD_DEMO_ENABLED = '1'
+docker compose up --build -d
+docker compose ps
+```
+
+Once the API is healthy, seed the showcase in the same terminal.
+
+```powershell
+docker compose exec api python -m backend.app.seed_showcase
+```
+
+Start the frontend in a second terminal from the repository root.
+
+```powershell
+cd frontend
+npm ci
+$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:8010'
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The API is available on port 8010. Run the Compose commands from the repository root. The local demo setting is for synthetic development data only.
+
+### Without Docker
+
+Use Python 3.12, Node.js 22 and a local PostgreSQL database. Set `DATABASE_URL` to your PostgreSQL SQLAlchemy URL and `RECONGUARD_AUTH_SECRET` to a random value of at least 32 bytes. Set `RECONGUARD_EMBEDDING_BACKEND=fallback_ngram_hash`, then run from the repository root.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-production.txt
-$env:DATABASE_URL = 'postgresql+psycopg2://USER:PASSWORD@localhost:5432/reconguard'
-$env:RECONGUARD_EMBEDDING_BACKEND = 'fallback_ngram_hash'
 .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
 .\.venv\Scripts\python.exe -m backend.app.seed_showcase
 .\.venv\Scripts\python.exe -m uvicorn backend.app.api.main:app --port 8000
 ```
 
-In a second terminal run `cd frontend`, `npm ci` and `npm run dev`. Open http://localhost:3000. Replace the example database credentials with local values and keep them outside Git.
+In a second terminal, run `cd frontend`, `npm ci` and `npm run dev`. The development frontend defaults to API port 8000.
 
-## Engineering evidence
+## Verification and evidence
 
-The pipeline supports grouped matches, confidence scoring, authenticated reviews, workspace isolation and ordered audit events. The active artifact uses an identity calibrator. PostgreSQL integration tests verify concurrent writes and migration behavior. The shared showcase contains 500 ledger records and 523 settlements. See [benchmarks](BENCHMARKS.md) for measurements and limitations.
+Install `requirements-dev.txt` alongside the backend dependencies. Run `pytest -q` and `pytest -q -m slow` from the repository root. Set `RECONGUARD_TEST_POSTGRES_URL` to a disposable PostgreSQL database for integration and concurrency tests. Run `npm ci`, `npm test`, `npm run lint`, `npx tsc --noEmit` and `npm run build` in `frontend`.
 
-Read [architecture](ARCHITECTURE.md), [deployment](DEPLOYMENT.md) and [security](SECURITY.md) before preparing a release.
+Evidence includes the [synthetic baseline evaluation](reports/benchmarks/baselines.json), [historical SQLite C3 report](reports/benchmarks/systems_c3.json), [PostgreSQL interactive report](reports/benchmarks/postgres_phase3_interactive.json) and [CI results](https://github.com/snehapriy958/ReconGuard/actions/runs/52781045773). PostgreSQL cursor events and server calls use different measurement boundaries. The SQLite comparison has incomplete historical provenance.
+
+## Security and deployment
+
+**Public deployment is pending.** Restricted synthetic staging requires explicit risk acceptance and hosted verification. Public production approval has not been granted.
+
+The dependency audit remains failed for LightGBM 4.7.0, [CVE-2026-92786](https://osv.dev/vulnerability/CVE-2026-92786). The serving path uses SHAP and loads a checksum-pinned trusted artifact. The API does not accept model files or paths. No fixed release was identified at the last audit. See [security limitations](SECURITY.md) for residual risk and other findings.
+
+## Documentation
+
+- [Architecture](ARCHITECTURE.md)
+- [Benchmarks and methodology](BENCHMARKS.md)
+- [Deployment and manual staging checklist](DEPLOYMENT.md)
+- [Security](SECURITY.md)
