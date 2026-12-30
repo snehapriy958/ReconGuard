@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install --only-binary=:all: --require-hashes -r requirements-production.lock
+      - run: "pip install --only-binary=:all: --require-hashes -r requirements-production.lock"
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
         env:
