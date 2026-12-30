@@ -5,7 +5,7 @@ import { use, useState } from "react";
 import { getBatchDecisions } from "@/lib/api-client";
 import { useApi } from "@/lib/use-api";
 import { LoadingState, ErrorState } from "@/components/dashboard/states";
-import { DecisionTable } from "@/components/dashboard/decision-table";
+import { DecisionTable, EMPTY_DECISION_FILTERS, type DecisionFilters } from "@/components/dashboard/decision-table";
 import { PageControls } from "@/components/dashboard/page-controls";
 
 export default function BatchDecisionsPage({
@@ -15,12 +15,21 @@ export default function BatchDecisionsPage({
 }) {
   const { batchId } = use(params);
   const [offset, setOffset] = useState(0);
-  const [decision, setDecision] = useState("");
+  const [filters, setFilters] = useState<DecisionFilters>(EMPTY_DECISION_FILTERS);
   const [search, setSearch] = useState("");
-  const state = useApi(() => getBatchDecisions(batchId, { limit: 50, offset, decision, search }), [batchId, offset, decision, search]);
+  const state = useApi(() => getBatchDecisions(batchId, {
+    limit: 50, offset, search,
+    decision: filters.decision === "ALL" ? undefined : filters.decision,
+    relationship: filters.relationship === "ALL" ? undefined : filters.relationship,
+    risk: filters.risk === "ALL" ? undefined : filters.risk === "FLAGGED" ? "flagged" : "none",
+  }), [batchId, offset, filters, search]);
+  function changeFilters(next: DecisionFilters) {
+    setFilters(next);
+    setOffset(0);
+  }
 
   return (
-    <main className="mx-auto max-w-6xl p-8">
+    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
       <Link
         href={`/batches/${batchId}`}
         className="text-sm text-slate-500 hover:text-slate-700"
@@ -36,8 +45,8 @@ export default function BatchDecisionsPage({
         should (or shouldn&apos;t) be trusted at face value.
       </p>
       <div className="mb-5 flex flex-wrap items-end gap-3">
-        <label className="text-sm">Outcome<select className="ml-2 rounded border bg-white p-2" value={decision} onChange={e => { setDecision(e.target.value); setOffset(0); }}>
-          <option value="">All outcomes</option><option value="HIGH_CONFIDENCE_MATCH">Matched</option>
+        <label className="text-sm">Outcome<select className="ml-2 rounded border bg-white p-2" value={filters.decision} onChange={e => changeFilters({ ...filters, decision: e.target.value as DecisionFilters["decision"] })}>
+          <option value="ALL">All outcomes</option><option value="HIGH_CONFIDENCE_MATCH">Matched</option>
           <option value="NEEDS_REVIEW">Needs review</option><option value="LIKELY_NO_MATCH">Exception</option>
         </select></label>
         <form onSubmit={e => { e.preventDefault(); setSearch(String(new FormData(e.currentTarget).get("search") || "")); setOffset(0); }}>
@@ -51,9 +60,9 @@ export default function BatchDecisionsPage({
         <ErrorState error={state.error} onRetry={state.refetch} />
       )}
       {state.status === "success" && (
-        <><PageControls page={state.data.page} onOffset={setOffset} /><DecisionTable decisions={state.data.decisions} />
+        <><PageControls page={state.data.page} onOffset={setOffset} /><DecisionTable decisions={state.data.decisions} filters={filters} onFiltersChange={changeFilters} />
           <PageControls page={state.data.page} onOffset={setOffset} /></>
       )}
-    </main>
+    </div>
   );
 }

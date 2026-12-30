@@ -24,7 +24,7 @@ export function OperationalRiskCard({
         </CardTitle>
         <p className="mb-4 text-xs text-slate-400">
           These flags describe operational context and known evaluation
-          limitations. They do not modify the model&apos;s calibrated
+          limitations. They do not modify the model&apos;s
           probability shown above.
         </p>
 

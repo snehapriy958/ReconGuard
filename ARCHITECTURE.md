@@ -24,6 +24,8 @@ Blocking produces one-to-one and bounded grouped candidates. Feature extraction 
 
 A batch owns source records and decisions. Decisions own evidence, exceptions and review tasks. Audit events carry a batch ID and a monotonically allocated sequence. Workspace IDs scope batch access. A registered demo identity can read the shared showcase and write only its own workspace.
 
+New demo samples and newly seeded showcases use a deterministic, explicitly fictional merchant vocabulary. Existing showcases retain their original synthetic records and audit history. The optional vocabulary leaves historical training and benchmark generation unchanged. The overview snapshot labels its batch scope and separates candidate decisions from unique source-record accounting. Archived Phase 4 sigmoid evaluation is historical and does not describe the active identity calibrator.
+
 Restricted staging disables demo identities. Operators issue expiring signed identities for individual workspaces or a read-only `showcase-v1` viewer. The Next.js server proxy adds a separate staging gate key, and the API requires it for all HTTP routes except liveness. The proxy forwards only the application session cookie. Vercel deployment protection restricts access to the proxy itself. Both services must be configured with the staging lock and key.
 
 Batch writes use transactions and bulk persistence. Workspace and content hashes enforce idempotency. Review resolution uses authenticated identities and transactional state changes. Original ML decisions remain intact after review. PostgreSQL advisory locks coordinate online processing and demo cleanup across instances.

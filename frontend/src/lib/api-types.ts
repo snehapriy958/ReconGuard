@@ -57,6 +57,9 @@ export interface BatchDetail {
   completed_at: string | null;
   failure_reason: string | null;
   read_only?: boolean;
+  n_ledger_records?: number;
+  n_settlement_records?: number;
+  reconciled_source_records?: { ledger: number; settlement: number } | null;
 }
 
 export interface PageInfo { total: number; limit: number; offset: number }

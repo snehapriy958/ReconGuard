@@ -26,8 +26,8 @@ function InvariantBanner({ payload }: { payload: Record<string, unknown> }) {
   return (
     <div className="mt-2 rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
       Original ML output preserved: decision stayed <strong>{decision}</strong>{" "}
-      at <strong>{Math.round(probability * 100)}%</strong> calibrated
-      confidence. This action only changed workflow status, not the model&apos;s
+      at <strong>{Math.round(probability * 100)}%</strong> match
+      probability. This action only changed workflow status, not the model&apos;s
       output.
     </div>
   );

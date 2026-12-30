@@ -118,14 +118,14 @@ describe("DemoScenarioSelector Component", () => {
       expect(screen.getByText("Clean Daily Settlement")).toBeInTheDocument();
     });
 
-    const ledgerLinks = screen.getAllByRole("link", { name: /Inspect ledger CSV/i });
+    const ledgerLinks = screen.getAllByRole("link", { name: /Download ledger CSV/i });
     expect(ledgerLinks.length).toBe(4);
     expect(ledgerLinks[0]).toHaveAttribute(
       "href",
       "http://localhost:8000/demo-datasets/clean-settlement/files/ledger"
     );
 
-    const settlementLinks = screen.getAllByRole("link", { name: /Inspect settlement CSV/i });
+    const settlementLinks = screen.getAllByRole("link", { name: /Download settlement CSV/i });
     expect(settlementLinks.length).toBe(4);
     expect(settlementLinks[1]).toHaveAttribute(
       "href",

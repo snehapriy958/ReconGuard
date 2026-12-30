@@ -6,6 +6,10 @@ import type { ExceptionListItem } from "@/lib/api-types";
 vi.mock("@/lib/api-client", () => ({
   listExceptions: vi.fn(),
 }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 
 import { listExceptions } from "@/lib/api-client";
 
@@ -27,6 +31,15 @@ function makeException(overrides: Partial<ExceptionListItem>): ExceptionListItem
 }
 
 describe("ExceptionQueuePage", () => {
+  it("requests exceptions for the selected batch", async () => {
+    window.history.replaceState({}, "", "/exceptions?batch_id=BATCH-SCOPED");
+    try {
+      vi.mocked(listExceptions).mockResolvedValue({ exceptions: [] });
+      render(<ExceptionQueuePage />);
+      expect(await screen.findByText(/No exceptions were produced/)).toBeInTheDocument();
+      expect(listExceptions).toHaveBeenCalledWith(undefined, "BATCH-SCOPED", { limit: 50, offset: 0, search: "" });
+    } finally { window.history.replaceState({}, "", "/"); }
+  });
   it("renders real exceptions with structural groups intact", async () => {
     vi.mocked(listExceptions).mockResolvedValue({
       exceptions: [

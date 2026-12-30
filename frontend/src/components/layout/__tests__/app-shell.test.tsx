@@ -38,14 +38,10 @@ describe("AppShell & Navigation", () => {
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
     const links = within(nav).getAllByRole("link");
 
-    expect(links).toHaveLength(7);
-    expect(within(nav).getByRole("link", { name: /Dashboard/i })).toHaveAttribute("href", "/");
-    expect(within(nav).getByRole("link", { name: /Batches/i })).toHaveAttribute("href", "/batches");
-    expect(within(nav).getByRole("link", { name: /Upload/i })).toHaveAttribute("href", "/upload");
-    expect(within(nav).getByRole("link", { name: /Reviews/i })).toHaveAttribute("href", "/reviews");
-    expect(within(nav).getByRole("link", { name: /Exceptions/i })).toHaveAttribute("href", "/exceptions");
-    expect(within(nav).getByRole("link", { name: /Model Evaluation/i })).toHaveAttribute("href", "/model-evaluation");
-    expect(within(nav).getByRole("link", { name: /Portfolio/i })).toHaveAttribute("href", "/portfolio");
+    expect(links).toHaveLength(5);
+    for (const [name, href] of [["Overview", "/"], ["Reconcile", "/upload"], ["Review Queue", "/reviews"], ["Exceptions", "/exceptions"], ["Analytics", "/portfolio"]]) {
+      expect(within(nav).getByRole("link", { name })).toHaveAttribute("href", href);
+    }
   });
 
   it("2b. Upload is correctly marked active on '/upload'", () => {
@@ -57,8 +53,8 @@ describe("AppShell & Navigation", () => {
     );
 
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    const uploadLink = within(nav).getByRole("link", { name: /Upload/i });
-    const dashboardLink = within(nav).getByRole("link", { name: /Dashboard/i });
+    const uploadLink = within(nav).getByRole("link", { name: /Reconcile/i });
+    const dashboardLink = within(nav).getByRole("link", { name: /Overview/i });
 
     expect(uploadLink).toHaveAttribute("aria-current", "page");
     expect(dashboardLink).not.toHaveAttribute("aria-current");
@@ -73,8 +69,8 @@ describe("AppShell & Navigation", () => {
     );
 
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    const modelEvalLink = within(nav).getByRole("link", { name: /Model Evaluation/i });
-    const dashboardLink = within(nav).getByRole("link", { name: /Dashboard/i });
+    const modelEvalLink = within(nav).getByRole("link", { name: /Analytics/i });
+    const dashboardLink = within(nav).getByRole("link", { name: /Overview/i });
 
     expect(modelEvalLink).toHaveAttribute("aria-current", "page");
     expect(dashboardLink).not.toHaveAttribute("aria-current");
@@ -89,15 +85,13 @@ describe("AppShell & Navigation", () => {
     );
 
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    const dashboardLink = within(nav).getByRole("link", { name: /Dashboard/i });
-    const batchesLink = within(nav).getByRole("link", { name: /Batches/i });
-    const uploadLink = within(nav).getByRole("link", { name: /Upload/i });
-    const reviewsLink = within(nav).getByRole("link", { name: /Reviews/i });
+    const dashboardLink = within(nav).getByRole("link", { name: /Overview/i });
+    const uploadLink = within(nav).getByRole("link", { name: /Reconcile/i });
+    const reviewsLink = within(nav).getByRole("link", { name: /Review Queue/i });
     const exceptionsLink = within(nav).getByRole("link", { name: /Exceptions/i });
-    const modelEvalLink = within(nav).getByRole("link", { name: /Model Evaluation/i });
+    const modelEvalLink = within(nav).getByRole("link", { name: /Analytics/i });
 
     expect(dashboardLink).toHaveAttribute("aria-current", "page");
-    expect(batchesLink).not.toHaveAttribute("aria-current");
     expect(uploadLink).not.toHaveAttribute("aria-current");
     expect(reviewsLink).not.toHaveAttribute("aria-current");
     expect(exceptionsLink).not.toHaveAttribute("aria-current");
@@ -106,7 +100,6 @@ describe("AppShell & Navigation", () => {
 
   it("4. Batches is correctly active on batch routes (list and detail)", () => {
     const batchRoutes = [
-      "/batches",
       "/batches/BATCH-2026-09",
       "/batches/BATCH-2026-09/decisions",
       "/decisions/DEC-001",
@@ -121,9 +114,8 @@ describe("AppShell & Navigation", () => {
       );
 
       const nav = screen.getByRole("navigation", { name: "Sidebar" });
-      const dashboardLink = within(nav).getByRole("link", { name: /Dashboard/i });
-      const batchesLink = within(nav).getByRole("link", { name: /Batches/i });
-
+      const dashboardLink = within(nav).getByRole("link", { name: /Overview/i });
+      const batchesLink = within(nav).getByRole("link", { name: /Reconcile/i });
       expect(batchesLink).toHaveAttribute("aria-current", "page");
       expect(dashboardLink).not.toHaveAttribute("aria-current");
 
@@ -143,8 +135,8 @@ describe("AppShell & Navigation", () => {
       );
 
       const nav = screen.getByRole("navigation", { name: "Sidebar" });
-      const reviewsLink = within(nav).getByRole("link", { name: /Reviews/i });
-      const dashboardLink = within(nav).getByRole("link", { name: /Dashboard/i });
+      const reviewsLink = within(nav).getByRole("link", { name: /Review Queue/i });
+      const dashboardLink = within(nav).getByRole("link", { name: /Overview/i });
 
       expect(reviewsLink).toHaveAttribute("aria-current", "page");
       expect(dashboardLink).not.toHaveAttribute("aria-current");
@@ -166,7 +158,7 @@ describe("AppShell & Navigation", () => {
 
       const nav = screen.getByRole("navigation", { name: "Sidebar" });
       const exceptionsLink = within(nav).getByRole("link", { name: /Exceptions/i });
-      const dashboardLink = within(nav).getByRole("link", { name: /Dashboard/i });
+      const dashboardLink = within(nav).getByRole("link", { name: /Overview/i });
 
       expect(exceptionsLink).toHaveAttribute("aria-current", "page");
       expect(dashboardLink).not.toHaveAttribute("aria-current");
@@ -195,7 +187,7 @@ describe("AppShell & Navigation", () => {
 
     // Within mobile drawer, navigation items are present
     const mobileNav = within(mobileDialog).getByRole("navigation", { name: "Mobile" });
-    expect(within(mobileNav).getByRole("link", { name: /Dashboard/i })).toBeInTheDocument();
+    expect(within(mobileNav).getByRole("link", { name: /Overview/i })).toBeInTheDocument();
 
     // Close via close button
     const closeBtn = within(mobileDialog).getByRole("button", { name: "Close navigation menu" });
@@ -220,7 +212,7 @@ describe("AppShell & Navigation", () => {
     );
 
     const nav = screen.getByRole("navigation", { name: "Sidebar" });
-    const expectedRoutes = ["/", "/batches", "/upload", "/reviews", "/exceptions", "/model-evaluation"];
+    const expectedRoutes = ["/", "/upload", "/reviews", "/exceptions", "/portfolio"];
 
     expectedRoutes.forEach((route) => {
       const link = within(nav).getByRole("link", {
@@ -235,22 +227,22 @@ describe("AppShell & Navigation", () => {
     mockPathname = "/";
     const { rerender } = render(<Breadcrumbs />);
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
-    expect(screen.getByText("Dashboard")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Overview")).toHaveAttribute("aria-current", "page");
 
     // Upload route
     mockPathname = "/upload";
     rerender(<Breadcrumbs />);
-    expect(screen.getByText("Upload")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Reconcile")).toHaveAttribute("aria-current", "page");
 
     // Model Evaluation route
     mockPathname = "/model-evaluation";
     rerender(<Breadcrumbs />);
-    expect(screen.getByText("Model Evaluation")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Model evaluation")).toHaveAttribute("aria-current", "page");
 
     // Nested batch route
     mockPathname = "/batches/BATCH-001";
     rerender(<Breadcrumbs />);
-    expect(screen.getByRole("link", { name: "Batches" })).toHaveAttribute("href", "/batches");
+    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/");
     expect(screen.getByText("BATCH-001")).toHaveAttribute("aria-current", "page");
 
     // Nested decision route
@@ -262,7 +254,7 @@ describe("AppShell & Navigation", () => {
     // Nested review route
     mockPathname = "/reviews/REV-999";
     rerender(<Breadcrumbs />);
-    expect(screen.getByRole("link", { name: "Reviews" })).toHaveAttribute("href", "/reviews");
+    expect(screen.getByRole("link", { name: "Review Queue" })).toHaveAttribute("href", "/reviews");
     expect(screen.getByText("REV-999")).toHaveAttribute("aria-current", "page");
 
     // Nested exception route
@@ -279,6 +271,9 @@ describe("AppShell & Navigation", () => {
 
     expect(isNavItemActive("/upload", "/upload")).toBe(true);
     expect(isNavItemActive("/upload", "/batches")).toBe(false);
+    expect(isNavItemActive("/upload", "/batches/BATCH-1/decisions")).toBe(true);
+    expect(isNavItemActive("/upload", "/decisions/DEC-1")).toBe(true);
+    expect(isNavItemActive("/portfolio", "/model-evaluation")).toBe(true);
 
     expect(isNavItemActive("/batches", "/batches")).toBe(true);
     expect(isNavItemActive("/batches", "/batches/BATCH-1")).toBe(true);

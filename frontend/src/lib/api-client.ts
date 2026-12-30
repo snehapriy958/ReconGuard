@@ -129,7 +129,7 @@ export function getBatch(batchId: string): Promise<BatchDetail> {
 }
 
 export function getBatchDecisions(
-  batchId: string, options?: PageOptions & { decision?: string; relationship?: string }
+  batchId: string, options?: PageOptions & { decision?: string; relationship?: string; risk?: "flagged" | "none" }
 ): Promise<{ batch_id: string; decisions: Decision[]; page?: PageInfo }> {
   return request(`/batches/${batchId}/decisions${queryString(options)}`);
 }

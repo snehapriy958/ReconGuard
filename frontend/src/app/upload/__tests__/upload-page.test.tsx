@@ -51,8 +51,9 @@ S002,Beta LLC,250.50,2026-03-02`;
   it("1. upload page renders title and descriptions", () => {
     render(<UploadPage />);
 
-    expect(screen.getByRole("heading", { name: "Upload Reconciliation Batch" })).toBeInTheDocument();
-    expect(screen.getByText(/Submit your internal accounts ledger and external settlement files/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Reconcile records" })).toBeInTheDocument();
+    expect(screen.getByText(/Run a synthetic sample or submit a ledger and settlement CSV pair/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run sample reconciliation" })).toBeEnabled();
     expect(screen.getByText(/Processing Note/i)).toBeInTheDocument();
   });
 

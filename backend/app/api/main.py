@@ -3,7 +3,7 @@ ReconLens — FastAPI backend. Deliberately no LLM agents, no RAG, no chatbot
 layer — per spec section 5, the learned reconciliation engine IS the AI
 here; this layer is orchestration, persistence, and human oversight.
 """
-from typing import Optional
+from typing import Literal, Optional
 import logging
 import os
 from urllib.parse import urlsplit
@@ -384,7 +384,22 @@ async def upload_batch(
 @router.get("/batches/{batch_id}")
 def get_batch(batch_id: str, db: Session = Depends(get_db), principal: Principal = Depends(get_principal)):
     batch = _batch_in_workspace(db, batch_id, principal, read=True)
+    reconciled = None
+    if batch.status == "COMPLETED":
+        # Count distinct source IDs across completed workflow decisions, including
+        # structural groups and records shared by multiple candidates.
+        rows = db.query(ReconciliationDecision.ledger_record_ids, ReconciliationDecision.settlement_record_ids).filter(
+            ReconciliationDecision.batch_id == batch.id,
+            ReconciliationDecision.workflow_state.in_(["AUTO_MATCHED", "APPROVED_BY_REVIEWER"]),
+        )
+        ledger_ids, settlement_ids = set(), set()
+        for lids, sids in rows:
+            ledger_ids.update(lids or [])
+            settlement_ids.update(sids or [])
+        reconciled = {"ledger": len(ledger_ids), "settlement": len(settlement_ids)}
     return {"batch_id": batch.id, "status": batch.status, "summary": batch.summary,
+            "n_ledger_records": batch.n_ledger_records, "n_settlement_records": batch.n_settlement_records,
+            "reconciled_source_records": reconciled,
             "created_at": batch.created_at.isoformat(),
             "completed_at": batch.completed_at.isoformat() if batch.completed_at else None,
             "failure_reason": batch.failure_reason, "read_only": batch.workspace_id == SHOWCASE_WORKSPACE}
@@ -393,6 +408,7 @@ def get_batch(batch_id: str, db: Session = Depends(get_db), principal: Principal
 @router.get("/batches/{batch_id}/decisions")
 def get_batch_decisions(batch_id: str, limit: int = Query(100, ge=1, le=100), offset: int = Query(0, ge=0),
                         decision: Optional[str] = None, relationship: Optional[str] = None,
+                        risk: Optional[Literal["flagged", "none"]] = None,
                         search: Optional[str] = Query(None, max_length=100),
                         db: Session = Depends(get_db), principal: Principal = Depends(get_principal)):
     _batch_in_workspace(db, batch_id, principal, read=True)
@@ -401,6 +417,10 @@ def get_batch_decisions(batch_id: str, limit: int = Query(100, ge=1, le=100), of
         q = q.filter(ReconciliationDecision.decision == decision)
     if relationship:
         q = q.filter(ReconciliationDecision.relationship_type == relationship)
+    if risk:
+        from sqlalchemy import func
+        flag_count = func.json_array_length(ReconciliationDecision.risk_flags)
+        q = q.filter(flag_count > 0 if risk == "flagged" else flag_count == 0)
     q = _search(q, search, ReconciliationDecision.ledger_record_ids, ReconciliationDecision.settlement_record_ids)
     rows, page = _page(q, [ReconciliationDecision.created_at, ReconciliationDecision.id], limit, offset)
     return {"batch_id": batch_id, "decisions": [_decision_to_dict(d) for d in rows], "page": page}
@@ -739,7 +759,7 @@ def process_demo_dataset_batch(dataset_id: str, db: Session = Depends(get_db),
         from backend.app.seed_showcase import showcase_records
         with processing_slot(db):
             check_demo_capacity(db, principal)
-            ledger_records, settlement_records = showcase_records(250)
+            ledger_records, settlement_records = showcase_records(250, fictional_merchants=True)
             validate_online_records(ledger_records, settlement_records)
             batch = process_online_batch(db, ledger_records, settlement_records, principal)
         return {"batch_id": batch.id, "status": batch.status, "summary": batch.summary}

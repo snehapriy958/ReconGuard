@@ -45,10 +45,10 @@ export function ConfidenceDistributionChart({ decisions }: { decisions: Decision
           Confidence distribution
         </CardTitle>
         <p className="mb-4 text-xs text-slate-400">
-          Calibrated probability across {decisions.length} candidates.
+          Model match probability across {decisions.length} candidates.
           Dashed lines mark the real auto-match ({Math.round(high * 100)}%)
           and review ({Math.round(low * 100)}%) thresholds. Confidence
-          reflects the model&apos;s calibrated estimate — it is not a
+          reflects the model&apos;s estimate and is not a
           guarantee of correctness.
         </p>
         <ResponsiveContainer width="100%" height={220}>

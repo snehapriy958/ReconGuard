@@ -127,11 +127,10 @@ export function DemoScenarioSelector({
                     <span className="text-slate-400">CSV:</span>
                     <a
                       href={getDemoDatasetFileUrl(scenario.id, "ledger")}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      download
                       className="inline-flex items-center gap-0.5 text-slate-600 hover:text-slate-900 underline"
-                      title="Inspect ledger CSV"
-                      aria-label={`Inspect ledger CSV for ${scenario.name}`}
+                      title="Download ledger CSV"
+                      aria-label={`Download ledger CSV for ${scenario.name}`}
                     >
                       <Download className="h-3 w-3" />
                       Ledger
@@ -139,11 +138,10 @@ export function DemoScenarioSelector({
                     <span className="text-slate-300">·</span>
                     <a
                       href={getDemoDatasetFileUrl(scenario.id, "settlement")}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      download
                       className="inline-flex items-center gap-0.5 text-slate-600 hover:text-slate-900 underline"
-                      title="Inspect settlement CSV"
-                      aria-label={`Inspect settlement CSV for ${scenario.name}`}
+                      title="Download settlement CSV"
+                      aria-label={`Download settlement CSV for ${scenario.name}`}
                     >
                       <Download className="h-3 w-3" />
                       Settlement

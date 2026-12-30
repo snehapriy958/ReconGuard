@@ -20,10 +20,11 @@ export function RecruiterSampleButton() {
     } finally { setBusy(false); }
   }
   return <div className="space-y-2">
-    <button type="button" disabled={busy} onClick={run} className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-50 disabled:opacity-60">
-      {busy ? "Reconciling sample…" : "Run 250-record sample"}
+    <button type="button" disabled={busy} onClick={run} className="rg-primary disabled:opacity-60">
+      {busy ? "Reconciling sample…" : "Run sample reconciliation"}
     </button>
     {busy && <p role="status" className="text-sm text-slate-600">Matching and saving evidence. This may take a minute.</p>}
+    {!busy && <p className="text-xs text-slate-600">Runs the curated synthetic sample in this workspace.</p>}
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
   </div>;
 }

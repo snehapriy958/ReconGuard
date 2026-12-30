@@ -4,6 +4,7 @@ import { useApi } from "@/lib/use-api";
 import { getPortfolioAnalytics } from "@/lib/api-client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/dashboard/states";
+import { AnalyticsNav } from "@/components/layout/analytics-nav";
 
 const money = (value: number) => new Intl.NumberFormat("en-IN", {
   style: "currency", currency: "INR", maximumFractionDigits: 0,
@@ -14,6 +15,7 @@ export default function PortfolioPage() {
   return <main className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
     <header><h1 className="text-2xl font-bold text-slate-900">Portfolio analytics</h1>
       <p className="mt-1 text-sm text-slate-500">Read-only totals across completed reconciliation batches.</p></header>
+    <AnalyticsNav current="portfolio" />
     {state.status === "loading" && <LoadingState label="Loading portfolio analytics…" />}
     {state.status === "error" && <ErrorState error={state.error} onRetry={state.refetch} />}
     {state.status === "success" && <>

@@ -157,7 +157,7 @@ export default function BatchDashboard({
                           {state.data.summary.total_records.toLocaleString()}{" "}
                           source records evaluated across{" "}
                           {state.data.summary.candidates_generated.toLocaleString()}{" "}
-                          candidate relationships.
+                          candidate groups. Each group receives a decision and may contain multiple source records.
                         </p>
                       </div>
                     </div>
@@ -165,52 +165,50 @@ export default function BatchDashboard({
 
                   <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                     <StatCard
-                      label="Total records"
+                      label="Source records"
                       value={state.data.summary.total_records}
+                      hint={state.data.n_ledger_records !== undefined ? `${state.data.n_ledger_records} ledger · ${state.data.n_settlement_records} settlement` : undefined}
                     />
 
                     <StatCard
-                      label="Candidates generated"
+                      label="Candidate groups"
                       value={state.data.summary.candidates_generated}
                     />
 
                     <StatCard
-                      label="Auto-matched"
+                      label="Auto-match decisions"
                       value={state.data.summary.high_confidence_matches}
                       tone="success"
                     />
 
                     <StatCard
-                      label="Needs review"
+                      label="Review decisions"
                       value={state.data.summary.needs_review}
                       tone="warning"
                     />
 
                     <StatCard
-                      label="Likely no match"
-                      value={state.data.summary.likely_no_match}
-                      tone="neutral"
-                    />
-
-                    <StatCard
-                      label="Exceptions"
+                      label="No-match decisions"
                       value={state.data.summary.exceptions}
                       tone="danger"
                     />
 
                     <StatCard
-                      label="Structural matches"
+                      label="Structural groups"
                       value={state.data.summary.structural_matches}
                       tone="info"
                       hint={`${state.data.summary.one_to_many_matches.toLocaleString()} one-to-many · ${state.data.summary.many_to_one_matches.toLocaleString()} many-to-one`}
                     />
 
                     <StatCard
-                      label="Risk-flagged"
+                      label="Risk-flagged decisions"
                       value={state.data.summary.risk_flagged_decisions}
                       tone="warning"
                     />
                   </div>
+                  {state.data.reconciled_source_records && <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+                    <strong>Reconciled source records</strong> · {state.data.reconciled_source_records.ledger.toLocaleString()} ledger and {state.data.reconciled_source_records.settlement.toLocaleString()} settlement. Each source record is counted once after an automatic match or reviewer approval.
+                  </p>}
 
                   {/* Human review callout */}
                   {state.data.summary.needs_review > 0 && (
@@ -235,7 +233,7 @@ export default function BatchDashboard({
                       </div>
 
                       <Link
-                        href="/reviews"
+                        href={`/reviews?batch_id=${encodeURIComponent(batchId)}`}
                         className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700"
                       >
                         Open review queue
@@ -264,7 +262,7 @@ export default function BatchDashboard({
                     </h2>
 
                     <p className="mt-1 text-sm text-slate-500">
-                      Outcome mix, calibrated confidence and exception causes
+                      Candidate outcomes, match probabilities and exception causes
                       for this reconciliation run.
                     </p>
                   </div>

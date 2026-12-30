@@ -1,26 +1,117 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f3f6fa;
+  --foreground: #182b43;
+  --brand: #087f83;
+  --line: #dce4ed;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Segoe UI", Inter, Arial, Helvetica, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+  --color-slate-50: #f4f7fa;
+  --color-slate-100: #eaf0f5;
+  --color-slate-200: #dce4ed;
+  --color-slate-300: #bfccda;
+  --color-slate-400: #78899d;
+  --color-slate-500: #53677e;
+  --color-slate-600: #435870;
+  --color-slate-700: #30465e;
+  --color-slate-800: #213951;
+  --color-slate-900: #172d46;
+  --color-slate-950: #10243c;
 }
 
-html {
-  background: var(--background);
-}
-
+html { background: var(--background); }
 body {
   min-height: 100%;
-  background:
-    radial-gradient(circle at 50% -20%, rgba(59, 130, 246, 0.07), transparent 38%),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", Inter, Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #087f83; outline-offset: 3px; }
+button:not(:disabled), select { cursor: pointer; }
+
+.rg-eyebrow {
+  color: #47647a;
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.rg-page { width: 100%; max-width: 90rem; margin-inline: auto; padding: 1.5rem; }
+.rg-panel {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: white;
+  box-shadow: 0 2px 5px rgb(16 36 60 / .035);
+}
+.rg-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #28445e;
+  border-radius: 1.25rem;
+  background: linear-gradient(118deg, #10243c 5%, #173b50 65%, #075e66 100%);
+  color: white;
+}
+.rg-hero::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  width: 24rem;
+  height: 24rem;
+  right: -11rem;
+  top: -13rem;
+  border: 1px solid rgb(157 231 222 / .2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5rem rgb(157 231 222 / .035), 0 0 0 5rem rgb(157 231 222 / .025);
+}
+.rg-primary, .rg-secondary, .rg-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.625rem;
+  padding: .625rem 1rem;
+  border-radius: .625rem;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: background-color .15s, border-color .15s;
+}
+.rg-primary { background: #17334d; color: white; border: 1px solid #17334d; }
+.rg-primary:hover { background: #254961; }
+.rg-secondary { background: white; color: #213951; border: 1px solid #cbd7e2; }
+.rg-secondary:hover { background: #edf4f7; border-color: #9bb4c5; }
+.rg-light { background: #f5fffd; color: #104a50; border: 1px solid #d0f3ed; }
+.rg-light:hover { background: #d9f5ef; }
+.rg-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  border: 1px solid #c9e5e2;
+  border-radius: 999px;
+  background: #eaf7f4;
+  color: #14635e;
+  padding: .25rem .625rem;
+  font-size: .6875rem;
+  font-weight: 700;
+}
+.rg-metric { min-width: 0; padding: 1.125rem; }
+.rg-metric strong { display: block; margin-top: .5rem; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 650; letter-spacing: -.045em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.rg-metric p { color: #53677e; font-size: .75rem; font-weight: 600; }
+.rg-table { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
+.rg-table th { background: #f1f5f8; color: #435870; font-size: .75rem; font-weight: 650; }
+.rg-table th, .rg-table td { padding: .875rem 1rem; border-bottom: 1px solid #e5ebf1; }
+.rg-table tbody tr:hover { background: #f6f9fb; }
+@media (min-width: 768px) { .rg-page { padding: 2rem 2.25rem; } }
+@media (min-width: 1280px) { .rg-page { padding: 2.5rem 3rem; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

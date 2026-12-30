@@ -15,13 +15,14 @@ SEED = 42
 LEDGER_COUNT = 500
 
 
-def showcase_records(ledger_count=LEDGER_COUNT):
+def showcase_records(ledger_count=LEDGER_COUNT, *, fictional_merchants=False):
     from ml.data_generation.generate import generate
     from backend.app.csv_validator import validate_and_parse_csv
     with tempfile.TemporaryDirectory(prefix="rg-showcase-") as tmp:
         path = Path(tmp)
         with redirect_stdout(io.StringIO()):
-            generate(ledger_count, SEED, path, 1.0, .14, 3, "test", 0)
+            generate(ledger_count, SEED, path, 1.0, .14, 3, "test", 0,
+                     fictional_merchants=fictional_merchants)
         ledger, le = validate_and_parse_csv((path / "ledger.csv").read_bytes(), "ledger")
         settlement, se = validate_and_parse_csv((path / "settlement.csv").read_bytes(), "settlement")
         mapping = json.loads((path / "_hidden_match_map.json").read_text(encoding="utf-8"))
@@ -50,12 +51,16 @@ def showcase_records(ledger_count=LEDGER_COUNT):
 def seed(db):
     from backend.app.models.batch import Batch
     from backend.app.pipeline import process_batch
-    ledger, settlement = showcase_records()
+    ledger, settlement = showcase_records(fictional_merchants=True)
     from backend.app.idempotency import compute_batch_hash
     expected = compute_batch_hash(ledger, settlement)
     with processing_slot(db):
         existing = db.query(Batch).filter_by(workspace_id=SHOWCASE_WORKSPACE).all()
         if existing:
+            # Existing showcases retain their historical records and evidence.
+            if len(existing) == 1 and existing[0].batch_hash != expected:
+                legacy_ledger, legacy_settlement = showcase_records()
+                expected = compute_batch_hash(legacy_ledger, legacy_settlement)
             if len(existing) != 1 or existing[0].batch_hash != expected or existing[0].status != "COMPLETED":
                 raise RuntimeError("Existing showcase differs or is incomplete; manual review required")
             return existing[0].id

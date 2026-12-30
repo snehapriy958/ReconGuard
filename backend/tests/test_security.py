@@ -106,6 +106,46 @@ def test_authentication_required_and_tampering_rejected(client):
     assert c.get("/batches", headers=credentials()).status_code == 200
 
 
+def test_decision_filters_apply_before_pagination_and_remain_workspace_scoped(client):
+    c, db = client
+    for index, flags, relationship, outcome in [
+        (2, [], "one_to_one", "NEEDS_REVIEW"),
+        (3, ["AMOUNT_MISMATCH"], "one_to_many", "LIKELY_NO_MATCH"),
+        (4, ["AMOUNT_MISMATCH"], "one_to_many", "NEEDS_REVIEW"),
+    ]:
+        db.add(ReconciliationDecision(
+            id=f"d{index}", batch_id="b1", ledger_record_ids=[f"l{index}"],
+            settlement_record_ids=[f"s{index}"], relationship_type=relationship,
+            raw_probability=.5, calibrated_probability=.5, high_threshold=.9, low_threshold=.2,
+            decision=outcome, workflow_state="NEEDS_REVIEW", risk_flags=flags,
+        ))
+    db.commit()
+    params = {"decision": "NEEDS_REVIEW", "relationship": "one_to_many", "risk": "flagged", "limit": 1}
+    response = c.get("/batches/b1/decisions", params=params, headers=credentials())
+    assert response.status_code == 200
+    assert response.json()["page"]["total"] == 1
+    assert [d["decision_id"] for d in response.json()["decisions"]] == ["d4"]
+    assert c.get("/batches/b1/decisions", params={"risk": "none"}, headers=credentials()).json()["page"]["total"] == 2
+    assert c.get("/batches/b1/decisions", params=params, headers=credentials("other")).status_code == 404
+    assert c.get("/batches/b1/decisions", params={"risk": "invalid"}, headers=credentials()).status_code == 422
+
+
+def test_reconciled_source_counts_are_distinct_and_exclude_unresolved(client):
+    c, db = client
+    original = db.query(ReconciliationDecision).filter_by(id="d1").one()
+    original.workflow_state = "AUTO_MATCHED"
+    for identifier, state, lids, sids in [
+        ("d2", "APPROVED_BY_REVIEWER", ["l1", "l2"], ["s2"]),
+        ("d3", "NEEDS_REVIEW", ["l3"], ["s3"]),
+    ]:
+        db.add(ReconciliationDecision(id=identifier, batch_id="b1", ledger_record_ids=lids,
+            settlement_record_ids=sids, relationship_type="many_to_one", raw_probability=.5,
+            calibrated_probability=.5, high_threshold=.9, low_threshold=.2,
+            decision="NEEDS_REVIEW", workflow_state=state, risk_flags=[]))
+    db.commit()
+    assert c.get("/batches/b1", headers=credentials()).json()["reconciled_source_records"] == {"ledger": 2, "settlement": 2}
+
+
 def test_expired_token_rejected(monkeypatch):
     import backend.app.security as security
     token = issue_token(Principal("a", "alice", "reviewer"), ttl=1)

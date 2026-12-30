@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { listReviews } from "@/lib/api-client";
 import { useApi } from "@/lib/use-api";
@@ -30,13 +31,18 @@ const STATUS_TABS: {
 ];
 
 export default function ReviewQueuePage() {
+  return <Suspense fallback={<LoadingState label="Loading review queue…" />}><ReviewQueue /></Suspense>;
+}
+
+function ReviewQueue() {
+  const batchId = useSearchParams()?.get("batch_id") || undefined;
   const [tab, setTab] = useState<ReviewStatus | "ALL">("OPEN");
   const [offset, setOffset] = useState(0);
   const [search, setSearch] = useState("");
 
   const state = useApi(
-    () => listReviews(tab === "ALL" ? undefined : tab, undefined, { limit: 50, offset, search }),
-    [tab, offset, search]
+    () => listReviews(tab === "ALL" ? undefined : tab, batchId, { limit: 50, offset, search }),
+    [tab, offset, search, batchId]
   );
 
   const sorted =
@@ -63,7 +69,7 @@ export default function ReviewQueuePage() {
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
         >
           <span aria-hidden="true">←</span>
-          All batches
+          Overview
         </Link>
 
         {/* Page header */}
@@ -91,6 +97,8 @@ export default function ReviewQueuePage() {
                 approval. Review the evidence and make the final operational
                 decision.
               </p>
+              {batchId ? <p className="mt-2 text-sm text-teal-800">Batch scope · <Link className="underline" href="/reviews">Show all authorized reviews</Link></p> :
+                <p className="mt-2 text-sm text-slate-600">Scope · Your workspace and the shared read-only showcase</p>}
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
@@ -121,9 +129,9 @@ export default function ReviewQueuePage() {
             </button>
           ))}
         </div>
-        <form className="mb-4" onSubmit={e => { e.preventDefault(); setSearch(String(new FormData(e.currentTarget).get("search") || "")); setOffset(0); }}>
-          <label className="text-sm">Search record ID <input name="search" maxLength={100} className="rounded border bg-white p-2" /></label>
-          <button className="ml-2 rounded border px-3 py-2 text-sm">Search</button>
+        <form className="mb-4 flex items-end gap-2" onSubmit={e => { e.preventDefault(); setSearch(String(new FormData(e.currentTarget).get("search") || "")); setOffset(0); }}>
+          <label className="flex min-w-0 flex-col gap-1 text-sm">Search record ID<input name="search" maxLength={100} className="min-w-0 rounded border bg-white p-2" /></label>
+          <button className="rounded border px-3 py-2 text-sm">Search</button>
         </form>
         {state.status === "success" && <PageControls page={state.data.page} onOffset={setOffset} />}
 
@@ -203,6 +211,7 @@ export default function ReviewQueuePage() {
                             {r.batch_id}
                           </p>
                         )}
+                        {r.read_only && <span className="rg-scope mt-2">Shared · read-only</span>}
                       </div>
 
                       {/* Confidence */}
@@ -214,7 +223,7 @@ export default function ReviewQueuePage() {
                         </p>
 
                         <p className="mt-0.5 text-xs text-slate-400">
-                          calibrated confidence
+                          match probability
                         </p>
                       </div>
                     </div>

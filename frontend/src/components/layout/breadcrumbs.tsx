@@ -16,36 +16,37 @@ export function Breadcrumbs() {
   const crumbs: Crumb[] = [];
 
   if (pathname === "/") {
-    crumbs.push({ label: "Dashboard" });
+    crumbs.push({ label: "Overview" });
   } else if (pathname === "/upload") {
-    crumbs.push({ label: "Upload" });
+    crumbs.push({ label: "Reconcile" });
   } else if (pathname === "/batches") {
-    crumbs.push({ label: "Batches" });
+    crumbs.push({ label: "Overview" });
   } else if (pathname.startsWith("/batches/")) {
     const parts = pathname.split("/").filter(Boolean);
     // parts[0] is 'batches', parts[1] is batchId, parts[2] might be 'decisions'
-    crumbs.push({ label: "Batches", href: "/batches" });
+    crumbs.push({ label: "Overview", href: "/" });
     if (parts[1]) {
       const batchId = decodeURIComponent(parts[1]);
-      if (parts[2] === "decisions") {
+      if (parts[2]) {
         crumbs.push({ label: batchId, href: `/batches/${parts[1]}`, isMono: true });
-        crumbs.push({ label: "Decisions" });
+        const labels: Record<string, string> = { decisions: "Decisions", transactions: "Source transactions", audit: "Audit timeline" };
+        crumbs.push({ label: labels[parts[2]] ?? parts[2] });
       } else {
         crumbs.push({ label: batchId, isMono: true });
       }
     }
   } else if (pathname.startsWith("/decisions/")) {
     const parts = pathname.split("/").filter(Boolean);
-    crumbs.push({ label: "Batches", href: "/batches" });
+    crumbs.push({ label: "Overview", href: "/" });
     crumbs.push({ label: "Decisions" });
     if (parts[1]) {
       crumbs.push({ label: decodeURIComponent(parts[1]), isMono: true });
     }
   } else if (pathname === "/reviews") {
-    crumbs.push({ label: "Reviews" });
+    crumbs.push({ label: "Review Queue" });
   } else if (pathname.startsWith("/reviews/")) {
     const parts = pathname.split("/").filter(Boolean);
-    crumbs.push({ label: "Reviews", href: "/reviews" });
+    crumbs.push({ label: "Review Queue", href: "/reviews" });
     if (parts[1]) {
       crumbs.push({ label: decodeURIComponent(parts[1]), isMono: true });
     }
@@ -58,11 +59,14 @@ export function Breadcrumbs() {
       crumbs.push({ label: decodeURIComponent(parts[1]), isMono: true });
     }
   } else if (pathname === "/model-evaluation") {
-    crumbs.push({ label: "Model Evaluation" });
+    crumbs.push({ label: "Analytics", href: "/portfolio" });
+    crumbs.push({ label: "Model evaluation" });
+  } else if (pathname === "/portfolio") {
+    crumbs.push({ label: "Analytics" });
   } else {
     // Generic fallback for any other nested route
     const parts = pathname.split("/").filter(Boolean);
-    crumbs.push({ label: "Dashboard", href: "/" });
+    crumbs.push({ label: "Overview", href: "/" });
     parts.forEach((p, idx) => {
       const isLast = idx === parts.length - 1;
       crumbs.push({

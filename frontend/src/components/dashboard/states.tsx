@@ -4,7 +4,7 @@ import type { ApiError } from "@/lib/api-client";
 
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
-    <Card>
+    <Card role="status" aria-live="polite">
       <CardContent className="py-8 text-center text-sm text-slate-500">
         {label}
       </CardContent>
@@ -20,7 +20,7 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <Card className="border-red-200 bg-red-50">
+    <Card role="alert" className="border-red-200 bg-red-50">
       <CardContent className="py-6">
         <p className="text-sm font-medium text-red-800">Something went wrong</p>
         <p className="mt-1 text-sm text-red-700">{error.message}</p>

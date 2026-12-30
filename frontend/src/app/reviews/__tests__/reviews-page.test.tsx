@@ -6,6 +6,10 @@ import type { ReviewListItem } from "@/lib/api-types";
 vi.mock("@/lib/api-client", () => ({
   listReviews: vi.fn(),
 }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 
 import { listReviews } from "@/lib/api-client";
 
@@ -44,13 +48,24 @@ describe("ReviewQueuePage", () => {
     expect(screen.getByText("STL-002")).toBeInTheDocument();
   });
 
-  it("shows the original ML decision and calibrated confidence, kept visually separate", async () => {
+  it("shows the original ML decision and stored match probability separately", async () => {
     vi.mocked(listReviews).mockResolvedValue({
       reviews: [makeReview({ calibrated_probability: 0.71, original_ml_decision: "NEEDS_REVIEW" })],
     });
     render(<ReviewQueuePage />);
     expect(await screen.findByText("71%")).toBeInTheDocument();
     expect(screen.getByText(/ML: Needs Review/)).toBeInTheDocument();
+  });
+
+  it("requests the selected batch and labels read-only cases", async () => {
+    window.history.replaceState({}, "", "/reviews?batch_id=BATCH-SCOPED");
+    try {
+      vi.mocked(listReviews).mockResolvedValue({ reviews: [makeReview({ read_only: true })] });
+      render(<ReviewQueuePage />);
+      expect(await screen.findByText("Shared · read-only")).toBeInTheDocument();
+      expect(listReviews).toHaveBeenCalledWith("OPEN", "BATCH-SCOPED", { limit: 50, offset: 0, search: "" });
+      expect(screen.getByRole("link", { name: "Show all authorized reviews" })).toHaveAttribute("href", "/reviews");
+    } finally { window.history.replaceState({}, "", "/"); }
   });
 
   it("shows a clear empty state distinct from a loading state", async () => {

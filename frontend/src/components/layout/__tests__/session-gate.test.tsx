@@ -15,7 +15,7 @@ describe("SessionGate", () => {
       .mockResolvedValueOnce({ authenticated: true, demo_enabled: true });
     vi.mocked(startDemo).mockResolvedValue({ authenticated: true });
     render(<SessionGate>Workspace</SessionGate>);
-    fireEvent.click(await screen.findByRole("button", { name: "Explore Demo" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Start new demo session" }));
     await screen.findByText("Workspace");
     expect(startDemo).toHaveBeenCalledOnce();
     expect(loginWithToken).not.toHaveBeenCalled();
@@ -27,7 +27,7 @@ describe("SessionGate", () => {
     vi.mocked(loginWithToken).mockResolvedValue({ authenticated: true });
     render(<SessionGate>Workspace</SessionGate>);
     const input = await screen.findByLabelText("Access token");
-    expect(screen.queryByText("Explore Demo")).not.toBeInTheDocument();
+    expect(screen.queryByText("Start new demo session")).not.toBeInTheDocument();
     fireEvent.change(input, { target: { value: "signed-token" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(loginWithToken).toHaveBeenCalledWith("signed-token"));

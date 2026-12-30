@@ -11,11 +11,7 @@ import {
   DECISION_TONE,
   RELATIONSHIP_LABELS,
 } from "@/lib/decision-display";
-import { ConfidenceCard } from "@/components/decision/confidence-card";
-import { EvidenceSummary } from "@/components/decision/evidence-summary";
-import { EvidenceBreakdown } from "@/components/decision/evidence-breakdown";
-import { RawRecordComparison, WhatChanged } from "@/components/decision/record-comparison";
-import { OperationalRiskCard } from "@/components/decision/operational-risk-card";
+import { DecisionEvidence } from "@/components/decision/decision-evidence";
 import { ReviewHistory } from "@/components/decision/review-history";
 import { ReviewActions } from "@/components/decision/review-actions";
 
@@ -41,7 +37,7 @@ export default function ReviewDetailPage({
   }
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
+    <main className="mx-auto max-w-3xl p-4 sm:p-8">
       <Link href="/reviews" className="text-sm text-slate-500 hover:text-slate-700">
         ← Back to review queue
       </Link>
@@ -89,30 +85,7 @@ export default function ReviewDetailPage({
 
           {decisionState.status === "success" && (
             <>
-              <ConfidenceCard
-                probability={decisionState.data.probability}
-                decision={decisionState.data.decision}
-                thresholds={decisionState.data.thresholds}
-              />
-              <EvidenceSummary evidence={decisionState.data.evidence} />
-              {decisionState.data.all_features && (
-                <EvidenceBreakdown features={decisionState.data.all_features} />
-              )}
-              <RawRecordComparison
-                relationshipType={decisionState.data.relationship_type}
-                ledgerIds={decisionState.data.ledger_record_ids}
-                settlementIds={decisionState.data.settlement_record_ids}
-                ledgerRecords={decisionState.data.ledger_records}
-                settlementRecords={decisionState.data.settlement_records}
-              />
-              <WhatChanged
-                ledgerRecords={decisionState.data.ledger_records}
-                settlementRecords={decisionState.data.settlement_records}
-              />
-              <OperationalRiskCard
-                riskFlags={decisionState.data.risk_flags}
-                explanations={decisionState.data.risk_flag_explanations}
-              />
+              <DecisionEvidence decision={decisionState.data} />
 
               <ReviewHistory
                 modelDecision={decisionState.data.decision}

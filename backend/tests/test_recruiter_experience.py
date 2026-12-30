@@ -98,6 +98,14 @@ def test_dataset_reproducibility_and_online_bounds():
     with pytest.raises(HTTPException, match="Candidate work limit"):
         validate_online_records([dict(a[0][0])] * 48, [dict(a[0][0])] * 48)
     assert len({r["settlement_id"] for r in a[1]}) == len(a[1])
+
+
+def test_runtime_demo_uses_deterministic_fictional_merchants():
+    a = showcase_records(250, fictional_merchants=True)
+    assert a == showcase_records(250, fictional_merchants=True)
+    validate_online_records(*a)
+    assert all(row["vendor_name"].lower().startswith("synthetic ") for rows in a for row in rows)
+    assert a != showcase_records(250)
     assert any(r["settlement_id"].startswith("STL-DEMO-DUP") for r in a[1])
 
 

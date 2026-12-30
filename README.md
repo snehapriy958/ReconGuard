@@ -4,7 +4,7 @@ ReconGuard reconciles financial ledger entries with settlement records. It score
 
 ## Explore
 
-In the local demo, select **Explore Demo** to enter an isolated workspace without registration. Open the shared read-only showcase, search transactions, inspect a decision and its evidence, visit the review and exception queues, then run the 250-record sample in your own workspace. The audit timeline records the resulting events. Restricted staging disables anonymous demo access and uses operator-issued, expiring access tokens. See [deployment](DEPLOYMENT.md) for the staging setup.
+In the local demo, select **Start new demo session** to enter an isolated workspace without registration. Open the shared read-only showcase from Overview, or run the synthetic sample from Reconcile to create a writable batch. Inspect evidence, resolve a review and follow the batch audit timeline. Analytics links to portfolio and model evaluation. Existing authorized workspaces use access token sign in. Restricted staging disables anonymous demo access and uses operator-issued, expiring access tokens. See [deployment](DEPLOYMENT.md) for the staging setup.
 
 ![Reconciliation dashboard](docs/assets/batch-dashboard.png)
 

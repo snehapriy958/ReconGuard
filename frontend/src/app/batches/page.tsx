@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import HomePage from "../page";
-
+// Preserve existing bookmarks to the former duplicate overview.
 export default function BatchesPage() {
-  return <HomePage />;
+  redirect("/#batches");
 }

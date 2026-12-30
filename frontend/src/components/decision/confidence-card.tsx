@@ -27,7 +27,7 @@ export function ConfidenceCard({
           <span className="text-4xl font-semibold tabular-nums text-slate-900">
             {pct}%
           </span>
-          <span className="text-sm text-slate-500">Calibrated match probability</span>
+          <span className="text-sm text-slate-500">Model match probability</span>
         </div>
 
         <div className="mt-4 flex items-center gap-2">

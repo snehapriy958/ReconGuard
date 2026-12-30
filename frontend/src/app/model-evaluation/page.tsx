@@ -7,6 +7,7 @@ import { LoadingState, ErrorState } from "@/components/dashboard/states";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatPercent } from "@/lib/formatters";
+import { AnalyticsNav } from "@/components/layout/analytics-nav";
 import {
   BrainCircuit,
   Sliders,
@@ -49,6 +50,7 @@ export default function ModelEvaluationPage() {
         )}
       </div>
 
+      <AnalyticsNav current="model" />
       {state.status === "loading" && <LoadingState label="Loading model evaluation metrics…" />}
       {state.status === "error" && <ErrorState error={state.error} onRetry={state.refetch} />}
 
@@ -318,7 +320,7 @@ function EvaluationContent({ data }: { data: import("@/lib/api-types").ModelEval
                   <div className="rounded-md border border-slate-100 bg-slate-50/50 p-2.5">
                     <p className="text-xs text-slate-500">Validation Set</p>
                     <p className="text-lg font-bold text-slate-900">{data.dataset.validation_samples}</p>
-                    <p className="text-[10px] text-slate-400">calibration tuning</p>
+                    <p className="text-[10px] text-slate-500">validation</p>
                   </div>
                   <div className="rounded-md border border-blue-200 bg-blue-50/50 p-2.5">
                     <p className="text-xs text-blue-700">Held-Out Test</p>
@@ -524,7 +526,7 @@ function EvaluationContent({ data }: { data: import("@/lib/api-types").ModelEval
                 </Badge>
               </div>
               <CardDescription>
-                Comparison of raw model confidence vs calibrated probabilities for financial risk management
+                  Historical Phase 4 calibration experiment. The active production artifact uses an identity calibrator with no additional calibration.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -535,7 +537,7 @@ function EvaluationContent({ data }: { data: import("@/lib/api-types").ModelEval
                   <p className="text-xl font-bold font-mono text-slate-800">
                     {data.calibration.brier_score_before.toFixed(5)}
                   </p>
-                  <p className="text-[11px] text-slate-400">Extreme raw probabilities (sharp peak at 0/1)</p>
+                  <p className="text-[11px] text-slate-500">Before historical calibration</p>
                 </div>
 
                 <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
@@ -543,16 +545,16 @@ function EvaluationContent({ data }: { data: import("@/lib/api-types").ModelEval
                   <p className="text-xl font-bold font-mono text-slate-800">
                     {data.calibration.brier_score_after.toFixed(5)}
                   </p>
-                  <p className="text-[11px] text-slate-400">Platt sigmoid scaled probabilities</p>
+                  <p className="text-[11px] text-slate-500">After the reported {data.calibration.method} experiment</p>
                 </div>
 
                 <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
                   <p className="text-xs text-slate-500">Calibration Outcome</p>
                   <p className="text-sm font-semibold text-slate-800 mt-1">
-                    Continuous Smoothing
+                    {data.calibration.brier_improved ? "Lower Brier score" : "No Brier score improvement"}
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Avoided isotonic step collapse; preserved smooth threshold routing.
+                    Compare the reported scores alongside the methodology note.
                   </p>
                 </div>
               </div>

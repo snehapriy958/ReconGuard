@@ -25,7 +25,7 @@ export function BatchRecordBrowser({ batchId, kind }: { batchId: string; kind: "
       <label className="text-sm">{kind === "audit" ? "Event type" : "Record type"}
         <select value={type} onChange={e => { setType(e.target.value); setOffset(0); }} className="ml-2 rounded border bg-white p-2">
           <option value="">All</option>
-          {(kind === "audit" ? ["BATCH_CREATED", "PROCESSING_STARTED", "MODEL_EVALUATED", "AUTO_MATCH_CREATED", "REVIEW_TASK_CREATED", "EXCEPTION_CREATED", "BATCH_COMPLETED"] : ["LEDGER", "SETTLEMENT"]).map(t => <option key={t}>{t}</option>)}
+          {(kind === "audit" ? ["BATCH_CREATED", "PROCESSING_STARTED", "MODEL_EVALUATED", "AUTO_MATCH_CREATED", "REVIEW_TASK_CREATED", "REVIEW_APPROVED", "REVIEW_REJECTED", "EXCEPTION_CREATED", "BATCH_COMPLETED"] : ["LEDGER", "SETTLEMENT"]).map(t => <option key={t}>{t}</option>)}
         </select>
       </label>
       {kind === "transactions" && <form onSubmit={e => { e.preventDefault(); setSearch(String(new FormData(e.currentTarget).get("search") || "")); setOffset(0); }}>

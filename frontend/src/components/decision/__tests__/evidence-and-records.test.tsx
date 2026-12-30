@@ -164,6 +164,6 @@ describe("OperationalRiskCard", () => {
 
   it("states explicitly that risk does not modify the calibrated probability", () => {
     render(<OperationalRiskCard riskFlags={["STRUCTURAL_MATCH"]} explanations={{ STRUCTURAL_MATCH: "x" }} />);
-    expect(screen.getByText(/do not modify the model's calibrated probability/)).toBeInTheDocument();
+    expect(screen.getByText(/do not modify the model's probability/)).toBeInTheDocument();
   });
 });

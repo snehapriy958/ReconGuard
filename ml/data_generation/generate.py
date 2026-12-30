@@ -48,6 +48,25 @@ VENDORS = [
     "Cred Dreamplug Technologies Private Limited", "Meesho Fashnear Technologies",
 ]
 
+# Optional demo-only vocabulary. Historical training and benchmark generation
+# keeps the original vocabulary and random sequence.
+FICTIONAL_VENDORS = [
+    f"Synthetic {name} Limited" for name in (
+        "Asterbridge Supply", "Juniper Vale Logistics", "Copper Finch Retail",
+        "Harbor Lantern Services", "Maple Quay Trading", "Cedar Meridian Systems",
+        "Silver Orchard Foods", "Blue Heron Freight", "Amber Field Works",
+        "Willow Crest Commerce", "Quartz Meadow Supply", "North Fern Markets",
+        "River Ash Logistics", "Saffron Ridge Services", "Olive Harbor Retail",
+        "Birch Lantern Trading", "Copper Vale Systems", "Moss Bridge Foods",
+        "Cobalt Orchard Freight", "Heather Quay Commerce",
+    )
+]
+FICTIONAL_ABBREV = {
+    vendor: [vendor.replace("Limited", "Ltd"), vendor.replace(" Limited", ""),
+             vendor.upper()]
+    for vendor in FICTIONAL_VENDORS
+}
+
 VENDOR_ABBREV = {
     "Reliance Industries Limited": ["Reliance Ind Ltd", "RIL", "RIL Payment", "Reliance Inds Ltd"],
     "Tata Consultancy Services": ["TCS", "Tata Consult Services", "TCS Ltd"],
@@ -101,7 +120,7 @@ def _corrupt_vendor(rng: random.Random, vendor: str, severity: float, noise_leve
     if rng.random() > severity * noise_level:
         return vendor
     choice = rng.random()
-    abbrevs = VENDOR_ABBREV.get(vendor, [vendor])
+    abbrevs = VENDOR_ABBREV.get(vendor, FICTIONAL_ABBREV.get(vendor, [vendor]))
     if choice < 0.5:
         return rng.choice(abbrevs)
     elif choice < 0.7:
@@ -112,7 +131,7 @@ def _corrupt_vendor(rng: random.Random, vendor: str, severity: float, noise_leve
         # whitespace / minor typo noise
         s = list(vendor)
         if len(s) > 5:
-            i = rng.randrange(1, len(s) - 1)
+            i = rng.randrange(len("Synthetic ") if vendor in FICTIONAL_ABBREV else 1, len(s) - 1)
             s[i], s[i + 1] = s[i + 1], s[i]
         return "".join(s)
 
@@ -164,7 +183,8 @@ def _write_csv(df: pd.DataFrame, path: Path) -> None:
 
 def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float = 1.0,
              structural_share: float | None = None, records_per_day: int | None = None,
-             independent_split: str | None = None, id_offset: int = 0) -> None:
+             independent_split: str | None = None, id_offset: int = 0,
+             fictional_merchants: bool = False) -> None:
     rng = random.Random(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -196,7 +216,7 @@ def generate(n_transactions: int, seed: int, out_dir: Path, noise_level: float =
 
     for i in range(n_transactions):
         txn_id = f"GT-{i + id_offset:06d}"
-        vendor = rng.choice(VENDORS)
+        vendor = rng.choice(FICTIONAL_VENDORS if fictional_merchants else VENDORS)
         amount = round(rng.uniform(150, 250000), 2)
         date = base_date + timedelta(days=rng.randrange(0, date_span_days))
         ref_id = _make_ref_id(rng)

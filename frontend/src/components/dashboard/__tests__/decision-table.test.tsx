@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within, fireEvent } from "@testing-library/react";
 import { DecisionTable } from "../decision-table";
 import type { Decision } from "@/lib/api-types";
@@ -100,6 +100,14 @@ describe("DecisionTable — real data rendering", () => {
 });
 
 describe("DecisionTable — empty and filter states", () => {
+  it("requests controlled filters without filtering the current page locally", () => {
+    const onFiltersChange = vi.fn();
+    render(<DecisionTable decisions={[makeDecision({ risk_flags: [] })]}
+      filters={{ decision: "ALL", relationship: "ALL", risk: "ALL" }} onFiltersChange={onFiltersChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Risk Flagged" }));
+    expect(onFiltersChange).toHaveBeenCalledWith({ decision: "ALL", relationship: "ALL", risk: "FLAGGED" });
+    expect(screen.getByRole("table")).toBeInTheDocument();
+  });
   it("shows an empty state for a batch with zero decisions", () => {
     render(<DecisionTable decisions={[]} />);
     expect(screen.getByText(/No decisions were produced/)).toBeInTheDocument();

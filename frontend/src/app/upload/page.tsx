@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/formatters";
 import { DemoScenarioSelector } from "@/components/upload/demo-scenario-selector";
+import { RecruiterSampleButton } from "@/components/upload/recruiter-sample-button";
 import type { CsvValidationErrorDetail, CsvValidationResponseError } from "@/lib/api-types";
 
 interface ParsedFileInfo {
@@ -170,14 +171,20 @@ export default function UploadPage() {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-          Upload Reconciliation Batch
+          Reconcile records
         </h1>
         <p className="mt-2 text-sm text-slate-500 max-w-2xl">
-          Submit your internal accounts ledger and external settlement files.
-          ReconGuard will validate both schemas, extract structural candidate groups,
-          and run ML matching and probability calibration synchronously.
+          Run a synthetic sample or submit a ledger and settlement CSV pair. Results are saved to your authorized workspace.
         </p>
       </div>
+
+      <section className="mb-8 rounded-2xl border border-teal-200 bg-teal-50/70 p-5 sm:p-6">
+        <p className="rg-eyebrow text-teal-800">Quick start · Synthetic data</p>
+        <h2 className="mt-2 text-xl font-semibold text-slate-950">Try a sample reconciliation</h2>
+        <p className="mb-4 mt-2 max-w-2xl text-sm leading-6 text-slate-700">Create a writable batch in this session, then inspect candidate evidence and resolve review cases. The shared showcase remains read-only.</p>
+        <RecruiterSampleButton />
+      </section>
+      <h2 className="mb-4 text-xl font-semibold text-slate-950">Upload your CSV pair</h2>
 
       {/* API Error Notification */}
       {apiError && (
@@ -491,7 +498,7 @@ export default function UploadPage() {
         </p>
         <p>
           ReconGuard processes batches synchronously end-to-end. Upon clicking Reconcile, the system
-          executes pairwise and structural candidate blocking, extracts 22 ML features, runs calibrated LightGBM
+          executes pairwise and structural candidate blocking, extracts 22 ML features, runs LightGBM
           inference, and generates an immutable audit timeline. Processing time depends on the number
           of candidate relationships. Online runs support up to 250 ledger and 300 settlement records.
           Hosted uploads support up to 4.4 MB across both CSV files.
@@ -504,12 +511,11 @@ export default function UploadPage() {
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-slate-700" />
             <h2 className="text-lg font-semibold text-slate-900">
-              Don&apos;t have CSV files? Try a Demonstration Scenario
+              Synthetic scenarios and sample downloads
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-500 max-w-2xl">
-            Choose from pre-configured real-world reconciliation scenarios. Each scenario runs through the full
-            reconciliation pipeline with real candidate generation, ML scoring, and accounting invariants.
+            Download a synthetic CSV pair or run a scenario directly. Each uses the same reconciliation pipeline as an upload.
           </p>
         </div>
 

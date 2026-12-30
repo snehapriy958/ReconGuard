@@ -24,7 +24,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
     >
       {/* Brand Header */}
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-100 px-6">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-950 text-white shadow-xs">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-xs">
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="flex flex-col">
@@ -77,17 +77,17 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
         </nav>
       </div>
 
-      {/* System Status Footer */}
+      {/* Workspace context */}
       <div className="border-t border-slate-100 p-4">
         <div className="rounded-lg bg-slate-50 p-3 border border-slate-100">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />
             <span className="text-xs font-medium text-slate-700">
-              Bounded Autonomy
+              Human oversight
             </span>
           </div>
           <p className="mt-1 text-[11px] leading-4 text-slate-400">
-            Automated + human oversight pipeline
+            Evidence and review remain traceable
           </p>
         </div>
       </div>

@@ -21,6 +21,15 @@ type RelationshipFilter = RelationshipType | "ALL";
 type RiskFilter = "ALL" | "FLAGGED" | "NONE";
 type SortKey = "confidence" | "decision" | "relationship_type";
 
+export interface DecisionFilters {
+  decision: DecisionFilter;
+  relationship: RelationshipFilter;
+  risk: RiskFilter;
+}
+export const EMPTY_DECISION_FILTERS: DecisionFilters = {
+  decision: "ALL", relationship: "ALL", risk: "ALL",
+};
+
 function FilterChip({
   active,
   onClick,
@@ -33,6 +42,7 @@ function FilterChip({
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
         active
           ? "bg-slate-900 text-white"
@@ -44,24 +54,33 @@ function FilterChip({
   );
 }
 
-export function DecisionTable({ decisions }: { decisions: Decision[] }) {
-  const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("ALL");
-  const [relationshipFilter, setRelationshipFilter] = useState<RelationshipFilter>("ALL");
-  const [riskFilter, setRiskFilter] = useState<RiskFilter>("ALL");
+export function DecisionTable({ decisions, filters, onFiltersChange }: {
+  decisions: Decision[];
+  filters?: DecisionFilters;
+  onFiltersChange?: (filters: DecisionFilters) => void;
+}) {
+  const [localFilters, setLocalFilters] = useState(EMPTY_DECISION_FILTERS);
+  const current = filters ?? localFilters;
+  const { decision: decisionFilter, relationship: relationshipFilter, risk: riskFilter } = current;
+  function updateFilters(change: Partial<DecisionFilters>) {
+    const next = { ...current, ...change };
+    if (onFiltersChange) onFiltersChange(next);
+    else setLocalFilters(next);
+  }
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortAsc, setSortAsc] = useState(false);
 
   const filtered = useMemo(() => {
     let rows = decisions;
-    if (decisionFilter !== "ALL") {
+    if (!onFiltersChange && decisionFilter !== "ALL") {
       rows = rows.filter((d) => d.decision === decisionFilter);
     }
-    if (relationshipFilter !== "ALL") {
+    if (!onFiltersChange && relationshipFilter !== "ALL") {
       rows = rows.filter((d) => d.relationship_type === relationshipFilter);
     }
-    if (riskFilter === "FLAGGED") {
+    if (!onFiltersChange && riskFilter === "FLAGGED") {
       rows = rows.filter((d) => d.risk_flags.length > 0);
-    } else if (riskFilter === "NONE") {
+    } else if (!onFiltersChange && riskFilter === "NONE") {
       rows = rows.filter((d) => d.risk_flags.length === 0);
     }
     if (sortKey) {
@@ -74,7 +93,7 @@ export function DecisionTable({ decisions }: { decisions: Decision[] }) {
       });
     }
     return rows;
-  }, [decisions, decisionFilter, relationshipFilter, riskFilter, sortKey, sortAsc]);
+  }, [decisions, decisionFilter, relationshipFilter, riskFilter, sortKey, sortAsc, onFiltersChange]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -85,45 +104,45 @@ export function DecisionTable({ decisions }: { decisions: Decision[] }) {
     }
   }
 
-  if (decisions.length === 0) {
+  if (decisions.length === 0 && !onFiltersChange) {
     return <EmptyState>No decisions were produced for this batch.</EmptyState>;
   }
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-slate-500">Decision:</span>
-        <FilterChip active={decisionFilter === "ALL"} onClick={() => setDecisionFilter("ALL")}>
+        {!onFiltersChange && <><span className="text-xs font-medium text-slate-500">Decision:</span>
+        <FilterChip active={decisionFilter === "ALL"} onClick={() => updateFilters({ decision: "ALL" })}>
           All
         </FilterChip>
         {(Object.keys(DECISION_LABELS) as DecisionLabel[]).map((d) => (
-          <FilterChip key={d} active={decisionFilter === d} onClick={() => setDecisionFilter(d)}>
+          <FilterChip key={d} active={decisionFilter === d} onClick={() => updateFilters({ decision: d })}>
             {DECISION_LABELS[d]}
           </FilterChip>
-        ))}
+        ))}</>}
 
         <span className="ml-3 text-xs font-medium text-slate-500">Relationship:</span>
-        <FilterChip active={relationshipFilter === "ALL"} onClick={() => setRelationshipFilter("ALL")}>
+        <FilterChip active={relationshipFilter === "ALL"} onClick={() => updateFilters({ relationship: "ALL" })}>
           All
         </FilterChip>
         {(Object.keys(RELATIONSHIP_LABELS) as RelationshipType[]).map((r) => (
           <FilterChip
             key={r}
             active={relationshipFilter === r}
-            onClick={() => setRelationshipFilter(r)}
+            onClick={() => updateFilters({ relationship: r })}
           >
             {RELATIONSHIP_LABELS[r]}
           </FilterChip>
         ))}
 
         <span className="ml-3 text-xs font-medium text-slate-500">Risk:</span>
-        <FilterChip active={riskFilter === "ALL"} onClick={() => setRiskFilter("ALL")}>
+        <FilterChip active={riskFilter === "ALL"} onClick={() => updateFilters({ risk: "ALL" })}>
           All
         </FilterChip>
-        <FilterChip active={riskFilter === "FLAGGED"} onClick={() => setRiskFilter("FLAGGED")}>
+        <FilterChip active={riskFilter === "FLAGGED"} onClick={() => updateFilters({ risk: "FLAGGED" })}>
           Risk Flagged
         </FilterChip>
-        <FilterChip active={riskFilter === "NONE"} onClick={() => setRiskFilter("NONE")}>
+        <FilterChip active={riskFilter === "NONE"} onClick={() => updateFilters({ risk: "NONE" })}>
           No Risk Flags
         </FilterChip>
       </div>
@@ -134,17 +153,17 @@ export function DecisionTable({ decisions }: { decisions: Decision[] }) {
           <button
             className="text-slate-700 underline"
             onClick={() => {
-              setDecisionFilter("ALL");
-              setRelationshipFilter("ALL");
-              setRiskFilter("ALL");
+              updateFilters(EMPTY_DECISION_FILTERS);
             }}
           >
             Clear filters
           </button>{" "}
-          to see all {decisions.length} decisions.
+          {onFiltersChange ? "to search all decisions." : `to see all ${decisions.length} decisions.`}
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <>
+        <p className="mb-2 text-xs text-slate-500">Sort applies to this page. Scroll horizontally to see all columns on smaller screens.</p>
+        <div className="overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} aria-label="Scrollable decision results">
           <table className="w-full min-w-[900px] text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs font-medium text-slate-500">
               <tr>
@@ -216,6 +235,7 @@ export function DecisionTable({ decisions }: { decisions: Decision[] }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

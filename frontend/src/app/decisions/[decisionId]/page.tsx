@@ -8,11 +8,7 @@ import { useApi } from "@/lib/use-api";
 import { LoadingState, ErrorState } from "@/components/dashboard/states";
 import { Badge } from "@/components/ui/badge";
 import { DECISION_LABELS, DECISION_TONE, WORKFLOW_STATE_LABELS, WORKFLOW_STATE_TONE, RELATIONSHIP_LABELS } from "@/lib/decision-display";
-import { ConfidenceCard } from "@/components/decision/confidence-card";
-import { EvidenceSummary } from "@/components/decision/evidence-summary";
-import { EvidenceBreakdown } from "@/components/decision/evidence-breakdown";
-import { RawRecordComparison, WhatChanged } from "@/components/decision/record-comparison";
-import { OperationalRiskCard } from "@/components/decision/operational-risk-card";
+import { DecisionEvidence } from "@/components/decision/decision-evidence";
 import { AuditTimeline } from "@/components/decision/audit-timeline";
 
 export default function DecisionDetailPage({
@@ -26,7 +22,7 @@ export default function DecisionDetailPage({
   const auditState = useApi(() => getDecisionAudit(decisionId, auditOffset), [decisionId, auditOffset]);
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
+    <main className="mx-auto max-w-3xl p-4 sm:p-8">
       {state.status === "success" && (
         <Link
           href={`/batches/${state.data.batch_id}/decisions`}
@@ -85,46 +81,7 @@ export default function DecisionDetailPage({
             </div>
           </div>
 
-          {/* SECTION A */}
-          <ConfidenceCard
-            probability={state.data.probability}
-            decision={state.data.decision}
-            thresholds={state.data.thresholds}
-          />
-
-          {/* SECTION B */}
-          <EvidenceSummary evidence={state.data.evidence} />
-
-          {/* SECTION C */}
-          {state.data.all_features ? (
-            <EvidenceBreakdown features={state.data.all_features} />
-          ) : (
-            <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">
-              Detailed technical evidence is not available for this decision
-              right now.
-            </div>
-          )}
-
-          {/* SECTION D */}
-          <RawRecordComparison
-            relationshipType={state.data.relationship_type}
-            ledgerIds={state.data.ledger_record_ids}
-            settlementIds={state.data.settlement_record_ids}
-            ledgerRecords={state.data.ledger_records}
-            settlementRecords={state.data.settlement_records}
-          />
-
-          {/* SECTION E */}
-          <WhatChanged
-            ledgerRecords={state.data.ledger_records}
-            settlementRecords={state.data.settlement_records}
-          />
-
-          {/* SECTION F */}
-          <OperationalRiskCard
-            riskFlags={state.data.risk_flags}
-            explanations={state.data.risk_flag_explanations}
-          />
+          <DecisionEvidence decision={state.data} />
 
           {/* SECTION G — audit timeline, scoped to THIS decision only */}
           {auditState.status === "success" && <>
