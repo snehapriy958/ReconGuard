@@ -1,5 +1,8 @@
 # ReconGuard
 
+[![Functional CI](https://github.com/snehapriy958/ReconGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/snehapriy958/ReconGuard/actions/workflows/ci.yml)
+[![Security audits](https://github.com/snehapriy958/ReconGuard/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/snehapriy958/ReconGuard/actions/workflows/security.yml)
+
 ReconGuard reconciles ledger and settlement records, routes uncertain matches to human reviewers, and preserves the evidence and audit history behind each decision.
 
 ## Engineering highlights
@@ -9,6 +12,8 @@ ReconGuard reconciles ledger and settlement records, routes uncertain matches to
 - **99.95% fewer SQL statements** in the historical SQLite comparison, from 2,718,543 to 1,386. Historical instrumentation has provenance limitations.
 - **2.21× faster PostgreSQL processing** in the separate 250-ledger-record benchmark, from 15.16 s to 6.85 s median end-to-end.
 - **455 passing tests** across backend and frontend, including three separately run slow tests. The backend run skipped 10 tests. See [CI runs](https://github.com/snehapriy958/ReconGuard/actions/workflows/ci.yml) for current results.
+
+Functional CI reports backend, frontend, PostgreSQL and Docker build checks separately. Require `backend`, `frontend`, `postgresql`, `container`, `python-security`, `frontend-security` and `container-security` before merging. Security audits remain release gates. The official LightGBM 4.7.0 wheel has an [unresolved high-severity advisory, CVE-2026-92786](https://github.com/advisories/GHSA-fhjh-xqqj-cjf5). The Python and container audits report it, and public release remains blocked. See [SECURITY.md](SECURITY.md) for exposure and safeguards.
 
 These are recorded synthetic and local results, not production performance or real-world accuracy guarantees. See [benchmark methodology and limitations](BENCHMARKS.md).
 

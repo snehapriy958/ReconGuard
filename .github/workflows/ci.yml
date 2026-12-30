@@ -2,7 +2,49 @@ name: CI
 on: [push, pull_request]
 
 jobs:
+  # Keep the existing backend, frontend and container check names for branch protection.
   backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: "pip install --only-binary=:all: --require-hashes -r requirements-production.lock"
+      - run: pip install -r requirements-dev.txt
+      - name: Backend tests
+        run: pytest -q --ignore=backend/tests/test_postgres_reliability.py --ignore=backend/tests/test_persistence_observability.py
+        env:
+          RECONLENS_TEST_SQLITE: "1"
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+      - name: Slow backend tests
+        run: pytest -q -m slow
+        env:
+          RECONLENS_TEST_SQLITE: "1"
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+
+  postgresql:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -23,24 +65,13 @@ jobs:
           cache: pip
       - run: "pip install --only-binary=:all: --require-hashes -r requirements-production.lock"
       - run: pip install -r requirements-dev.txt
-      - run: pytest -q
+      - name: PostgreSQL integration, recovery and persistence ceilings
+        run: pytest -q -rP backend/tests/test_postgres_reliability.py backend/tests/test_persistence_observability.py
         env:
           RECONLENS_TEST_SQLITE: "1"
           RECONGUARD_TEST_POSTGRES_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
           HF_HUB_OFFLINE: "1"
           TRANSFORMERS_OFFLINE: "1"
-      - run: pytest -q -m slow
-        env:
-          RECONLENS_TEST_SQLITE: "1"
-          RECONGUARD_TEST_POSTGRES_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
-          HF_HUB_OFFLINE: "1"
-          TRANSFORMERS_OFFLINE: "1"
-      - name: Persistence ceilings and PostgreSQL recovery
-        run: pytest -q -rP backend/tests/test_persistence_observability.py
-        env:
-          RECONLENS_TEST_SQLITE: "1"
-          RECONGUARD_TEST_POSTGRES_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
-          HF_HUB_OFFLINE: "1"
       - name: Restore comparable persistence history
         if: github.event_name == 'push'
         uses: actions/cache/restore@v4
@@ -62,30 +93,14 @@ jobs:
         with:
           path: ${{ runner.temp }}/rg-trend-history
           key: rg-trend-${{ runner.os }}-${{ runner.arch }}-${{ github.ref_name }}-${{ github.run_id }}
-      - run: alembic -c backend/alembic.ini upgrade head && alembic -c backend/alembic.ini check
+      - name: Verify Alembic migrations
+        run: alembic -c backend/alembic.ini upgrade head && alembic -c backend/alembic.ini check
         env:
           DATABASE_URL: postgresql+psycopg2://reconguard:ci-only-password@localhost:5432/reconguard
-      - run: pip install pip-audit && pip-audit --require-hashes --disable-pip -r requirements-production.lock
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npx tsc --noEmit
-      - run: npm test
-      - run: npm run build
-      - run: npm audit --audit-level=high
+
   container:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t reconguard-api .
+      - name: Build production Docker image
+        run: docker build -t reconguard-api .
