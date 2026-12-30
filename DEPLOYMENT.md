@@ -119,3 +119,21 @@ Create a backup with `pg_dump -Fc --no-owner --no-acl -f backup.dump "$PGURL"`. 
 Vercel documents [All Deployments](https://vercel.com/docs/deployment-protection) on all plans and the [Hobby external-user limit](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication). No hosted configuration has been verified locally.
 
 Local Compose is a development environment with an internal-only PostgreSQL service. Set POSTGRES_PASSWORD, DATABASE_URL pointing to the postgres service, and the required secret and origin variables before running docker compose up --build. Production uses the standalone image with TLS to the managed database.
+
+## Release gate and hosted verification
+
+The current candidate is suitable for local verification only. LightGBM CVE-2026-92786 and Debian findings remain open. See [security](SECURITY.md) for the disposition. Obtain explicit risk acceptance for restricted synthetic staging before provisioning. Public production remains unapproved.
+
+For manual staging, use the variable placement and migration commands above. Set `RECONGUARD_ENV=production`, `RECONGUARD_DEMO_ENABLED=0`, and `RECONGUARD_STAGING_LOCK=1` on Render. Set the same lock and a separate shared gate secret on Vercel. Keep the authentication secret and database URL on Render only. Use the exact HTTPS frontend origin and a Neon SQLAlchemy URL with `sslmode=verify-full` and a trusted CA. The production driver uses libpq 17. Verify certificate validation on the deployed image.
+
+Vercel documents All Deployments protection with Vercel Authentication without a paid add-on. Hobby allows one external user per account. Verify the plan and access settings before exposing any URL. Do not enable bypass links. Render Free spins down after 15 minutes of inactivity, and Neon Free can also scale to zero. The 120-second reconciliation timeout may be exceeded during a cold start. Check batch status before retrying. Monitor memory, database storage and provider quotas.
+
+After an authorized deployment, record the exact commit and image, then perform these checks before sharing access.
+
+1. Confirm `alembic current` is at head and `alembic check` succeeds. Seed the synthetic showcase twice and confirm the same batch ID.
+2. Check HTTPS on both services. Verify the Neon connection uses TLS and validates the server certificate. Confirm `/health` returns 200 and direct `/ready` and workflow routes reject requests without the gate key.
+3. Check signed-out access to production, preview and generated frontend URLs. An unapproved account must be denied. Verify the authorized application session cookie is Secure, HttpOnly and SameSite=Lax.
+4. With two independent reviewer identities, verify workspace isolation and read-only showcase access. Confirm anonymous demo creation is disabled. Run a bounded synthetic reconciliation, resolve a review, and inspect evidence and audit history.
+5. Record cold and warm timings, memory, storage and timeout behavior. Verify a retry after a lost response returns the existing batch. Check expired-session cleanup and 429/503 handling.
+
+If any check fails, keep access restricted and stop writes. Retain the prior compatible image and a tested database backup. Restore the backup into a separate database and verify it before switching the service to the prior image and restored URL. Follow the recovery instructions above. Do not downgrade a live schema without a tested restore plan.
