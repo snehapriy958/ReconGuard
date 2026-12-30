@@ -23,7 +23,7 @@ npm start
 
 The environment file must be outside Git. Configure a reachable PostgreSQL URL and HTTPS frontend origin. The proxy requires an HTTPS API URL. For local frontend development use `npm run dev` and the local API origin instead.
 
-The Docker build uses the hash-locked Python 3.12 Linux dependency profile. Its target is x86-64. Direct pins are in `requirements-production.txt`. The lock generation command is recorded in `requirements-production.lock`.
+The Docker build uses the official Ubuntu 24.04 LTS image pinned by digest and the hash-locked Python 3.12 Linux dependency profile. Its target is x86-64. Ubuntu APT supplies Python 3.12, CA certificates and libgomp. The build installs application wheels from the existing hash lock into a pip-free runtime environment. APT packages receive current repository updates at build time, so rebuilds may differ. Direct pins are in `requirements-production.txt`. The lock generation command is recorded in `requirements-production.lock`. Rebuild and scan before each release.
 
 ## Hosting configuration
 
@@ -56,7 +56,7 @@ The seed is idempotent. If the hosting plan cannot run a one-off command, use th
 ## Manual restricted staging handover
 
 1. Check out the approved candidate and record `git rev-parse HEAD`. Keep the existing public repository unchanged. If hosting integrations need GitHub, create a separate private repository and transfer only the approved branch. Restrict provider access to that repository. Keep automatic deployments off while configuring protection.
-2. Record explicit acceptance of the open LightGBM and Debian findings for synthetic staging only. Review [SECURITY.md](SECURITY.md). Public launch remains blocked. Confirm free-plan eligibility and quotas. Stop if payment is required or protection is unavailable.
+2. Record explicit acceptance of the open LightGBM finding and any current OS findings for synthetic staging only. Review [SECURITY.md](SECURITY.md) and a fresh scan of the exact image. Public launch remains blocked. Confirm free-plan eligibility and quotas. Stop if payment is required or protection is unavailable.
 3. Create a dedicated Neon Free project and database role with migration privileges in that database. Store the connection string in a secret manager. Use `postgresql+psycopg2://`, URL-encode credentials and require `sslmode=verify-full` with a trusted CA. The Linux system CA bundle is `/etc/ssl/certs/ca-certificates.crt`, which can be supplied as `sslrootcert` if needed. Confirm the hostname matches the Neon endpoint. Never commit or log the URL.
 4. Create the Vercel Hobby project from the private branch with root `frontend`, Next.js, Node.js 22, install `npm ci` and build `npm run build`. Configure **Deployment Protection → All Deployments → Vercel Authentication** before exposing a deployment. Disable bypass links and automation bypass. Restrict tester access and verify generated and production URLs while signed out. Stop if protection cannot be enabled before exposure.
 5. Create a Render Free Docker web service from the approved branch with root `.`, Dockerfile `./Dockerfile`, and health path `/health`. The API is publicly reachable, so configure the staging gate before the first deploy. Set the variables below in the respective provider secret settings. Generate two independent random secrets of at least 32 bytes. Set the exact protected frontend HTTPS origin on Render, with no trailing slash. Do not use wildcard origins or `NEXT_PUBLIC_API_BASE_URL`. Configure the frontend with the HTTPS Render URL before deploying it.
@@ -119,3 +119,21 @@ Create a backup with `pg_dump -Fc --no-owner --no-acl -f backup.dump "$PGURL"`. 
 Vercel documents [All Deployments](https://vercel.com/docs/deployment-protection) on all plans and the [Hobby external-user limit](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication). No hosted configuration has been verified locally.
 
 Local Compose is a development environment with an internal-only PostgreSQL service. Set POSTGRES_PASSWORD, DATABASE_URL pointing to the postgres service, and the required secret and origin variables before running docker compose up --build. Production uses the standalone image with TLS to the managed database.
+
+## Release gate and hosted verification
+
+The current candidate is suitable for local verification only. LightGBM CVE-2026-92786 remains open. The previous Debian findings and the Ubuntu scan are described in [security](SECURITY.md). Obtain explicit risk acceptance for restricted synthetic staging before provisioning. Public production remains unapproved.
+
+For manual staging, use the variable placement and migration commands above. Set `RECONGUARD_ENV=production`, `RECONGUARD_DEMO_ENABLED=0`, and `RECONGUARD_STAGING_LOCK=1` on Render. Set the same lock and a separate shared gate secret on Vercel. Keep the authentication secret and database URL on Render only. Use the exact HTTPS frontend origin and a Neon SQLAlchemy URL with `sslmode=verify-full` and a trusted CA. The production driver uses libpq 17. Verify certificate validation on the deployed image.
+
+Vercel documents All Deployments protection with Vercel Authentication without a paid add-on. Hobby allows one external user per account. Verify the plan and access settings before exposing any URL. Do not enable bypass links. Render Free spins down after 15 minutes of inactivity, and Neon Free can also scale to zero. The 120-second reconciliation timeout may be exceeded during a cold start. Check batch status before retrying. Monitor memory, database storage and provider quotas.
+
+After an authorized deployment, record the exact commit and image, then perform these checks before sharing access.
+
+1. Confirm `alembic current` is at head and `alembic check` succeeds. Seed the synthetic showcase twice and confirm the same batch ID.
+2. Check HTTPS on both services. Verify the Neon connection uses TLS and validates the server certificate. Confirm `/health` returns 200 and direct `/ready` and workflow routes reject requests without the gate key.
+3. Check signed-out access to production, preview and generated frontend URLs. An unapproved account must be denied. Verify the authorized application session cookie is Secure, HttpOnly and SameSite=Lax.
+4. With two independent reviewer identities, verify workspace isolation and read-only showcase access. Confirm anonymous demo creation is disabled. Run a bounded synthetic reconciliation, resolve a review, and inspect evidence and audit history.
+5. Record cold and warm timings, memory, storage and timeout behavior. Verify a retry after a lost response returns the existing batch. Check expired-session cleanup and 429/503 handling.
+
+If any check fails, keep access restricted and stop writes. Retain the prior compatible image and a tested database backup. Restore the backup into a separate database and verify it before switching the service to the prior image and restored URL. Follow the recovery instructions above. Do not downgrade a live schema without a tested restore plan.

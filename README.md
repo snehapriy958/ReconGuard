@@ -1,5 +1,8 @@
 # ReconGuard
 
+[![Functional CI](https://github.com/snehapriy958/ReconGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/snehapriy958/ReconGuard/actions/workflows/ci.yml)
+[![Security audits](https://github.com/snehapriy958/ReconGuard/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/snehapriy958/ReconGuard/actions/workflows/security.yml)
+
 ReconGuard reconciles ledger and settlement records, routes uncertain matches to human reviewers, and preserves the evidence and audit history behind each decision.
 
 ## Engineering highlights
@@ -8,7 +11,9 @@ ReconGuard reconciles ledger and settlement records, routes uncertain matches to
 - **77.2% lower expected error cost** than the tuned rule-based baseline on the same synthetic evaluation. The metric uses abstract cost weights, not currency.
 - **99.95% fewer SQL statements** in the historical SQLite comparison, from 2,718,543 to 1,386. Historical instrumentation has provenance limitations.
 - **2.21× faster PostgreSQL processing** in the separate 250-ledger-record benchmark, from 15.16 s to 6.85 s median end-to-end.
-- **455 passing tests** across backend and frontend, including three separately run slow tests. The backend run skipped 10 tests. [CI run](https://github.com/snehapriy958/ReconGuard/actions/runs/52781045773) completed with an outstanding dependency-audit failure.
+- **455 passing tests** across backend and frontend, including three separately run slow tests. The backend run skipped 10 tests. See [CI runs](https://github.com/snehapriy958/ReconGuard/actions/workflows/ci.yml) for current results.
+
+Functional CI reports backend, frontend, PostgreSQL and Docker build checks separately. Require `backend`, `frontend`, `postgresql`, `container`, `python-security`, `frontend-security` and `container-security` before merging. Security audits remain release gates. The official LightGBM 4.7.0 wheel has an [unresolved high-severity advisory, CVE-2026-92786](https://github.com/advisories/GHSA-fhjh-xqqj-cjf5). The Python and container audits report it, and public release remains blocked. See [SECURITY.md](SECURITY.md) for exposure and safeguards.
 
 These are recorded synthetic and local results, not production performance or real-world accuracy guarantees. See [benchmark methodology and limitations](BENCHMARKS.md).
 
@@ -95,13 +100,13 @@ In a second terminal, run `cd frontend`, `npm ci` and `npm run dev`. The develop
 
 Install `requirements-dev.txt` alongside the backend dependencies. Run `pytest -q` and `pytest -q -m slow` from the repository root. Set `RECONGUARD_TEST_POSTGRES_URL` to a disposable PostgreSQL database for integration and concurrency tests. Run `npm ci`, `npm test`, `npm run lint`, `npx tsc --noEmit` and `npm run build` in `frontend`.
 
-Evidence includes the [synthetic baseline evaluation](reports/benchmarks/baselines.json), [historical SQLite C3 report](reports/benchmarks/systems_c3.json), [PostgreSQL interactive report](reports/benchmarks/postgres_phase3_interactive.json) and [CI results](https://github.com/snehapriy958/ReconGuard/actions/runs/52781045773). PostgreSQL cursor events and server calls use different measurement boundaries. The SQLite comparison has incomplete historical provenance.
+Evidence includes the [synthetic baseline evaluation](reports/benchmarks/baselines.json), [historical SQLite C3 report](reports/benchmarks/systems_c3.json) and [PostgreSQL interactive report](reports/benchmarks/postgres_phase3_interactive.json). PostgreSQL cursor events and server calls use different measurement boundaries. The SQLite comparison has incomplete historical provenance.
 
 ## Security and deployment
 
 **Public deployment is pending.** Restricted synthetic staging requires explicit risk acceptance and hosted verification. Public production approval has not been granted.
 
-The dependency audit remains failed for LightGBM 4.7.0, [CVE-2026-92786](https://osv.dev/vulnerability/CVE-2026-92786). The serving path uses SHAP and loads a checksum-pinned trusted artifact. The API does not accept model files or paths. No fixed release was identified at the last audit. See [security limitations](SECURITY.md) for residual risk and other findings.
+The dependency audit remains failed for LightGBM 4.7.0, [CVE-2026-92786](https://osv.dev/vulnerability/CVE-2026-92786). The serving path uses SHAP and loads a checksum-pinned trusted artifact. The API does not accept model files or paths. No fixed release was identified at the last audit. The frontend minimatch advisory was addressed in the lockfile. Container OS findings remain open. See [security limitations](SECURITY.md) for residual risk and release blockers.
 
 ## Documentation
 
